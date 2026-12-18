@@ -45,6 +45,8 @@ export const FOOTER_LISTS: readonly FooterList[] = [
       /* While the about page is listed (components/site ABOUT_LISTED). */
       ...(ABOUT_LISTED ? [{ label: "About", href: "/about" }] : []),
       { label: "Services", href: "/#services" },
+      /* 2026-12-18, the user: the process in the list too, in page order. */
+      { label: "Process", href: "/#process" },
       { label: "Contact", href: "/#contact" },
     ],
   },
