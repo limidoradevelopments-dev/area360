@@ -40,9 +40,10 @@ export const PERSON = {
 } as const;
 
 /** The one way to reach the studio: a mail, from the hero's row on a
- *  desktop and the header on a phone. */
+ *  desktop and the header on a phone. Its word "Start a project" since
+ *  2026-12-19 (the user; it was "Contact"; capitals are the stylesheets'). */
 export const CONTACT = {
-  label: "Contact",
+  label: "Start a project",
   href: `mailto:${PERSON.email}`,
   /** Said after the label to a screen reader: where the link goes. */
   note: "by email",

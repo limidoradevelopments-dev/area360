@@ -208,17 +208,26 @@
 @media (max-width: 767.98px) {
   [data-header-mark] {
     grid-column: 1 / span 2;
+    grid-row: 1;
   }
 
   /* The contact and the menu button at the right margin, their capitals
    * centred on the mark (each trimmed to its caps). */
+  /* From column 2, still set to the right margin (2026-12-19: "[ START A
+   * PROJECT ]" and "Menu" are ~177px, past columns 3–4 at a 320 phone's
+   * 140, where the call wrapped; from column 2 they hold 214, and stand
+   * clear of the mark's 48). Never wrapped. BOTH ON THE FIRST ROW,
+   * SAID: sharing column 2 with the mark, the grid would place whichever
+   * came second on a row of its own, under the mark. */
   [data-header-actions] {
-    grid-column: 3 / -1;
+    grid-column: 2 / -1;
+    grid-row: 1;
     align-self: center;
     justify-self: end;
     display: flex;
     align-items: center;
     column-gap: var(--space-header-actions-gap);
+    white-space: nowrap;
   }
 
   [data-header-contact],
