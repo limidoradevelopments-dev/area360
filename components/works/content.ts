@@ -125,25 +125,27 @@ export interface WorkMedia {
  *  (WorksTitle, works.css). */
 export type WorksHeadingLine = string | readonly string[];
 
-/** The section's title, on the page's axis, line by line (2026-12-18, the
- *  user: "A collection of things once imagined."; until then the frame's
- *  "Settling is Easy / the work here isn't built for that"). Broken at its
- *  phrase, its first line the shorter, as the count stands at the right
- *  margin on that line (WorksCount). THE FIRST LINE BREAKS IN TWO UNDER
- *  1280: at the print's floor (34 × 0.85) "A collection of things" all but
- *  fills columns 7–11 at 768 and would reach the count, so a tablet and a
- *  phone say the title in three lines — and it keeps the page's axis. */
+/** The section's title, on the page's axis, line by line (2026-12-19, the
+ *  user: "A study of what we see / and what we feel."; earlier that day
+ *  "Different ideas, / given form.", before it "A collection of things /
+ *  once imagined." and the frame's "Settling is Easy / the work here isn't
+ *  built for that"). THE FIRST LINE BREAKS IN TWO UNDER 1280: at the
+ *  print's floor "A study of what we see" all but fills columns 7–11 at
+ *  768 and would reach the count at the right margin on that line
+ *  (WorksCount), so a tablet and a phone say the title in three lines —
+ *  "A study of / what we see / and what we feel.", the two "what"s one
+ *  under the other — and it keeps the page's axis. */
 /** The title's id: the section is labelled by it. */
 export const WORKS_HEADING_ID = "works-heading";
 
-export const WORKS_HEADING: readonly WorksHeadingLine[] = [["A collection", "of things"], "once imagined."];
+export const WORKS_HEADING: readonly WorksHeadingLine[] = [["A study of", "what we see"], "and what we feel."];
 
 /** The tag at the left margin beside the title (ui/EyeTag, bare: no lead):
- *  the section's name cut out of one filled strip (2026-11-28, the user's
- *  frame; it was "Every work has a meaning & communicates with" over
- *  F E E L I N G S). */
+ *  the section's name cut out of one filled strip (2026-12-19, the user:
+ *  "Selected work"; it was "Works", the 2026-11-28 frame's, and before that
+ *  "Every work has a meaning & communicates with" over F E E L I N G S). */
 export const WORKS_TAG = {
-  word: "Works",
+  word: "Selected work",
 } as const;
 
 /** A work's number on its card, its index in the composition's order: "P001"

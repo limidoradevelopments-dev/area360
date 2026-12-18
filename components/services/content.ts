@@ -28,50 +28,71 @@ export interface Service {
   readonly sigil: string;
 }
 
-/** The section's tag, its heading (ui/EyeTag, bare): the frame's. */
-export const SERVICES_TAG = { word: "What I offer" } as const;
+/** The section's tag, its heading (ui/EyeTag, bare): 2026-12-19, the
+ *  user's; it was the frame's "What I offer". */
+export const SERVICES_TAG = { word: "Services" } as const;
 
 /** The call to act under each paragraph: the hero's contact, in its words
- *  (the frame's "GET IN TOUCH"; capitals are the stylesheet's). */
+ *  (2026-12-19, the user's "DISCUSS A PROJECT"; it was the frame's "GET IN
+ *  TOUCH"; capitals are the stylesheet's). */
 export const SERVICES_CONTACT = {
-  label: "Get in touch",
+  label: "Discuss a project",
 } as const;
 
+/**
+ * FOUR SINCE 2026-12-19 (the user): Creative Direction became Art Direction,
+ * Web Development became Creative Development, UI/UX Design left the list;
+ * in this order, Art Direction last (the user, the same day: "web design,
+ * creative development, brand identity then art direction"). Each keeps its
+ * slug (its row's and panel's ids in the page) and its sigil, so a renamed
+ * service carries its own drawing; a sigil's file name is its first place
+ * in the list, not its place now.
+ */
 export const SERVICES: readonly Service[] = [
   {
     slug: "web-design",
     name: "Web Design",
     about:
-      "I design websites that balance visual expression with purpose. Through thoughtful typography, composition and interaction, I create digital experiences that are not just seen, but felt.",
+      "Someone arriving at your website has very little context for what you do. I think about what they should see first, where their curiosity might take them and what deserves a moment of their attention.",
     sigil: "/services/01-web-design.svg",
   },
   {
     slug: "web-development",
-    name: "Web Development",
+    name: "Creative Development",
     about:
-      "I bring ambitious designs to life through thoughtful engineering. Building responsive, high-performing websites with refined interactions, attention to detail and a strong technical foundation.",
+      "A little resistance when you drag something. The way an image settles after you scroll. These are decisions I make in code, alongside the work of keeping a website fast and responsive.",
     sigil: "/services/02-web-development.svg",
   },
+  {
+    slug: "brand-identity",
+    name: "Brand Identity",
+    about:
+      "You should be able to cover up your logo and still recognise your brand. The type, the colours, the way everything sits together. That’s the kind of familiarity I design for.",
+    sigil: "/services/04-brand-identity.svg",
+  },
+  {
+    slug: "creative-direction",
+    name: "Art Direction",
+    about:
+      "Sometimes a single photograph tells you more about a brand than an entire moodboard. Finding that one image, colour or idea that everything else can grow from is where I begin.",
+    sigil: "/services/05-creative-direction.svg",
+  },
+];
+
+/**
+ * HELD BACK, NOT SHOWN (2026-12-19, the user: UI/UX Design taken out of the
+ * list, "for potential future implementation"). Its words and its sigil
+ * (public/services/03-ui-ux-design.svg) are kept as they were; to bring it
+ * back, put it into SERVICES where it should stand. Nothing reads this: a
+ * sigil is carved only for a service in the list (Services.tsx).
+ */
+export const SERVICES_HELD: readonly Service[] = [
   {
     slug: "ui-ux-design",
     name: "UI/UX Design",
     about:
       "I turn complex problems into simple, intuitive digital experiences. By understanding people, their needs and behaviours, I design interfaces that feel natural and make every interaction meaningful.",
     sigil: "/services/03-ui-ux-design.svg",
-  },
-  {
-    slug: "brand-identity",
-    name: "Brand Identity",
-    about:
-      "I create visual identities that reflect what a brand stands for. From typography to visual systems, every element is designed with intention to build recognition, distinction and lasting character.",
-    sigil: "/services/04-brand-identity.svg",
-  },
-  {
-    slug: "creative-direction",
-    name: "Creative Direction",
-    about:
-      "I translate ambitious ideas into a clear creative vision. Connecting strategy, visual language and artistic expression to create experiences with a distinctive and cohesive identity.",
-    sigil: "/services/05-creative-direction.svg",
   },
 ];
 

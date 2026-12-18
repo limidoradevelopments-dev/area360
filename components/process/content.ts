@@ -33,42 +33,53 @@ export interface ProcessStep {
 export const PROCESS_TAG = { word: "The process" } as const;
 
 /**
- * The heading, the section's h2: one sentence, broken as each frame breaks
- * it — after "vision" on a desktop and a tablet, after "your" on a phone.
- * Both breaks are laid, the stylesheet shows one, a reader hears the
- * sentence once (as the hero's manifesto and the 404's title).
+ * The heading, the section's h2: one sentence in two lines (2026-12-19, the
+ * user's: "Every idea begins somewhere beneath the surface…", its trailing
+ * dots set as one ellipsis; earlier that day "How an idea / takes shape.",
+ * and before it "From understanding your vision / to bringing it to
+ * life."). Broken after "somewhere", where the line falls to what lies
+ * under it, alike on every screen (its first line is shorter than the
+ * old title's, which held at the margin from 768 to a 320 phone). Both
+ * sets are still laid, the stylesheet showing one, a reader hearing the
+ * sentence once (as the hero's manifesto and the 404's title), so a phone
+ * may break it its own way again.
  */
 export const PROCESS_HEADING = {
-  sentence: "From understanding your vision to bringing it to life.",
-  wide: ["From understanding your vision", "to bringing it to life."],
-  narrow: ["From understanding your", "vision to bringing it to life."],
+  sentence: "Every idea begins somewhere beneath the surface…",
+  wide: ["Every idea begins somewhere", "beneath the surface…"],
+  narrow: ["Every idea begins somewhere", "beneath the surface…"],
 } as const;
 
 /** The great word behind the flower: the frame's, a whisper of light. Never
  *  read (the tag says it). */
 export const PROCESS_WATERMARK = "Process";
 
+/**
+ * The steps (2026-12-19, the user's words: Discover, Design, Develop; they
+ * were Understand / Discovery, Shape / Design, Realize / Execution). Each
+ * keeps its slug, its id in the page (process-<slug>).
+ */
 export const PROCESS_STEPS: readonly ProcessStep[] = [
   {
     slug: "understand",
-    verb: "Understand",
-    name: "Discovery",
+    verb: "Discover",
+    name: "Discover",
     about:
-      "I start by understanding your brand, ambitions and the people you want to reach. This helps me establish a clear direction before giving your ideas a visual form.",
+      "We start with a conversation about what you’re building, who it’s for and what matters most. Together, we find the idea that will guide the work.",
   },
   {
     slug: "shape",
-    verb: "Shape",
+    verb: "Design",
     name: "Design",
     about:
-      "I explore different creative directions and refine the details through typography, composition and interaction, shaping an experience that feels true to your brand.",
+      "I explore how that idea could look and feel through typography, imagery and working prototypes. You see the direction early, while there’s still room to shape it together.",
   },
   {
     slug: "realize",
-    verb: "Realize",
-    name: "Execution",
+    verb: "Develop",
+    name: "Develop",
     about:
-      "I bring the design to life with attention to every detail, from development to final refinement, making sure the result works as beautifully as it feels.",
+      "I build the experience in the browser, refine the interactions and test it across devices. We make the final adjustments together before the site goes live.",
   },
 ];
 

@@ -23,8 +23,8 @@ import { BREATH, FOLLOW, SETTLE, TEMPO, TIDE } from "@/components/ui/rhythm";
  * footage's frames are not evenly far apart — 14 to 48 px of change at 1920,
  * so a frame a stretch of scroll lurched and crawled), the steps changing at
  * a third and two thirds of the scroll, the flower then at ~3 (the bud
- * cracking open: Discovery) and ~9.9 (spread: Design), settling as
- * Execution comes.
+ * cracking open: Discover) and ~9.9 (spread: Design), settling as
+ * Develop comes.
  *
  * NO EASE BUT AT ITS ENDS (2026-12-11, the user: the flower's transitions
  * "jumping … choppy and abrupt"; the research: a scrubbed sequence moves

@@ -102,10 +102,9 @@
 
   /* The paragraph: the copy's voice, whole (tokens.css). ITS MEASURE IS
    * HELD IN ITS OWN EMS (AGENTS.md §9: the promise's way), so it breaks
-   * alike from 768 to 2560: the frame's — its first line "I design
-   * websites that balance visual expression with". At the body's 350,
-   * untracked (2026-12-17), every paragraph breaks as the frame from 20.99
-   * to 21.45 ems at 1920: the middle. */
+   * alike from 768 to 2560. The four paragraphs of 2026-12-19, swept at
+   * 1920: from 21.08 to 21.32 ems each is four lines and none moves, and
+   * 21.2 — the old five's own middle — is that window's. */
   --text-services-copy: var(--text-copy);
   --leading-services-copy: var(--leading-copy);
   --tracking-services-copy: var(--tracking-copy);
@@ -172,13 +171,15 @@
     /* The paragraph's last baseline to the contact's capitals (the phone
      * frame's ~31). */
     --space-services-copy-contact: var(--spacing-macro-32);
-    /* EVERY PARAGRAPH FOUR FULL LINES: read off all five, from 23.25 of its
-     * ems to 23.75 (the phone's letters are wider for their size, at their
-     * own optical one: the desktop's 21 left a word alone on a fifth line).
-     * 282px at 390, and inside a 320 phone's margins. At the body's 350,
-     * untracked (2026-12-17), the same breaks hold from 23.32 to 23.86
-     * ems: the middle (283px at 390, still inside a 320's margins). */
-    --size-services-measure-ems: 23.6;
+    /* THE WIDEST WINDOW OF ONE SET OF BREAKS (2026-12-19, the four new
+     * paragraphs, swept at 390 with text-wrap pretty): from 22.66 of its
+     * ems to 23.56 every one breaks alike — Web Design in five lines, its
+     * last two words together, the others four — and 23.1 is its middle
+     * (277px at 390, inside a 320 phone's 288). Every one in
+     * four lines asks 24.18 or more, past a 320's margins, where it would
+     * wrap as it pleased. (The five old paragraphs were four lines each
+     * from 23.32 to 23.86: 23.6.) */
+    --size-services-measure-ems: 23.1;
     /* THE SEAL, THE DESKTOP'S SIZE (9.5 of the phone's print: 152px at 390,
      * 125 at 320; it was the first column, 83) AND A PHONE'S PRINT OF IT
      * (ServiceSeal, SealFilters; 2026-12-04, the user: "that stone surface
@@ -406,6 +407,11 @@
   letter-spacing: var(--tracking-services-copy);
   font-variation-settings: var(--font-copy-variation);
   font-variant-ligatures: var(--font-copy-ligatures);
+  /* No word alone on a last line (2026-12-19: on a phone Web Design's
+   * "attention." stood alone, centred under four lines; the process's
+   * paragraph does the same). The desktop's breaks are the same either
+   * way. */
+  text-wrap: pretty;
 }
 
 /* Split for its entrance (ui/splitLines): a line is the words the browser

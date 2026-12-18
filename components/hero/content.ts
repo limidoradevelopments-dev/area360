@@ -27,11 +27,14 @@ export interface HeroLede {
   readonly narrow: readonly string[];
 }
 
-/** The manifesto, on the headline's first baseline. */
+/** The manifesto, on the headline's first baseline (2026-12-19, the user's
+ *  words and breaks), the same on a desktop and a phone: how brands are
+ *  seen, how they are lived and kept, and "on the web." alone on the third
+ *  line. */
 export const HERO_LEDE: HeroLede = {
-  sentence: "Design & engineering for those who dare to pursue their ambitions.",
-  wide: ["Design & engineering for", "those who dare to pursue their", "ambitions."],
-  narrow: ["Design & engineering for those", "who dare to pursue their", "ambitions."],
+  sentence: "Shaping how brands are perceived, experienced and remembered on the web.",
+  wide: ["Shaping how brands are perceived,", "experienced and remembered", "on the web."],
+  narrow: ["Shaping how brands are perceived,", "experienced and remembered", "on the web."],
 };
 
 /** The copyright at the foot. */

@@ -146,11 +146,13 @@
    * … name it match with our project"). The title's face, Nyght Serif
    * Light, 96 on 104 (the frame's ~97; display tight, ×1.08 to the nearest
    * multiple of 4), −2%, at the soft white (the frame's 215 over the
-   * night: a name this large read at the whole white glares). ON A PHONE
-   * 38 ON 44, four notes down, not the chord's two (60): its widest name,
-   * "Web Development", is ~7.6 of its ems and must hold on one line on the
-   * narrowest phone (at 60 it was 456 px on a 390 screen; at 38, 237 px at
-   * 320). The phone frame draws it ~36. */
+   * night: a name this large read at the whole white glares). UNDER 1280
+   * A NOTE DOWN, 76 ON 84 (2026-12-19): its widest name, "Creative
+   * Development", is ~9 of its ems and must hold on one line at 768 (735
+   * of 720px at 96; ~582 at 76). ON A PHONE 38 ON 44, four notes down, not
+   * the chord's two (60): that name holds on the narrowest phone (281 of
+   * 288px at 320, 342 of 358 at 390; at 60 "Web Development" alone was 456
+   * px on a 390 screen). The phone frame draws it ~36. */
   --font-marquee: var(--font-nyght-serif), Georgia, serif;
   --font-marquee-weight: 300;
   --text-marquee: calc(var(--text-rhythm-96) * var(--print));
@@ -417,12 +419,14 @@
 }
 
 /* ─── THE TABLET ─── the desktop's picture held and reflowed: nothing is
- * written for it but the two voices its columns cannot hold (their heads,
- * above): the billboard, and the watermark a note down (at the print's
- * floor its 242 is ~894 px of a 768 window; 192, ~710, stands inside the
- * margins at every tablet width). */
+ * written for it but the three voices its columns cannot hold (their
+ * heads, above): the marquee and the billboard each a note down, and the
+ * watermark (at the print's floor its 242 is ~894 px of a 768 window; 192,
+ * ~710, stands inside the margins at every tablet width). */
 @media (max-width: 1279.98px) {
   :root {
+    --text-marquee: calc(var(--text-rhythm-76) * var(--print));
+    --leading-marquee: calc(84 / 76);
     --text-billboard: calc(var(--text-rhythm-96) * var(--print));
     --leading-billboard: calc(120 / 96);
     --text-watermark: calc(var(--text-rhythm-192) * var(--print));

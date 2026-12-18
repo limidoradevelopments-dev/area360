@@ -140,10 +140,11 @@
    * to 2560 — "… brand, ambitions / and the people … helps me / establish
    * … giving your / ideas a visual form." — read in the copy's letters,
    * which give them from 19.34 to 19.67 ems at the body's 350, untracked
-   * (2026-12-17; 18.9 to 19.4 at 400 and −1%): the middle.
-   * Every step four lines there (the third's last two words held
-   * together: text-wrap pretty). Past columns 9–10, into 11 and 12, kept
-   * empty. */
+   * (2026-12-17; 18.9 to 19.4 at 400 and −1%): the middle. THE NEW STEPS
+   * (2026-12-19, the user's words, no frame of their own) hold one set of
+   * breaks from 18.84 to 20.1 ems at 1920, every step four lines (with
+   * text-wrap pretty): 19.5 is still its middle. Past columns 9–10, into
+   * 11 and 12, kept empty. */
   --size-process-measure-ems: 19.5;
   --space-process-copy-cap: calc(var(--text-process-copy) * ((var(--leading-process-copy) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
   --space-process-copy-foot: calc(var(--text-process-copy) * ((var(--leading-process-copy) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-descent)));
@@ -153,10 +154,12 @@
    * cap height), lowered by that. */
   --space-process-watermark-drop: calc(var(--text-watermark) * (0.5 - var(--font-nyght-ascent) + var(--font-nyght-cap) / 2));
   /* LAID OVER THE FLOWER BY ITS LIGHT (mix-blend-mode lighten): the voice's
-   * 2.5% of white over the night as the one grey it makes there, so it
-   * shows where the stage is darker than it and the flower, brighter,
-   * stands in front of it — the frame's bud over its C. */
-  --color-process-watermark: color-mix(in srgb, var(--color-on-night) 2.5%, var(--color-night));
+   * white over the night as the one grey it makes there, so it shows where
+   * the stage is darker than it and the flower, brighter, stands in front
+   * of it — the frame's bud over its C. 4% SINCE 2026-12-19 (the user:
+   * "increase … opacity a bit more"): ~10 levels over the night where 2.5%
+   * made ~6, still under the line white's 10%, seen before it is read. */
+  --color-process-watermark: color-mix(in srgb, var(--color-on-night) 4%, var(--color-night));
 }
 
 /* ON A TABLET THE STEP STANDS A COLUMN EARLIER (AGENTS.md §3: a block's
@@ -191,8 +194,11 @@
      * 25.5 to 26.5 ems). 312px: the four columns hold it from a 344 phone
      * up; under that it wraps in them (held in the wide band alone:
      * data-measure="wide"). At the body's 350 untracked (2026-12-17) the
-     * window is 25.94 to 26.76: the middle, 316px, held from a 348 phone. */
-    --size-process-measure-ems: 26.35;
+     * window was 25.94 to 26.76 (26.35). THE NEW STEPS (2026-12-19) are
+     * three lines each, as the frame's were, from 26.52 to 27.18 ems at
+     * 390 (under it the second takes four): the middle, 322px, held from a
+     * 354 phone. */
+    --size-process-measure-ems: 26.85;
     /* THE PHONE FRAME'S FLOWER: the bud's head ~0.63 of the width, its tip
      * ~41% down; open, the width's 92%. Held by the height on a phone
      * turned on its side. */

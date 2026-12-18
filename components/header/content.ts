@@ -1,4 +1,4 @@
-import { ABOUT_LISTED, STUDIO_CLOCK } from "@/components/site/content";
+import { ABOUT_LISTED, PERSON, STUDIO_CLOCK } from "@/components/site/content";
 
 /**
  * ─── Header · content ───
@@ -29,13 +29,23 @@ export const HEADER_NAV_LABEL = "Primary";
  *  ABOUT_LISTED: held back for the first version). */
 export const HEADER_NAV: readonly HeaderLink[] = [
   ...(ABOUT_LISTED ? [{ label: "About", href: "/about" }] : []),
-  { label: "Works", href: "/#works" },
+  { label: "Work", href: "/#works" },
   { label: "Services", href: "/#services" },
   { label: "Process", href: "/#process" },
 ];
 
-/** What the studio is, a line to a mask, broken where the frame breaks it. */
-export const HEADER_ROLE: readonly string[] = ["Creative Developer", "Designer"];
+/** A line of the role: a string, or a line a tablet says in two — its parts
+ *  side by side on a desktop and in a phone's menu, one under the other
+ *  from 768 to 1279 (HeaderRole, header.css). */
+export type HeaderRoleLine = string | readonly string[];
+
+/** Who and what, a line to a mask (2026-12-19, the user: the name over the
+ *  role, on the role's column; capitals are the stylesheet's), the site's
+ *  own words (components/site PERSON: "Creative Developer & Designer").
+ *  THE ROLE SAYS ITSELF IN TWO ON A TABLET: from column 9 at 768 its whole
+ *  line reaches ~200px, across the clock's zone under its time; broken
+ *  before its "&" it stands clear of it, as the frame's own break did. */
+export const HEADER_ROLE: readonly HeaderRoleLine[] = [PERSON.name, PERSON.role.split(/ (?=& )/)];
 
 /** The studio's own clock: the time where the work is made. */
 export const HEADER_CLOCK = {

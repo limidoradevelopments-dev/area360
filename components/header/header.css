@@ -139,6 +139,18 @@
   justify-self: start;
 }
 
+/* A line in parts (content.ts HeaderRoleLine): its masks side by side, a
+ * space between them, on the line's top (a mask that clips has its
+ * baseline at its foot). */
+[data-header-role-line] {
+  display: block;
+}
+
+[data-header-role-line] > [data-reveal-mask] {
+  display: inline-block;
+  vertical-align: top;
+}
+
 [data-header-clock] {
   grid-column: 11 / -1;
   justify-self: end;
@@ -180,11 +192,16 @@
   display: none;
 }
 
-/* Under 1280 the zone goes under its time, clear of the role. */
+/* Under 1280 the zone goes under its time, and the role's line in parts
+ * says itself in two, each clear of the other (content.ts HEADER_ROLE). */
 @media (max-width: 1279.98px) {
   [data-header-clock] {
     flex-direction: column;
     align-items: flex-end;
+  }
+
+  [data-header-role-line] > [data-reveal-mask] {
+    display: block;
   }
 }
 
@@ -267,6 +284,11 @@
     grid-column: 1 / -1;
     grid-row: 3;
     margin-top: var(--space-header-menu-role);
+  }
+
+  /* The menu is the page wide: the role's line holds again. */
+  [data-header-role-line] > [data-reveal-mask] {
+    display: inline-block;
   }
 
   [data-header-clock] {

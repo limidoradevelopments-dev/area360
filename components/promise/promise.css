@@ -71,9 +71,13 @@
    *
    * AT THE BODY'S 350, UNTRACKED (2026-12-17: the lighter cut set
    * narrower, then the copy's −1% opened to 0, wider): the frame's breaks
-   * hold from 15.7 to 16.04 ems at 1920, so the middle (15.7 was the
-   * window's middle at 400 and −1%). */
-  --size-promise-measure-ems: 15.87;
+   * held from 15.7 to 16.04 ems at 1920 (15.87). THE NEW COPY (2026-12-19,
+   * the user's four paragraphs, no frame of its own): at 1920 every
+   * paragraph ends on a phrase, never a word alone ("… so much to you."),
+   * from 16.22 to 16.52 ems: the middle, still inside columns 7–8 from
+   * 1360 up (narrower, from 15.58 to 15.96, the last ended "… so much to /
+   * you."). */
+  --size-promise-measure-ems: 16.37;
   --size-promise-measure-end: calc(100% - var(--text-promise) * var(--size-promise-measure-ems));
 
   /* ── The copy ── the site's reading voice, as the hero's. */
@@ -136,9 +140,11 @@
      * its two columns into the empty fourth (~31px at 320), as a tablet's
      * does: wrapped in them, its breaks moved with the gutter (2026-11-13,
      * when the gutter went to 8). At the body's 350 untracked (2026-12-17)
-     * the 390 frame's breaks hold from 14.32 to 14.5 ems (14.25 was the
-     * middle at 400 and −1%): the middle. */
-    --size-promise-measure-ems: 14.41;
+     * the 390 frame's breaks held from 14.32 to 14.5 ems (14.41). The new
+     * copy (2026-12-19) ends every paragraph on a phrase from 14.3 to 14.44
+     * ems at 390: the middle, the frame's own width (172px). Wider, from
+     * 14.46, the last paragraph leaves "you." alone; narrower, "tabletop." */
+    --size-promise-measure-ems: 14.37;
   }
 }
 

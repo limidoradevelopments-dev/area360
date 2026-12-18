@@ -364,6 +364,20 @@
   margin-top: var(--space-works-heading-cap);
 }
 
+/* ON A PHONE THE TAG STANDS OVER THE TITLE (2026-12-19: "SELECTED WORK" is
+ * ~146px on its 12px strip, past the first of four columns and under the
+ * title on column 2, where "WORKS" stood beside it). The tag keeps its
+ * place, hung where the title's first cap line was; the title and the
+ * count go down a row, their capitals a micro 24 under its strip, as the
+ * process's head stacks its own. */
+@media (max-width: 767.98px) {
+  [data-works-title],
+  [data-works-count] {
+    grid-row: 2;
+    margin-top: calc(var(--spacing-micro-24) - var(--space-works-heading-cap));
+  }
+}
+
 /* ── THE PLACES ── each card's columns, its picture's shape, where it
  * begins and its depth, by its slot (content.ts slotOf). A card begins
  * from the foot of the row before it — the previous card's caption box —
