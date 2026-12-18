@@ -68,6 +68,11 @@ const FLECK_MEAN = 0.0995;
    (a share per unit of the noise's step: ±~8% on the steepest). */
 const RELIEF = { size: "0.05", step: "0.015", amount: "0.16" } as const;
 
+/* A face's lichen against the top's (shadeStone): its pattern this many
+   times finer (rosettes ~5 cm, not 9), and its tone this share of the way
+   from the stone's own to the top's lichen. */
+const LICHEN_FACE = { scale: "1.8", tone: "0.75" } as const;
+
 /**
  * The block's shape alone — where a ray meets it — for the programs that
  * only need to know what it hides (bloom/: the plant's pass). The rest of
@@ -82,6 +87,14 @@ uniform vec2 uStoneSpan;
    cover of the top */
 uniform vec4 uStoneWeather;
 
+/* THE TURN (stage/motion.ts TURN, the camera frame's \`turn\`): how far the
+   stone stands turned about its upright axis, as (sin, 1 − cos) — zero, the
+   rest, in any program that never sets it (the 404's). It turns in the
+   plan's own square (the cube the stretched diamond plays: stone/optics.ts
+   STONE), so from this lens it reads as the design's cube turning, never
+   as the long prism it is. */
+uniform vec2 uStoneTurn;
+
 /* Half the side of the plan's square in the block's frame. */
 const float STONE_HALF_SIDE = 0.70710678;
 
@@ -89,10 +102,46 @@ float stoneMid() {
   return 0.5 * (uStoneSpan.x + uStoneSpan.y);
 }
 
-/* World → the block's frame: (P, y, Q), the plan a square of half-side
-   1/√2. A direction maps the same way, without the offset. */
+/* A point or direction on the water's plane, relative to the plan's centre
+   (m), turned by \`turn\` from the stone at rest to as it stands; and back.
+   A turn in the plan's square, carried through its stretch: linear, so a
+   ray's parameter, a line's straightness and a plane's incidence all hold. */
+vec2 stoneTurnXZ(vec2 q, vec2 turn) {
+  /* At rest, exactly as it was (the 404's, and the hero's without a lean):
+     the stretch's divide and multiply would move a bit here and there. */
+  if (turn.x == 0.0 && turn.y == 0.0) return q;
+  vec2 n = q / uStonePlan.zw;
+  float c = 1.0 - turn.y;
+  return vec2(n.x * c + n.y * turn.x, n.y * c - n.x * turn.x) * uStonePlan.zw;
+}
+
+vec2 stoneUnturnXZ(vec2 q, vec2 turn) {
+  if (turn.x == 0.0 && turn.y == 0.0) return q;
+  vec2 n = q / uStonePlan.zw;
+  float c = 1.0 - turn.y;
+  return vec2(n.x * c - n.y * turn.x, n.y * c + n.x * turn.x) * uStonePlan.zw;
+}
+
+/* A NORMAL (or a gradient) turned with the stone: through the turn's
+   inverse transpose, the stretch's inverse round the turn — a line's
+   normal stays square to it however the plan stretches. */
+vec2 stoneTurnNormalXZ(vec2 v, vec2 turn) {
+  if (turn.x == 0.0 && turn.y == 0.0) return v;
+  vec2 m = v * uStonePlan.zw;
+  float c = 1.0 - turn.y;
+  return vec2(m.x * c + m.y * turn.x, m.y * c - m.x * turn.x) / uStonePlan.zw;
+}
+
+/* World → the block's frame AT REST: (P, y, Q), the plan a square of
+   half-side 1/√2, the turn taken off first — so every hit, normal and grain
+   is the stone's own and turns with it. A direction maps the same way,
+   without the offset. */
 vec3 dirToStone(vec3 d) {
+  /* Turned back in the plan's square itself: at rest (cos 1, sin 0) every
+     product is exact, so the rest is the rest to the bit. */
   vec2 s = d.xz / uStonePlan.zw;
+  float c = 1.0 - uStoneTurn.y;
+  s = vec2(s.x * c - s.y * uStoneTurn.x, s.y * c + s.x * uStoneTurn.x);
   return vec3((s.x + s.y) * STONE_HALF_SIDE, d.y, (s.y - s.x) * STONE_HALF_SIDE);
 }
 
@@ -196,6 +245,10 @@ uniform vec4 uStoneWear;
 /* the lake's stain band height (m) and darkening, the soaked line's height
    (m) and darkening */
 uniform vec4 uStoneWater;
+/* its arrises eased (stone/optics.ts STONE.ease): their least and most
+   radius (m), the length (m) the radius wanders over, the faces' bow
+   (rad); all 0, the sharp block's light (the 404's) */
+uniform vec4 uStoneEase;
 /* the coat on it under the water: its darkening */
 uniform float uStoneUnder;
 /* the meniscus: its height (m), and the share of the sky light it mirrors */
@@ -209,7 +262,9 @@ uniform sampler2D uStoneNoise;
    its diamond plan — and the unit direction away from it there. */
 float stoneWaterline(vec2 xz, out vec2 away) {
   vec2 b = uStonePlan.zw;
-  vec2 p = xz - uStonePlan.xy;
+  /* Measured on the stone at rest (its diamond), then the way out carried
+     back to the water as it stands (stoneTurnNormalXZ). */
+  vec2 p = stoneUnturnXZ(xz - uStonePlan.xy, uStoneTurn);
   vec2 q = abs(p);
   /* The nearest point of the diamond's edge in this quadrant, clamped to
      the edge between its corners (b.x, 0) and (0, b.y). */
@@ -218,6 +273,7 @@ float stoneWaterline(vec2 xz, out vec2 away) {
   vec2 to = q - (vec2(b.x, 0.0) + edge * h);
   float d = length(to);
   away = d > 1e-5 ? to / d * sign(p + 1e-9) : normalize(vec2(b.y, b.x));
+  if (uStoneTurn.x != 0.0 || uStoneTurn.y != 0.0) away = normalize(stoneTurnNormalXZ(away, uStoneTurn));
   return d;
 }
 
@@ -281,6 +337,82 @@ float lichen(vec2 st, float dry, float footprint) {
   return mix(mix(1.0, tone, pale), uStoneLichen.y, dark);
 }
 
+/* THE ARRISES EASED (stone/optics.ts STONE.ease). The sine of the turn a
+   fillet of radius \`r\` gives the normal at \`d\` (m) from its sharp edge —
+   all the way at the edge, none a radius in — seen through a pixel \`w\`
+   (m) wide: where the pixel is wider than the fillet, only the fillet's
+   share of it, so an arris finer than a pixel draws no line of its own. */
+float stoneFillet(float d, float r, float w) {
+  float reach = max(r, w);
+  return clamp(1.0 - d / reach, 0.0, 0.97) * (r / reach);
+}
+
+/* An edge's radius (m) where it is, \`along\` it: wandering between the
+   least and the most over \`uStoneEase.z\` m. \`key\` is the edge's own, the
+   same from both faces that meet on it, so it rounds as one. */
+float stoneArris(float along, float key) {
+  return mix(uStoneEase.x, uStoneEase.y, 0.5 + 0.5 * stoneNoise(vec2(along / uStoneEase.z, key)));
+}
+
+/* The normal at a hit, in the block's frame, as the worn block has it:
+   turned toward each near edge's neighbour within that edge's radius (the
+   tangent of a fillet's turn added along it, so at a corner the two
+   meet), and bowed with its face. \`key\` the face's (shadeStone \`face\`),
+   \`across\` and \`height\` where on it (m), \`spread\` a pixel's width
+   there. Off (the 404's), the face's own normal, untouched.
+   ONLY WHERE THE STONE IS SEEN (STONE_WORN, defined by the stone's own view,
+   shaders/slots.ts STONE_VIEW_FRAG): in its reflection, broken and blurred
+   by the lake, a centimetre of arris is nothing, and compiled into every
+   program that shades the stone it cost ~10% of their cold compile (FXC,
+   measured on all six in the page, alternated). Elsewhere it is the face's
+   normal, as the block's light was before. */
+vec3 stoneEased(vec3 normal, vec3 local, bool top, float key, float across, float height, float spread) {
+#ifndef STONE_WORN
+  return normal;
+#else
+  if (uStoneEase.y <= 0.0) return normal;
+  float side = STONE_HALF_SIDE * uStonePlan.z;
+  vec3 n = normal;
+  vec2 at;
+  vec3 u;
+  vec3 v;
+  if (top) {
+    /* Toward ±P and ±Q, the edges of the faces that way, keyed as those
+       faces key them (±1, ±2), read along as they read them. */
+    vec2 m = local.xz * uStonePlan.z;
+    vec2 s = sign(local.xz);
+    float fp = stoneFillet(side - abs(m.x), stoneArris(m.y, 5.3 * s.x), spread);
+    float fq = stoneFillet(side - abs(m.y), stoneArris(m.x, 10.6 * s.y), spread);
+    n += vec3(s.x, 0.0, 0.0) * fp * inversesqrt(1.0 - fp * fp)
+       + vec3(0.0, 0.0, s.y) * fq * inversesqrt(1.0 - fq * fq);
+    at = m;
+    u = vec3(1.0, 0.0, 0.0);
+    v = vec3(0.0, 0.0, 1.0);
+  } else {
+    /* The upright arris to the neighbouring face, keyed by its corner's
+       quarter; and the top's arris, keyed by this face. */
+    bool onP = abs(normal.x) > 0.5;
+    vec3 beside = onP ? vec3(0.0, 0.0, sign(local.z)) : vec3(sign(local.x), 0.0, 0.0);
+    float corner = 7.0 + 1.3 * sign(local.x) + 2.9 * sign(local.z);
+    float fs = stoneFillet(side - abs(across), stoneArris(height, corner), spread);
+    float ft = stoneFillet(uStoneSpan.y - height, stoneArris(across, 5.3 * key), spread);
+    n += beside * fs * inversesqrt(1.0 - fs * fs) + vec3(0.0, 1.0, 0.0) * ft * inversesqrt(1.0 - ft * ft);
+    at = vec2(across, height);
+    u = onP ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+    v = vec3(0.0, 1.0, 0.0);
+  }
+  /* The bow: the slope of a broad undulation, its steepest \`uStoneEase.w\`
+     (rad; the top a quarter of it). Value noise climbs at most ~1.5 a cell. */
+  vec2 p = at / ${STONE.ease.size} + 131.0 + 3.7 * key;
+  float h0 = stoneNoise(p);
+  float hu = stoneNoise(p + vec2(0.3, 0.0));
+  float hv = stoneNoise(p + vec2(0.0, 0.3));
+  float bow = uStoneEase.w * (top ? 0.25 : 1.0) / (0.3 * 1.5);
+  n -= (u * (hu - h0) + v * (hv - h0)) * bow;
+  return normalize(n);
+#endif
+}
+
 /* A direction in the block's frame → the cube's: the plan's square turned
    back by 45°. */
 vec3 cubeDirection(vec3 v) {
@@ -315,16 +447,23 @@ vec3 shadeStone(vec3 world, vec3 local, vec3 normal, vec3 view, float footprint,
   float height = world.y;
   vec3 facing = stoneFace(normal);
   bool top = facing.y > 0.5;
-  /* The face's own normal, and the rounded surface's: on an edge the light
-     turns with the stone, catching the dome a little before the top does. */
+  /* The face's own normal; the worn surface's (\`bent\`, below): on an edge
+     the light turns with the stone, catching the dome a little before the
+     top does. */
   vec3 n = cubeDirection(facing);
-  vec3 bent = cubeDirection(normal);
   float across = stoneAcross(local, facing);
   float face = facing.x + 2.0 * facing.z + 3.0 * facing.y;
   vec2 st = (top ? local.xz * uStonePlan.z : vec2(across, height)) + face * 7.31;
   float cosView = max(dot(n, -view), 0.05);
-  /* A pixel's width along the surface, foreshortened. */
-  float spread = footprint / max(cosView, 0.25);
+  /* A pixel's width along the surface, foreshortened — AS FAR AS IT IS
+     (2026-11-26). The top is seen at ~4°: a pixel there spans ~10 cm of it
+     front to back and a few millimetres across. Held to 4× (the clamp was
+     0.25), every grain, fleck and lichen margin finer than that was sampled
+     once a pixel down the top and printed as horizontal streaks, a stretched
+     texture. Filtered to the true reach, the top keeps only what a pixel
+     can hold there; across it, its pixels are finer than any grain anyway. */
+  float spread = footprint / cosView;
+  vec3 bent = cubeDirection(stoneEased(normal, local, top, face, across, height, spread));
 
   /* How far to the nearest edge (m), and where along it. */
   float toEdge;
@@ -376,11 +515,21 @@ vec3 shadeStone(vec3 world, vec3 local, vec3 normal, vec3 view, float footprint,
      the stain, half the top's and thinning toward it. ONE CALL for both: a
      GPU program has no calls, each is a copy (stage/shaders/scene.ts, the
      top), and the lichen is six noises. */
-  float tone = lichen(st, top ? 1.0 - chip : (1.0 - chip) * 0.5 * smoothstep(line + 0.02, uStoneSpan.y - 0.05, height),
-                      spread);
+  /* SMALLER AND QUIETER ON A FACE (2026-11-26, the user: the stone's
+     quality "not good" close up). At the top's size and tone, a face's
+     lichen printed as amorphous pale blotches a third of a face high — the
+     camouflage of a painted box, the strongest thing on it. A wall gets
+     less light and less of a lichen's year than a top: its rosettes are
+     smaller (the pattern \`LICHEN_FACE.scale\` finer, its footprint with it)
+     and nearer the stone's own tone (\`LICHEN_FACE.tone\` of the way). */
+  float lichenScale = top ? 1.0 : ${LICHEN_FACE.scale};
+  float tone = lichen(st * lichenScale,
+                      top ? 1.0 - chip : (1.0 - chip) * 0.5 * smoothstep(line + 0.02, uStoneSpan.y - 0.05, height),
+                      spread * lichenScale);
   if (top) {
     albedo *= tone;
   } else {
+    tone = mix(1.0, tone, ${LICHEN_FACE.tone});
     /* The stain: its grain drowned, darker and glossier toward the water. */
     float stain = 1.0 - smoothstep(line - 0.04, line + 0.01, height);
     float deep = clamp(height / max(line, 0.01), 0.0, 1.0);
@@ -443,6 +592,12 @@ float stoneAbove(vec3 origin, vec3 ray, bool rounded, out vec3 local, out vec3 n
 
 /* The stone's light where a ray meets it (at t). */
 vec3 stoneLight(vec3 origin, vec3 ray, float t, vec3 local, vec3 normal, float spread, vec3 sky) {
-  return shadeStone(origin + ray * t, local, normal, normalize(ray), spread * t * length(ray), sky);
+  /* Seen from where the camera stands to the stone AT REST (its turn
+     taken off the ray), so its sheen and its faces' light are as a
+     camera walking round it would see them: the light stays on the faces it
+     falls on, and only how much of each face shows changes. */
+  vec2 across = stoneUnturnXZ(ray.xz, uStoneTurn);
+  vec3 seen = vec3(across.x, ray.y, across.y);
+  return shadeStone(origin + ray * t, local, normal, normalize(seen), spread * t * length(ray), sky);
 }
 `;

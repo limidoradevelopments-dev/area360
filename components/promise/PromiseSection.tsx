@@ -21,8 +21,7 @@ import { lightStars } from "./starLight";
  *
  * The reality promise: after the hero, on the same black, a passage, the
  * stars (the user's four, each with its light), a passage, and the stage the mark
- * will take; every paragraph between rows of amber dots on the page's
- * grid (promise.css).
+ * will take, on the page's grid (promise.css).
  *
  * IT RISES OVER THE HERO'S SCENE (the descent, hero/HeroSection): the
  * scene stays pinned behind the page and goes dark as the hero scrolls
@@ -111,6 +110,8 @@ export default function PromiseSection({ className, respectReducedMotion = false
       canvas: root.querySelector<HTMLCanvasElement>("[data-promise-canvas]"),
       mark: root.querySelector<HTMLElement>("[data-promise-mark]"),
       pin: root.querySelector<HTMLElement>("[data-promise-pin]"),
+      /* The section that comes up over the held stage (the works). */
+      next: root.nextElementSibling instanceof HTMLElement ? root.nextElementSibling : null,
     };
     const { air, canvas, mark, pin } = parts;
     if (!air || !canvas || !mark || !pin) return;

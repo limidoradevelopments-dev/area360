@@ -75,6 +75,9 @@ ${CAMERA_GLSL}
 uniform vec3 uLit;
 /* seconds of the lake's own time: the meniscus breaks with it */
 uniform float uWaterTime;
+/* The stone as it is seen: its worn arrises and bowed faces (stone.ts
+   stoneEased), which its reflection never shows. */
+#define STONE_WORN
 ${STONE_GLSL}
 ${SLOT_GLSL}
 /* For the edge rays' light: the five rays' normals (slots 5–9, drawn first
@@ -83,6 +86,12 @@ ${SLOT_GLSL}
 uniform sampler2D uStoneNormals;
 uniform vec2 uSlotStep;
 uniform vec2 uSlotOrigin;
+/* SUPERSAMPLED (1) on the High tier (stone/stone.ts \`supersample\`): every
+   ray shaded over the whole stone, not only at its edges, and the grain
+   filtered to half the pixel — the five averaged by the scene. 0: the
+   centre alone inside a face. A uniform, so a change of tier compiles
+   nothing (stage/optics.ts RENDER). */
+uniform float uStoneSupersample;
 
 /* The pixel's rays, as shares of its steps across and up: its centre, then
    four on a rotated grid — no two share a row or a column, so a near-level
@@ -98,8 +107,9 @@ void main() {
   vec3 ry = dFdy(ray);
   vec2 step_ = SLOT_RAYS[normals ? slot - 5 : slot];
   vec3 d = ray + rx * step_.x + ry * step_.y;
-  /* The pixel's angular width: the grain is filtered to it. */
-  float spread = length(rx) / length(ray);
+  /* The pixel's angular width: the grain is filtered to it — to half of it
+     where five rays share the pixel, which they then resolve. */
+  float spread = length(rx) / length(ray) * (uStoneSupersample > 0.5 ? 0.5 : 1.0);
   vec3 local;
   vec3 normal;
   float t = stoneAbove(uCamPos, d, true, local, normal);
@@ -119,7 +129,7 @@ void main() {
      derivatives, which a pixel leaving early takes from its 2×2 quad (an
      early return here moved edge rays at the waterline). */
   bool read = true;
-  if (slot >= 1) {
+  if (slot >= 1 && uStoneSupersample < 0.5) {
     ivec2 at = ivec2(gl_FragCoord.xy - uSlotOrigin);
     ivec2 next = ivec2(uSlotStep);
     vec4 centre = texelFetch(uStoneNormals, at, 0);
@@ -258,6 +268,8 @@ uniform vec4 uStoneSeenRect;
 uniform vec2 uStoneSeenStep;
 uniform vec4 uStoneMirrorRect;
 uniform vec2 uStoneMirrorStep;
+/* the five rays all shaded (1: STONE_VIEW_FRAG uStoneSupersample) */
+uniform float uStoneSupersample;
 
 /* This pixel in slot 0 of a set, or −1 outside the rect — where the stone
    cannot show (stone/stone.ts draws the rect round all of it). */
@@ -311,6 +323,11 @@ Hit stoneSeen(vec3 origin, vec3 ray, vec3 rx, float spread) {
       }
     }
     along /= max(on, 1.0);
+  } else if (hit && uStoneSupersample > 0.5) {
+    /* SUPERSAMPLED: all five on the centre's face, all five shaded — their
+       mean is the pixel, the grain finer than it resolved, not faded. */
+    h.color = 0.2 * centre.rgb;
+    for (int i = 1; i <= 4; i++) h.color += 0.2 * texelFetch(uStoneSeen, at + i * next, 0).rgb;
   } else if (hit) {
     h.color = centre.rgb;
   }

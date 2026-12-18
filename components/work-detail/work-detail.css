@@ -117,12 +117,12 @@
    * for a way out). */
   --text-wp-link: var(--text-support);
   --leading-wp-link: var(--leading-support);
+  --tracking-wp-link: var(--tracking-support);
   --color-wp-link: var(--color-on-night-muted);
   --color-wp-link-on: var(--color-on-night);
   /* THE HAIRLINE'S ANSWER TO THE HAND: a gap runs along it the way the
-   * link goes, once — the header's scroll cue, the site's one gesture for
-   * a rule that moves (header/scrollCue.ts). Its length, and its pass on
-   * the wipe curve (ui/motion.ts WIPE_EASE). */
+   * link goes, once. Its length, and its pass on the wipe curve
+   * (ui/motion.ts WIPE_EASE). */
   --size-wp-link-cue: 0.5rem;
   /* 8px */
   --duration-wp-link-cue: 0.7s;
@@ -327,21 +327,33 @@
   padding-block: var(--space-edge-y);
 }
 
-/* THE GLASS over each picture (the picture's own box): the breath's canvas
- * is laid in it while the hand is there (works/breath.ts), as over a
- * card's. */
+/* THE GLASS, each picture's own box: what the hand moves in the current
+ * (ui/current, as a card's). Its canvas is laid in the figure, outside the
+ * glass's clip, over the picture and a margin round it, so the picture's
+ * edges are taken too (the figure holds it: positioned). */
+[data-wp-figure] {
+  position: relative;
+}
+
 [data-wp-glass] {
   position: relative;
   display: block;
   overflow: hidden;
 }
 
-/* In black and white, as every work's picture is (works.css). */
+/* IN ITS OWN COLOURS (2026-12-15, the user: "keep them in their real
+ * colors … cover image only get black and white"): a work's page shows its
+ * pictures as they are; only the cards on the home page are greyed
+ * (works.css). The current over them draws them in colour too, reading the
+ * img's filter (ui/current/pictures.ts). */
 [data-wp-figure] img {
   display: block;
   width: 100%;
   height: auto;
-  filter: grayscale(1);
+  /* Its own soft copy under it until it is drawn (works.css). */
+  background-image: var(--work-placeholder, none);
+  background-position: center;
+  background-size: cover;
 }
 
 /* A screen on its mat: a share of the column round it (a padding's
@@ -383,7 +395,7 @@
   color: var(--color-wp-link);
   font-size: var(--text-wp-link);
   line-height: var(--leading-wp-link);
-  letter-spacing: var(--tracking-support);
+  letter-spacing: var(--tracking-wp-link);
   text-decoration: none;
   transition: color var(--duration-wp-link-colour) ease-out;
 }

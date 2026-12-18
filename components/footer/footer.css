@@ -1,0 +1,324 @@
+/* ─── The footer ───
+ *
+ * The page's foot over the closing portrait (the user's 1920 frame, its
+ * grid overlay and their phone frame, 2026-12-04). The frame is drawn as a
+ * 1920 window draws the site: its px ÷ 1.2 are the artboard's (cta.css).
+ *
+ *   THE TOP ROW   the mark at the margin (115 → 6 print units, 96), the
+ *                 role on the axis (column 7), the clock at the right
+ *                 margin, all HUNG FROM ONE CAP LINE, as the header's bar
+ *                 is: the footer's top edge.
+ *   THE LISTS     columns 7, 9 and 11, their titles' capitals 128 under the
+ *                 mark's foot (the frame's 121; 157 under the role's last
+ *                 baseline), each title a micro 12 over its links, the
+ *                 links a 20px pitch, as the header's nav.
+ *   THE FOOT      the rights at the margin, the colophon on the axis, the
+ *                 way back up at the right margin, their last baselines on
+ *                 the page's foot line, the hero's (--space-edge-foot); 256
+ *                 under the lists (the frame's 232).
+ *
+ *   A PHONE       four columns: the mark in the first, the links on the
+ *                 third and the fourth from the mark's top, the direct ones
+ *                 under the first list, the clock under them, and the foot:
+ *                 the year, the colophon, the arrow. No titles and no role
+ *                 drawn (a reader still has the titles).
+ *
+ * Every word is the support voice (10 on 16; 12 at 1920, the frame's):
+ * capitals for what is pressed and the clock, as the header's; the role and
+ * the rights in their own case. The links the whole white, what stands
+ * beside them the soft, the titles the half. */
+:root {
+  /* The mark is a thing looked at: the print. */
+  --footer-unit: var(--print);
+  --size-footer-mark: calc(var(--footer-unit) * 6);
+  /* 96px */
+
+  --text-footer: var(--text-support);
+  --leading-footer: var(--leading-support);
+  --tracking-footer: var(--tracking-support);
+  --color-footer: var(--color-on-night-soft);
+  --color-footer-link: var(--color-on-night);
+  --color-footer-title: var(--color-on-night-muted);
+  /* Box top → the capitals' top; last baseline → box foot. */
+  --space-footer-cap: calc(var(--text-footer) * ((var(--leading-footer) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-footer-foot: calc(var(--text-footer) * ((var(--leading-footer) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-descent)));
+
+  /* Where each part stands (the frame's overlay). */
+  --grid-footer-mark: 1 / span 3;
+  --grid-footer-role: 7 / span 3;
+  --grid-footer-clock: 10 / -1;
+  --grid-footer-navigation: 7 / span 2;
+  --grid-footer-social: 9 / span 2;
+  --grid-footer-direct: 11 / -1;
+  /* The rights end a column before the axis: under ~800 their notice wraps
+   * in these five rather than run under the colophon. */
+  --grid-footer-rights: 1 / span 5;
+  --grid-footer-colophon: 7 / span 2;
+  --grid-footer-top: 10 / -1;
+
+  --space-footer-lists: var(--spacing-rhythm-128);
+  --space-footer-end: var(--spacing-rhythm-256);
+  /* A title's box to its first link's; a link's to the next; the time to
+   * its zone; the way up's words to its arrow. */
+  --space-footer-title-gap: var(--spacing-micro-12);
+  --space-footer-link-gap: var(--spacing-micro-4);
+  --space-footer-clock-gap: var(--spacing-micro-16);
+  --space-footer-arrow-gap: var(--spacing-micro-8);
+  /* The user's arrow, 10 × 11 in its own box, in the words' ems: as tall
+   * as their capitals and a hair over. */
+  --size-footer-arrow: 0.8em;
+}
+
+/* A finger opens the lists to a 24px pitch (WCAG 2.5.8), as the header's. */
+@media (pointer: coarse) {
+  :root {
+    --space-footer-link-gap: var(--spacing-micro-8);
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --size-footer-mark: calc(var(--footer-unit) * 3);
+    /* 48px, the header's on a phone */
+    --grid-footer-mark: 1 / span 1;
+    --grid-footer-navigation: 3 / span 1;
+    --grid-footer-social: 4 / -1;
+    --grid-footer-direct: 3 / -1;
+    --grid-footer-clock: 3 / -1;
+    --grid-footer-rights: 1 / span 2;
+    --grid-footer-colophon: 3 / span 1;
+    --grid-footer-top: 4 / -1;
+    /* The first list's last baseline to the direct links' capitals (the
+     * frame's 43), those to the clock's (61), the clock to the foot (53). */
+    --space-footer-direct: var(--spacing-macro-40);
+    --space-footer-clock: var(--spacing-macro-64);
+    --space-footer-end: var(--spacing-macro-64);
+    --size-footer-arrow: 1em;
+  }
+}
+
+/* ── The footer: the page's grid, no ground (the picture's is under it) ── */
+[data-site-footer] {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--spacing-gutter);
+  align-items: start;
+  padding-inline: var(--spacing-margin);
+  padding-bottom: calc(var(--space-edge-foot) - var(--space-footer-foot) + env(safe-area-inset-bottom, 0px));
+  color: var(--color-footer);
+  font-size: var(--text-footer);
+  line-height: var(--leading-footer);
+  letter-spacing: var(--tracking-footer);
+}
+
+/* ── The top row ── the mark's box top and the words' capitals on the
+ * footer's edge. */
+[data-footer-mark] {
+  grid-column: var(--grid-footer-mark);
+  width: var(--size-footer-mark);
+  color: var(--color-footer);
+}
+
+[data-footer-mark] svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 66 / 47;
+}
+
+/* Its mask holds no descenders: no room under the drawing. */
+[data-footer-mark] [data-reveal-mask] {
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+[data-footer-role],
+[data-footer-clock] {
+  margin-top: calc(var(--space-footer-cap) * -1);
+  white-space: nowrap;
+}
+
+[data-footer-role] {
+  grid-column: var(--grid-footer-role);
+  justify-self: start;
+}
+
+[data-footer-clock] {
+  grid-column: var(--grid-footer-clock);
+  justify-self: end;
+  display: flex;
+  column-gap: var(--space-footer-clock-gap);
+  text-transform: uppercase;
+}
+
+/* ── The lists ── */
+[data-footer-list] {
+  grid-row: 2;
+  justify-self: start;
+  margin-top: calc(var(--space-footer-lists) - var(--space-footer-cap));
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-footer-list="navigation"] {
+  grid-column: var(--grid-footer-navigation);
+}
+
+[data-footer-list="social"] {
+  grid-column: var(--grid-footer-social);
+}
+
+[data-footer-list="direct"] {
+  grid-column: var(--grid-footer-direct);
+}
+
+[data-footer-list-title] {
+  color: var(--color-footer-title);
+}
+
+[data-footer-list] ul {
+  --space-link-cue-gap: var(--space-footer-link-gap);
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-footer-link-gap);
+  margin-top: var(--space-footer-title-gap);
+  color: var(--color-footer-link);
+}
+
+/* ── The foot ── every last line on the page's foot line. */
+[data-footer-rights],
+[data-footer-colophon],
+[data-footer-top] {
+  grid-row: 3;
+  align-self: end;
+  margin-top: calc(var(--space-footer-end) - var(--space-footer-foot) - var(--space-footer-cap));
+}
+
+/* Where its notice wraps, its lines even: never a word alone. */
+[data-footer-rights] {
+  grid-column: var(--grid-footer-rights);
+  text-wrap: balance;
+}
+
+/* The notice, split into its lines for its entrance (ui/splitLines): a line
+ * is the words the browser set on it and must not wrap again. */
+[data-footer-rights] [data-reveal-lines="split"] [data-reveal-line] {
+  white-space: nowrap;
+}
+
+[data-footer-colophon] {
+  grid-column: var(--grid-footer-colophon);
+  justify-self: start;
+  color: var(--color-footer-link);
+  text-transform: uppercase;
+}
+
+/* ── Back to top ── the words and the arrow, its press area past them. */
+[data-footer-top] {
+  position: relative;
+  grid-column: var(--grid-footer-top);
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  column-gap: var(--space-footer-arrow-gap);
+  color: var(--color-footer-link);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-footer-top]::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-press-reach) * -1);
+}
+
+[data-footer-top]:focus-visible {
+  outline: var(--size-rule) solid var(--color-focus);
+  outline-offset: var(--size-focus-offset);
+}
+
+/* The arrow's mask, a line tall, its arrow on the capitals' middle: two of
+ * them, one behind it and one under it. The hand sends the first up out of
+ * it as the second comes in: an answer to a hover, so a CSS transition. */
+[data-footer-arrow] {
+  display: block;
+  width: var(--size-footer-arrow);
+  height: 1lh;
+  overflow: hidden;
+}
+
+[data-footer-arrow-run] {
+  display: block;
+  transition: transform var(--tempo-500) var(--ease-answer);
+}
+
+[data-footer-arrow-run] svg {
+  display: block;
+  width: 100%;
+  height: 1lh;
+  padding-block: calc((1lh - var(--size-footer-arrow) * 1.1) / 2 - 1em * var(--font-newsreader-cap-rise)) calc((1lh - var(--size-footer-arrow) * 1.1) / 2 + 1em * var(--font-newsreader-cap-rise));
+}
+
+@media (hover: hover) {
+  [data-footer-top]:hover [data-footer-arrow-run] {
+    transform: translateY(-50%);
+  }
+}
+
+/* Landed without its entrance: its chunk never came. */
+[data-footer-landed] [data-reveal-line] {
+  transform: none;
+}
+
+[data-footer-landed] [data-reveal-lines=""] {
+  opacity: 1;
+}
+
+/* ── A phone ── */
+@media (max-width: 767.98px) {
+
+  /* Not drawn, still there for a reader of the page: what stands under
+   * them says what they are. */
+  [data-footer-list-title],
+  [data-footer-top-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-footer-role],
+  [data-footer-wide] {
+    display: none;
+  }
+
+  /* The links hang from the mark's top. */
+  [data-footer-list] {
+    grid-row: 1;
+    margin-top: calc(var(--space-footer-cap) * -1);
+  }
+
+  [data-footer-list] ul {
+    margin-top: 0;
+  }
+
+  [data-footer-list="direct"] {
+    grid-row: 2;
+    margin-top: calc(var(--space-footer-direct) - var(--space-footer-foot) - var(--space-footer-cap));
+  }
+
+  [data-footer-clock] {
+    grid-row: 3;
+    justify-self: start;
+    margin-top: calc(var(--space-footer-clock) - var(--space-footer-foot) - var(--space-footer-cap));
+  }
+
+  [data-footer-rights],
+  [data-footer-colophon],
+  [data-footer-top] {
+    grid-row: 4;
+  }
+}

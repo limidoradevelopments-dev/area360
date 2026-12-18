@@ -24,8 +24,9 @@ export interface Entrance {
   readonly stop: () => void;
 }
 
-/** The panel's entrance, laid in this one task. */
-export function playPanel(panel: HTMLElement, calm: boolean): Entrance {
+/** The panel's entrance, laid in this one task, beginning `at` seconds from
+ *  now. */
+export function playPanel(panel: HTMLElement, at: number, calm: boolean): Entrance {
   const m = WORK_ENTRANCE;
   const fade = calm ? WORK_REDUCED : null;
   const splits: SplitLines[] = [];
@@ -34,18 +35,19 @@ export function playPanel(panel: HTMLElement, calm: boolean): Entrance {
     if (el.hasAttribute("data-reveal-lines")) {
       const split = splitLines(el);
       splits.push(split);
-      for (const line of split.lines) cues.push({ el: line, at: cues.length * m.lineStagger });
-    } else cues.push({ el, at: cues.length * m.lineStagger });
+      for (const line of split.lines) cues.push({ el: line, at: at + cues.length * m.lineStagger });
+    } else cues.push({ el, at: at + cues.length * m.lineStagger });
   }
   const stops = [
     raiseLines(cues, m.line, fade),
     wipeIn(
-      Array.from(panel.querySelectorAll<HTMLElement>("[data-reveal-wipe]"), (el) => ({ el, at: m.topRuleAt })),
+      Array.from(panel.querySelectorAll<HTMLElement>("[data-reveal-wipe]"), (el) => ({ el, at: at + m.topRuleAt })),
       m.rule,
       fade,
     ),
   ];
-  const seconds = fade ? fade.fadeSeconds : Math.max(0, cues.length - 1) * m.lineStagger + m.line.seconds;
+  /* The last line's start and its own length (a fade keeps the stagger). */
+  const seconds = at + Math.max(0, cues.length - 1) * m.lineStagger + (fade ? fade.fadeSeconds : m.line.seconds);
   const timer = window.setTimeout(() => {
     for (const split of splits) split.revert();
   }, seconds * 1000);

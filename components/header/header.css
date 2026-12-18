@@ -1,56 +1,75 @@
-/* ─── Header · the contact ───
+/* ─── Header · the top bar ───
  *
- * The site's head over the hero's frame (the user's 1920 frame and their
- * 390 phone frame, 2026-11-18): "Contact ↗" at the right margin, on the
- * frame's top edge, over an amber hairline. The word in the supporting
- * voice (tokens.css: 10px, 8 on a phone, −1%) in capitals at Newsreader's
- * medium, at the soft white (80%) as every word over the scene but the
- * statement; the arrow and the rule in the accent (the frames).
+ * The site's head over the hero's frame, on the page's grid (the user's
+ * 1920 frame and their 390 phone frame, 2026-11-26).
  *
- * READ OFF THE FRAMES: the arrow a capital tall, 8 after the word (4 on a
- * phone: the frame's 9 and 4); the rule along the line box's foot, which
- * is where both frames draw it (5.2 and 3.9 under the baseline: the
- * support's line ends 5.65 under it at 10 on 16, 4.1 at 8 on 12), as wide
- * as the word and the arrow.
+ *   A DESKTOP OR A TABLET   the mark at the margin (column 1), the nav on
+ *                           the axis (column 7), the role on column 9, the
+ *                           clock against the right margin — every word
+ *                           HUNG FROM ONE CAP LINE, the frame's edge below
+ *                           the top (Figma's vertical trim: each text laid
+ *                           from its capitals' top, not its line box).
+ *                           Under 1280 the clock's zone goes under its time,
+ *                           clear of the role.
+ *   A PHONE                 the mark, then "[ Contact ]" and the menu
+ *                           button at the right margin, centred on it; the
+ *                           nav, the role and the clock in the menu, a
+ *                           screen of the night under the bar (SiteHeader).
  *
- * TAKES THE POINTER ONLY WHERE IT IS PRESSED: the scene reads the hand
- * over the hero, and a box over the top of it would tell the scene the
- * hand had left — the camera swinging back to the middle (the dock's
- * lesson, settings.css). Only the link takes it. */
+ * The words are the support voice (10 on 16), capitals, the whole white;
+ * in the phone's menu the nav takes the title voice. The mark is the print (a
+ * thing looked at), the words the reader. Only the links take the
+ * pointer: the scene reads the hand through the rest. */
 :root {
-  /* The site's supporting voice (tokens.css). */
+  --header-unit: var(--print);
+
+  /* The user's mark, its 66×47 box drawn 80px across (48 on a phone). */
+  --size-header-mark: calc(var(--header-unit) * 5);
+  /* 80px */
+  --space-header-top: var(--space-edge-y);
+
   --text-header: var(--text-support);
   --leading-header: var(--leading-support);
   --tracking-header: var(--tracking-support);
+  /* Box top → the capitals' top: what each word is lifted by so its caps
+   * stand on the edge. */
+  --space-header-cap: calc(var(--text-header) * ((var(--leading-header) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  /* Last baseline → box foot: what a phone's centred word is trimmed by. */
+  --space-header-foot: calc(var(--text-header) * (var(--font-newsreader-descent) + (var(--leading-header) - var(--font-newsreader-box)) / 2));
 
-  /* The word to its arrow, and the arrow: a capital tall (a measure of the
-   * glyph, so it rides with the type at every size). */
-  --space-header-arrow-gap: var(--spacing-micro-8);
-  --size-header-arrow: calc(var(--font-newsreader-cap) * 1em);
-  /* A link's press area reaches this far past its words. */
-  --space-header-link-reach: var(--space-press-reach);
+  /* The nav's words a step apart (a 20px pitch); the clock's time to its
+   * zone; the phone's contact to its menu button. */
+  --space-header-nav-gap: var(--spacing-micro-4);
+  --space-header-clock-gap: var(--spacing-micro-20);
+  --space-header-actions-gap: var(--spacing-micro-24);
 
-  /* THE RULE'S ANSWER TO THE HAND: it is wiped away to the right, the way
-   * the arrow points, and drawn back in from the left — the house's wipe
-   * (ui/motion.ts WIPE_EASE) out and in, once. The site's one gesture for
-   * a rule that moves (the work page's ways out run a gap along theirs). */
-  --duration-header-rule-pass: 0.9s;
-  --ease-header-rule-pass: cubic-bezier(0.78, 0, 0.3, 1);
+  /* THE PHONE'S MENU: its words' first baseline at the hero headline's
+   * share of the screen, the role a step under the nav, the clock a beat
+   * under the role. */
+  --space-header-menu-baseline: 24%;
+  --space-header-menu-role: var(--spacing-macro-48);
+  --space-header-menu-clock: var(--spacing-micro-16);
 
-  --color-header-ink: var(--color-on-night-soft);
-  --color-header-strong: var(--color-on-night);
-  --color-header-accent: var(--color-accent);
+  --color-header-ink: var(--color-on-night);
 }
 
-/* Phone: the user's 390 frame draws the arrow nearer its word. */
 @media (max-width: 767.98px) {
   :root {
-    --space-header-arrow-gap: var(--spacing-micro-4);
+    --size-header-mark: calc(var(--header-unit) * 3);
+    /* 48px */
+    /* The bar sits a step higher than the desktop's cap line: its words
+     * are centred on the mark, which reaches below them. */
+    --space-header-top: var(--spacing-micro-16);
   }
 }
 
-/* Over the top of the page (so over the hero), on the hero's grid, from
- * the frame's top edge: the same at every size (tokens.css --space-edge-y). */
+/* A finger opens the nav to a 24px pitch (WCAG 2.5.8). */
+@media (pointer: coarse) {
+  :root {
+    --space-header-nav-gap: var(--spacing-micro-8);
+  }
+}
+
 [data-site-header] {
   position: absolute;
   top: 0;
@@ -62,107 +81,215 @@
   column-gap: var(--spacing-gutter);
   align-items: start;
   padding-inline: var(--spacing-margin);
-  padding-top: calc(var(--space-edge-y) + env(safe-area-inset-top, 0px));
+  padding-top: calc(var(--space-header-top) + env(safe-area-inset-top, 0px));
   color: var(--color-header-ink);
-  font-weight: var(--font-medium-weight);
   font-size: var(--text-header);
   line-height: var(--leading-header);
   letter-spacing: var(--tracking-header);
   text-transform: uppercase;
-  text-shadow: var(--shadow-text-on-scene);
   pointer-events: none;
 }
 
-/* ── The contact ── in the last column, against the right margin. Under
- * the hand the word takes the whole white. A hover's tint, not a layout or
- * a mount: a CSS transition is right. */
-[data-header-contact] {
-  grid-column: -2 / -1;
-  justify-self: end;
-  position: relative;
+/* ── The mark ── at the margin; its box's top on the cap line. Three
+ * columns, so a tablet's narrow column never squeezes it. */
+[data-header-mark] {
+  grid-column: 1 / span 3;
+  justify-self: start;
   display: block;
+  width: var(--size-header-mark);
   pointer-events: auto;
-  transition: color 0.18s var(--ease-out-soft);
 }
 
-/* The word and its arrow on one baseline: the arrow's foot on it, its top
- * at the capitals' height. */
-[data-header-contact] [data-reveal-line] {
-  display: flex;
-  align-items: baseline;
-  column-gap: var(--space-header-arrow-gap);
+[data-header-mark] svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 66 / 47;
+}
+
+/* ── The menu ── on a desktop not a box at all: its three parts stand on
+ * the header's own grid. */
+[data-header-menu] {
+  display: contents;
+}
+
+/* Every word hangs from the cap line; every line is authored, never
+ * wrapped (at 768 the role reaches past its two columns, clear of the
+ * clock). */
+[data-header-nav],
+[data-header-role],
+[data-header-clock] {
+  margin-top: calc(var(--space-header-cap) * -1);
   white-space: nowrap;
 }
 
-[data-header-arrow] {
-  flex: none;
-  width: var(--size-header-arrow);
-  height: var(--size-header-arrow);
-  overflow: visible;
-  fill: none;
-  stroke: var(--color-header-accent);
-  stroke-width: var(--size-rule);
-  vector-effect: non-scaling-stroke;
+[data-header-nav] {
+  grid-column: 7 / span 2;
+  justify-self: start;
 }
 
-[data-header-arrow] path {
-  vector-effect: non-scaling-stroke;
+[data-header-nav] ul {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-header-nav-gap);
 }
 
-/* The hairline under both, along the line box's foot. */
-[data-header-rule] {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--size-rule);
-  background: var(--color-header-accent);
+[data-header-role] {
+  grid-column: 9 / span 2;
+  justify-self: start;
 }
 
-/* THE PRESS AREA: a thumb's reach round a line of type (tokens.css). */
-[data-header-contact]::after {
+[data-header-clock] {
+  grid-column: 11 / -1;
+  justify-self: end;
+  display: flex;
+  column-gap: var(--space-header-clock-gap);
+}
+
+/* ── A link ── the hairline under it as the hand comes and its press area
+ * are the site's (ui/link-cue.css). The contact is a call to act: in
+ * brackets, no hairline (2026-12-01, the user; ui/Brackets). */
+[data-header-link] {
+  --space-link-cue-gap: var(--space-header-nav-gap);
+  pointer-events: auto;
+}
+
+[data-header-contact] {
+  position: relative;
+  display: block;
+  width: fit-content;
+  pointer-events: auto;
+}
+
+[data-header-contact]::after,
+[data-header-menu-button]::after {
   content: "";
   position: absolute;
-  inset: calc(var(--space-header-link-reach) * -1);
+  inset: calc(var(--space-header-nav-gap) / -2) calc(var(--space-press-reach) * -1);
 }
 
-@media (hover: hover) {
-  [data-header-contact]:hover {
-    color: var(--color-header-strong);
-  }
-
-  [data-header-contact]:hover [data-header-rule] {
-    animation: header-rule-pass var(--duration-header-rule-pass) var(--ease-header-rule-pass);
-  }
-}
-
-[data-header-contact]:focus-visible {
-  color: var(--color-header-strong);
+[data-header-mark]:focus-visible,
+[data-header-contact]:focus-visible,
+[data-header-menu-button]:focus-visible {
   outline: var(--size-rule) solid var(--color-focus);
   outline-offset: var(--size-focus-offset);
 }
 
-/* Away to the right, then back from the left: each half on the wipe (the
- * curve is laid per step), the turn made where nothing is drawn. One
- * transform, on the compositor. */
-@keyframes header-rule-pass {
-  0% {
-    transform: scaleX(1);
-    transform-origin: 100% 50%;
+/* ── The phone's bar ── a desktop draws none of it. */
+[data-header-actions] {
+  display: none;
+}
+
+/* Under 1280 the zone goes under its time, clear of the role. */
+@media (max-width: 1279.98px) {
+  [data-header-clock] {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+
+@media (max-width: 767.98px) {
+  [data-header-mark] {
+    grid-column: 1 / span 2;
   }
 
-  50% {
-    transform: scaleX(0);
-    transform-origin: 100% 50%;
+  /* The contact and the menu button at the right margin, their capitals
+   * centred on the mark (each trimmed to its caps). */
+  [data-header-actions] {
+    grid-column: 3 / -1;
+    align-self: center;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    column-gap: var(--space-header-actions-gap);
   }
 
-  50.01% {
-    transform: scaleX(0);
-    transform-origin: 0 50%;
+  [data-header-contact],
+  [data-header-menu-button] {
+    margin-block: calc(var(--space-header-cap) * -1) calc(var(--space-header-foot) * -1);
   }
 
-  100% {
-    transform: scaleX(1);
-    transform-origin: 0 50%;
+  [data-header-menu-button] {
+    position: relative;
+    display: block;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  /* THE MENU: a screen of the night under the bar, the nav in the title
+   * voice from the hero headline's place, the role and the clock under it
+   * in the support voice, all on the margin. Out of sight and of the tree until
+   * opened (SiteHeader fades it in and drops its lines). */
+  [data-header-menu] {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    grid-template-rows: var(--space-header-menu-baseline) auto auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--spacing-gutter);
+    padding-inline: var(--spacing-margin);
+    background: var(--color-night);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: auto;
+  }
+
+  [data-site-header][data-menu-open] [data-header-menu] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* The nav hangs its first baseline on the row's top, as the hero's
+   * headline does. */
+  [data-header-nav] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: calc(var(--text-title) * (var(--font-nyght-ascent) + (var(--leading-title) - var(--font-nyght-box)) / 2) * -1);
+    font-family: var(--font-title);
+    font-weight: var(--font-title-weight);
+    font-size: var(--text-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
+    text-transform: none;
+  }
+
+  [data-header-nav] ul {
+    row-gap: 0;
+  }
+
+  [data-header-role] {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: var(--space-header-menu-role);
+  }
+
+  [data-header-clock] {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    justify-self: start;
+    flex-direction: row;
+    align-items: baseline;
+    margin-top: var(--space-header-menu-clock);
+  }
+
+  /* The page holds still under the menu (Lenis follows the root's
+   * overflow). */
+  :root:has([data-site-header][data-menu-open]) {
+    overflow: clip;
+  }
+}
+
+/* No scripting: the clock would hold its placeholder, a time that is not
+ * the time; and nothing could open the menu. */
+@media (scripting: none) {
+  [data-header-clock],
+  [data-header-menu-button] {
+    display: none;
   }
 }

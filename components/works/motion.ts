@@ -3,96 +3,83 @@
  *
  * Every duration, distance and threshold the works move by, with why.
  *
- * THE PICTURES' MOTION IS THE STYLESHEET'S (works.css, THE DEPTH and THE
- * SINK): scroll-driven CSS animations on the compositor, their curves and
- * ranges written there with their reasons — no script reads them.
+ * THE CARDS' MOTION IS THE STYLESHEET'S (works.css, THE FLOAT and THE RISE):
+ * each card floats over the page at its own depth, and comes up to it from
+ * the foot of the screen nearer the eye and leaning — scroll-driven CSS
+ * animations on the compositor, their numbers and reasons written there,
+ * once: the script that follows them (float.ts) reads them.
  *
- * NO ENTRANCES (2026-11-11, the cards; 2026-11-12, the title: the user,
- * "doesn't need an appear animation"): the eye tag beside the title plays
- * its own (ui/motion.ts EYE_TAG). The breath is a field the hand lays and
- * the air takes away, worked out from each puff's age every frame
- * (breath.ts).
+ * THE CARDS HAVE NO ENTRANCE (2026-11-11, the user). THE TITLE CONDENSES OUT
+ * OF INK (2026-12-09, the user, of the main titles: the hero's, the works'
+ * — it had none since 2026-11-12): `TITLE` below, the ink's own timing in
+ * ui/ink/motion.ts. The tag beside it plays its own (ui/motion.ts EYE_TAG).
+ * The hand over a picture is the current's (ui/current/motion.ts).
  */
+
+import { EYE_TAG, EYE_TAG_REDUCED } from "@/components/ui/motion";
+import { ANSWER, LEAVE, STAGGER, TEMPO } from "@/components/ui/rhythm";
 
 /**
- * THE BREATH (2026-11-06, the user: over a work's picture, "a WebGL shader
- * that talks with emotions … the site's dark ethereal vibe … our mist or
- * our water … unique … not flashy, high-end"). The visitor's breath on the
- * glass in front of a memory: where the hand moves it fogs the glass in
- * wisps; where it rests, the visitor breathes — slowly, unevenly, a calm
- * person's breath; and it goes as condensation goes, the thin of it
- * first, its last islands where the glass holds it longest.
+ * A WORK STILL TO COME, PRESSED (WorkSoon; 2026-12-18, the user: a press
+ * "shows a simple message top on the image, coming soon" instead of a
+ * page): "COMING SOON" stamped over its picture on the section's own stamp
+ * (the "WORKS" tag's strip, in the whole white), over a veil of the night.
  *
- * WHY IT LASTS AS IT DOES: condensation's film evaporates by a THICKNESS A
- * SECOND, not by a share of itself, so its thin margin clears first and the
- * front retreats into the thick of it (Beysens, "The formation of dew",
- * Atmos. Res. 1995; breath figures: Rayleigh, Nature 1911). Every puff is
- * a deposit less what has evaporated since (`evaporation`, after `hold`).
- *
- * Sizes in the print's units (ui/scale.ts printPx): a breath is the same
- * share of a card at any screen, the print growing both.
+ *   in    AN ANSWER TO THE HAND (Motion Rhythm: the hand is answered on
+ *         ANSWER, which starts at once; a wipe that gathers reads as lag):
+ *         the stamp drawn in from the left over a hand note, the veil
+ *         coming with it.
+ *   hold  a place note: time to read two words and see the card again.
+ *   out   A LEAVE, two notes shorter than its arrival, carried on out the
+ *         way it came in (to the right), the veil with it. A press while
+ *         it stands holds it again; a press as it leaves brings it back
+ *         from where it stands.
+ *   calm  under reduced motion (the section's own `respectReducedMotion`):
+ *         a short fade in and out, nothing drawn across.
  */
-export const BREATH = {
-  /** The most puffs alive on one card; the shader's array (shaders/
-   *  breath.ts). The oldest goes first, nearly gone by then. */
-  puffs: 32,
+export const SOON = {
+  inSeconds: TEMPO.hand[5],
+  inEasing: ANSWER.css,
+  holdSeconds: TEMPO.place[1],
+  outSeconds: TEMPO.hand[3],
+  outEasing: LEAVE.css,
+  calmSeconds: EYE_TAG_REDUCED.fadeSeconds,
+} as const;
 
-  /** A puff's radius grows while it is laid, as breath spreads over cold
-   *  glass: r·(1 + spread·√age). */
-  spread: 0.32,
-  /** Thickness lost a second, once `hold` has passed (a puff's deposit is
-   *  its strength at its core, up to ×1.45 where the glass holds it). */
-  evaporation: 0.34,
-  hold: 0.3,
+/**
+ * THE TITLE (ui/ink): once most of it is on the screen, as the tag beside
+ * it, and a sequence's pitch after the tag's strip begins to draw — the
+ * tag at the left margin, then the title on the axis: one gesture, read
+ * left to right. Where there is no ink it fades (it has no masks).
+ */
+export const TITLE = {
+  threshold: EYE_TAG.threshold,
+  at: EYE_TAG.wordAt + STAGGER.sequence,
+} as const;
 
-  /* ── The hand moving: wisps ──
-   * A puff every `spacingPrint` of travel, further apart as the hand goes
-   * faster (`spacingSeconds` of its travel), each stretched along the way
-   * toward the next (`reach` of the way), so the trace holds together
-   * where the glass holds a breath and breaks into islands where it does
-   * not. A fast hand breathes less on the glass: its strength halves at
-   * `speedHalf` px a second. FAINT ON PURPOSE: drawn as a whole tube at
-   * half a breath it read as a smoke cursor's trail; the breath at rest is
-   * the gesture, this only its trace. */
-  trail: {
-    radiusPrint: 1.75,
-    spacingPrint: 1.5,
-    spacingSeconds: 0.05,
-    strength: 0.32,
-    speedHalf: 1600,
-    reach: 0.8,
-    stretchMost: 2.2,
-    form: 0.16,
-    /** The hand's speed, followed (e-foldings a second). */
-    follow: 10,
-  },
-
-  /* ── Coming in: one breath, leaning in to look ── */
-  enter: {
-    radiusPrint: 4.25,
-    strength: 0.72,
-    form: 0.55,
-  },
-
-  /* ── The hand at rest: breathing ──
-   * Still for `restAfter` (moved under `restTravelPx`), the visitor
-   * breathes on the glass: an exhale `form` long, every ~`period`,
-   * swung by two sines a golden ratio apart (an ambient loop never
-   * repeats: AGENTS.md) — 6.1 s, a calm breath, never a pulse. */
-  exhale: {
-    radiusPrint: 5.5,
-    strength: 1,
-    form: 1.1,
-    period: 6.1,
-    swing: 0.18,
-    restAfter: 0.5,
-    restTravelPx: 4,
-  },
-
-  /** The hand moving to another card: what it breathed on this one fades
-   *  out (as a picture of it) while the new one takes the glass. */
-  handOff: 0.9,
-
-  /** Asked for while the section is within a screen of the screen. */
+/**
+ * THE FLOAT AND THE RISE, FOLLOWED (float.ts; 2026-12-01, the Motion Rhythm):
+ * on a desktop the cards follow the scroll at its own weight (ui/rhythm.ts
+ * FOLLOW.scroll, the hero camera's), drifting on and settling when the page
+ * stops.
+ */
+export const FLOAT = {
+  /** Where a hand hovers finely, at a desktop's width: a phone's column
+   *  floats as one in CSS, with the finger's own scroll. */
+  media: "(hover: hover) and (pointer: fine) and (min-width: 768px)",
+  /** Its code is asked for once the section is within this of the screen,
+   *  and it runs while the section is within `wakeMargin` (the stylesheet
+   *  floats the cards until it arrives: the hand-over is seamless). */
+  loadMargin: "200% 0px",
   wakeMargin: "100% 0px",
+  /** Settled within this, px of scroll: written exactly and the loop let
+   *  go. */
+  rest: 0.2,
+  /** A card with less than this of its rise left lies flat: its layer drawn
+   *  with no transform, its words on the pixel. */
+  flat: 0.0004,
+  /** The furthest the cards are ever behind the page, screens. */
+  mostBehind: 1,
+  /** The longest frame honoured, s (a stall is not motion). */
+  maxFrame: 0.1,
 } as const;

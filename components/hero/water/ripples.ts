@@ -17,7 +17,8 @@
 
 import { CAMERA_UNIFORMS, setCameraUniforms } from "../stage/camera";
 import { createProgram, createTarget, deleteTarget, type Program, type Target } from "../stage/gl";
-import type { SetFrame } from "../stage/uniforms";
+import { FILM } from "../stage/optics";
+import { setStoneTurn, type SetFrame } from "../stage/uniforms";
 import { STONE } from "../stone/optics";
 import { belowHorizon, HORIZON_PAD } from "./lake";
 import { HAND_RIPPLES } from "./motion";
@@ -40,7 +41,7 @@ export class RipplePass {
     this.gl = gl;
     this.vao = vao;
     this.program = createProgram(gl, RIPPLES_FRAG, [
-      ...CAMERA_UNIFORMS, "uStonePlan", "uStoneSpan", "uHandWaves", "uHandCount", "uHandBox", "uHandLook", "uHand",
+      ...CAMERA_UNIFORMS, "uStonePlan", "uStoneTurn", "uStoneSpan", "uHandWaves", "uHandCount", "uHandBox", "uHandLook", "uHand",
     ]);
   }
 
@@ -80,12 +81,17 @@ export class RipplePass {
     gl.useProgram(this.program.handle);
     setCameraUniforms(gl, u, f.camera);
     gl.uniform4f(u.uStonePlan, STONE.center[0], STONE.center[1], STONE.plan.across, STONE.plan.along);
+    setStoneTurn(gl, u, f.camera.turn);
     gl.uniform2f(u.uStoneSpan, -STONE.depth, STONE.top);
     gl.uniform1i(u.uHandCount, hand.count);
     gl.uniform4fv(u.uHandWaves, hand.waves, 0, hand.count * 4);
     gl.uniform4fv(u.uHandBox, hand.box);
     gl.uniform4fv(u.uHandLook, LOOK);
-    gl.uniform2f(u.uHand, HAND_RIPPLES.soft, f.params.touch);
+    /* Their slope as designed, and more at evening, where the dusk paper
+       presses the dark water's light together (stage/optics.ts
+       FILM.evening.touch). */
+    const touch = f.params.touch * (1 + (FILM.evening.touch - 1) * f.params.evening);
+    gl.uniform2f(u.uHand, HAND_RIPPLES.soft, touch);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.SCISSOR_TEST);
     return target.tex;

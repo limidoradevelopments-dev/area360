@@ -10,11 +10,11 @@
  * curtain's black over 1.8 s while the camera cranes down for 3 s and the
  * lens widens off the stone for 4.2 s, slow in and slow out.
  *
- * THE ORDER (the user, 2026-10-30): the stone first; then the words — the
- * headline and the copy under it — as the place settles; then, near the
- * end of the shot, the chrome, down the page from top to bottom: the
- * header, the notes on the copy's row, the dock at the foot. Every line
- * then lands as the lens does, and nothing on the page moves after it.
+ * THE ORDER: the stone first; then the words — the headline and the
+ * manifesto — as the place settles; then, near the end of the shot, the
+ * chrome, down the page from top to bottom: the header, the contact on
+ * the headline's row, the year and the dock at the foot. Every line then
+ * lands as the lens does, and nothing on the page moves after it.
  */
 export const STAGE_CUES = {
   /* The scene four-fifths up, the camera still craning: any earlier and

@@ -112,9 +112,27 @@ float sampleSize(float z) {
   return z / (uFocal * uPoints.z);
 }
 
+/* THE FLOWERS TURN WITH THE STONE (stage/motion.ts TURN): the stone's plan
+   (centre, half-diagonals) and its turn as it stands (sin, 1 − cos). Only
+   where they are drawn: everything else of them — their light, their
+   grain, the stone hiding them — is worked out with the stone at rest
+   (PLANT_FRAG), as a camera walking round them would see them. Zero (the
+   404's, which never sets it): drawn where they lie, to the bit. */
+uniform vec4 uStonePlan;
+uniform vec2 uPlantTurn;
+
+vec3 turnedWithStone(vec3 p) {
+  if (uPlantTurn.x == 0.0 && uPlantTurn.y == 0.0) return p;
+  vec2 n = (p.xz - uStonePlan.xy) / uStonePlan.zw;
+  float c = 1.0 - uPlantTurn.y;
+  p.xz = uStonePlan.xy + vec2(n.x * c + n.y * uPlantTurn.x, n.y * c - n.x * uPlantTurn.x) * uStonePlan.zw;
+  return p;
+}
+
 /* Projects a world point into this picture (mirrored under the water when
    asked), with a depth for the flowers' own depth test. */
 vec4 project(vec3 p) {
+  p = turnedWithStone(p);
   if (uMirror > 0.5) p.y = -p.y;
   vec3 c = transpose(uCamRot) * (p - uCamPos);
   vec2 uv = c.xy / c.z * uFocal / uView + uCenter;
@@ -318,8 +336,14 @@ float gloss(vec3 nv, vec3 v, float headOn, float most) {
   return headOn + (1.0 - headOn) * pow(1.0 - c, 5.0) * most;
 }
 
+/* The stone's turn as it stands (PLANT_VERT): the eye is carried round to
+   where it stands from the stone at rest, so every test and light here is
+   the stone's own, turned with it. */
+uniform vec2 uPlantTurn;
+
 void main() {
   vec3 eye = uCamPos;
+  if (uPlantTurn.x != 0.0 || uPlantTurn.y != 0.0) eye.xz = uStonePlan.xy + stoneUnturnXZ(eye.xz - uStonePlan.xy, uPlantTurn);
   if (uMirror > 0.5) eye.y = -eye.y;
 
   /* Hidden where the stone stands in front: a mirrored ray from where it
@@ -595,6 +619,9 @@ void main() {
     vec3 normal;
     float t = hitStoneRound(uCamPos, ray, local, normal);
     vec3 p = uCamPos + ray * t;
+    /* The point as the stone stands at rest, where the runs lie (bloom.ts
+       setContact): the shade turns with it. */
+    if (uStoneTurn.x != 0.0 || uStoneTurn.y != 0.0) p.xz = uStonePlan.xy + stoneUnturnXZ(p.xz - uStonePlan.xy, uStoneTurn);
     if (t > 0.0 && p.y >= 0.0) keep = keepAt(p, stoneNormal(normal));
   }
   /* rgb: the flowers' light, premultiplied. a: what it leaves of what lies

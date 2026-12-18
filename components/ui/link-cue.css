@@ -1,0 +1,49 @@
+/* ─── The link's cue ───
+ *
+ * A word that is a link in a list of them (the header's nav, the footer's
+ * lists): a hairline drawn under it from the left as the hand comes — a
+ * hover's answer, not a layout or a mount, so a CSS transition — and a
+ * press area wider than the word, reaching half the way to its
+ * neighbours (WCAG 2.5.8). A call to act has none: its brackets or its
+ * ring say it is pressed.
+ *
+ * What sets one names the gap between its links (--space-link-cue-gap). */
+:root {
+  --space-link-cue-gap: 0px;
+}
+
+[data-link-cue] {
+  position: relative;
+  display: block;
+  width: fit-content;
+}
+
+[data-link-cue]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(1em * var(--font-newsreader-descent) + (1lh - 1em * var(--font-newsreader-box)) / 2 - var(--spacing-micro-4));
+  height: var(--size-rule);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--duration-link-cue) var(--ease-answer);
+}
+
+@media (hover: hover) {
+  [data-link-cue]:hover::before {
+    transform: scaleX(1);
+  }
+}
+
+[data-link-cue]::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-link-cue-gap) / -2) calc(var(--space-press-reach) * -1);
+}
+
+[data-link-cue]:focus-visible {
+  outline: var(--size-rule) solid var(--color-focus);
+  outline-offset: var(--size-focus-offset);
+}

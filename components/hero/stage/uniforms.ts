@@ -238,27 +238,45 @@ export function setWaterUniforms(gl: WebGL2RenderingContext, u: Uniforms, f: Set
     if (u.uHandSlope) bindTexture(gl, u.uHandSlope, UNITS.handSlope, f.handSlope);
   } else {
     gl.uniform4f(u.uHandArea, 0, 0, 0, 0);
+    /* EVERY SAMPLER NAMES ITS OWN UNIT, read or not: left at its default
+       (unit 0) before the first touch, it named whatever lay there — on
+       the first frames an integer target — and the draw was refused
+       (format and sampler type mismatch). Its own unit holds nothing yet,
+       or the ripples' float picture. */
+    if (u.uHandSlope) gl.uniform1i(u.uHandSlope, UNITS.handSlope);
   }
 }
 
 /* ── stone/shaders/stone.ts ───────────────────────────────────────────── */
 
 export const STONE_UNIFORMS = [
-  "uStonePlan", "uStoneSpan", "uStoneAlbedo", "uStoneLight", "uLightSide", "uStoneFoot", "uStoneSheen",
+  "uStonePlan", "uStoneTurn", "uStoneSpan", "uStoneAlbedo", "uStoneLight", "uLightSide", "uStoneFoot", "uStoneSheen",
   "uStoneGrain", "uStoneFine", "uStoneWeather", "uStoneLichen", "uStoneWear", "uStoneWater", "uStoneUnder",
-  "uStoneMeniscus", "uSubjectDepth", "uStoneNoise",
+  "uStoneEase", "uStoneMeniscus", "uSubjectDepth", "uStoneNoise",
 ] as const;
+
+/** The stone's turn (stone/shaders/stone.ts uStoneTurn): (sin, 1 − cos),
+ *  so a program that never sets it reads the stone at rest. */
+export function setStoneTurn(gl: WebGL2RenderingContext, u: Uniforms, turn: number): void {
+  gl.uniform2f(u.uStoneTurn, Math.sin(turn), 1 - Math.cos(turn));
+}
 
 export function setStoneUniforms(gl: WebGL2RenderingContext, u: Uniforms, f: SetFrame): void {
   const p = f.params;
   const g = STONE.granite;
   gl.uniform4f(u.uStonePlan, STONE.center[0], STONE.center[1], STONE.plan.across, STONE.plan.along);
+  /* The 404 hands its own frame, with no camera (not-found/scene/engine.ts):
+     its stone never turns. */
+  setStoneTurn(gl, u, (f.camera as CameraFrame | undefined)?.turn ?? 0);
   gl.uniform2f(u.uStoneSpan, -STONE.depth, STONE.top);
   gl.uniform3fv(u.uStoneAlbedo, f.colors.stone);
-  gl.uniform3f(u.uStoneLight, p.stoneTop, p.stoneAway, p.stoneToward);
+  /* The evening's light on it (STONE.evening), as far as the evening is. */
+  const ev = STONE.evening;
+  const at = (k: number) => 1 + (k - 1) * p.evening;
+  gl.uniform3f(u.uStoneLight, p.stoneTop * at(ev.top), p.stoneAway, p.stoneToward * at(ev.toward));
   gl.uniform2f(u.uLightSide, ...STONE.lightSide);
   gl.uniform3f(u.uStoneFoot, STONE.foot.height, p.footAway, p.footToward);
-  gl.uniform4f(u.uStoneSheen, STONE.sheen.headOn, STONE.sheen.grazing, p.sheenTop, p.sheenFace);
+  gl.uniform4f(u.uStoneSheen, STONE.sheen.headOn, STONE.sheen.grazing, p.sheenTop * at(ev.sheenTop), p.sheenFace);
   gl.uniform4f(u.uStoneGrain, g.cloud, g.cloudAmount, g.fleck, g.fleckAmount);
   gl.uniform2f(u.uStoneFine, g.fine, g.fineAmount);
   gl.uniform4f(u.uStoneWeather, STONE.edge, STONE.runs, STONE.lichen.size, STONE.lichen.cover);
@@ -266,6 +284,10 @@ export function setStoneUniforms(gl: WebGL2RenderingContext, u: Uniforms, f: Set
   gl.uniform4f(u.uStoneWater, STONE.stain.height, STONE.stain.darkening, STONE.wet.height, STONE.wet.darkening);
   gl.uniform4f(u.uStoneWear, STONE.wear.polish, STONE.wear.chip, STONE.wear.chipTone, STONE.wear.pits);
   gl.uniform1f(u.uStoneUnder, STONE.under);
+  /* Worn as far as the param says (the 404 sets 0: its stone's light the
+     sharp block's, bit for bit). */
+  const e = STONE.ease;
+  gl.uniform4f(u.uStoneEase, e.least * p.stoneEase, e.most * p.stoneEase, e.over, e.bow * p.stoneEase);
   gl.uniform2f(u.uStoneMeniscus, STONE.meniscus.height, STONE.meniscus.sky);
   gl.uniform1f(u.uSubjectDepth, DEPTH.subject);
   /* Only the programs that shade the stone read it (the stone seen, in the
@@ -294,7 +316,8 @@ export function setPlateUniforms(gl: WebGL2RenderingContext, u: Uniforms, camera
      fog over a width that grows with how far past them it looks, so the
      forest recedes into the fog instead of stopping at a line. */
   /* The frame's farther side from the lens's axis (a phone's crop shifts it). */
-  const past = (Math.max(camera.center[0], 1 - camera.center[0]) * camera.view[0]) / camera.focal + CAMERA.edge.lean - BACKDROP.reach;
+  const half = (Math.max(camera.center[0], 1 - camera.center[0]) * camera.view[0]) / camera.focal;
+  const past = Math.tan(Math.atan(half) + CAMERA.edge.turn) - BACKDROP.reach;
   const fade = Math.min(CAMERA.edge.widest, CAMERA.edge.fade + CAMERA.edge.grow * Math.max(0, past));
   gl.uniform2f(u.uPlateAxis, BACKDROP.centerColumn / plateW, (fade * BACKDROP.texelsPerTan) / plateW);
   gl.uniform1f(u.uBackdropNearest, BACKDROP.nearest);

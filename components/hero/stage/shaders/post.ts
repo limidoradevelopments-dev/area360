@@ -14,6 +14,7 @@
  *                the print and the grain
  */
 
+import { STONE_NOISE_SIZE } from "../../stone/noise";
 import { STONE_SHAPE_GLSL } from "../../stone/shaders/stone";
 import { BACKDROP_GLSL } from "./backdrop";
 import { CAMERA_GLSL } from "./camera";
@@ -111,6 +112,65 @@ bool stoneShown(vec3 ray) {
   if (ray.y >= 0.0) return false;
   vec3 at = uCamPos + ray * (uCamPos.y / -ray.y);
   return nearStone(at, vec3(ray.x, -ray.y, ray.z), uStoneWrap.w);
+}
+
+/* The twilight arch (stage/optics.ts FILM.evening.arch): its stops at the
+   top (0: none), the height (tan) by which they are whole, the glow's
+   direction across (tan) and how much sooner it darkens per tan away. */
+uniform vec4 uArch;
+
+/* The arch's stops over a ray: none at or under the horizon — the lake
+   burns toward the foot of its own (FILM.foot), and the stone stands there
+   lit, not mirroring — then darker with the height above it, a little
+   sooner away from where the light went. A smoothstep from the horizon, so
+   the band along it holds and nothing steps where the sky meets the water. */
+float archStops(vec3 ray) {
+  if (uArch.x <= 0.0 || ray.y <= 0.0) return 0.0;
+  float up = ray.y / length(ray.xz);
+  float across = ray.x / ray.z - uArch.z;
+  return uArch.x * smoothstep(0.0, uArch.y, up * (1.0 + uArch.w * abs(across)));
+}
+
+/* The evening's sky (stage/optics.ts FILM.evening.sky): how much its fog
+   masses move the print (a share, ±), their size across (tan; up and down a
+   share of it, \`uSkyShape\`), and how far they have drifted (tan). */
+uniform vec3 uSky;
+uniform float uSkyShape;
+/* Their noise: the stone's lattice (stone/noise.ts), a random value a cell. */
+uniform sampler2D uSkyNoise;
+
+/* Value noise, −1…1, from the lattice: one filtered read, the smoothstep's
+   weights folded into the coordinate (as stone/shaders/stone.ts
+   stoneNoise). Hashed at every pixel instead, the masses cost the film
+   pass 0.9 ms at 1080p (five noises of four hashes each); read three
+   times, ~0.23 ms (2026-11-26, AMD integrated GPU, the evening on and off
+   alternated in one page), the neighbouring pixels sharing their texels. */
+float skyNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = p - i;
+  vec2 w = f * f * (3.0 - 2.0 * f);
+  vec2 at = (mod(i, ${STONE_NOISE_SIZE}.0) + w + 0.5) / ${STONE_NOISE_SIZE}.0;
+  return textureLod(uSkyNoise, at, 0.0).r * 2.0 - 1.0;
+}
+
+/* THE SKY'S OWN UNEVENNESS, by direction: soft masses of fog at three
+   sizes, wider than tall as banks of it lie, zero-mean (−1…1 about), so
+   the sky keeps its level and only loses its flatness. Seen in the lake
+   too: a mirror shows the sky at the depression it is seen at, so below
+   the horizon the same field is read at the mirrored height. The stone
+   stands far below where the masses change (they are a third of a frame
+   across): over it the field is all but even. */
+float skyMasses(vec3 ray) {
+  if (uSky.x <= 0.0) return 0.0;
+  float level = length(ray.xz);
+  vec2 dir = vec2(ray.x / ray.z + uSky.z, abs(ray.y) / level / uSkyShape) / uSky.y;
+  /* Each octave turned against the last (by ~37° and ~74°), so no mass
+     lines up on the lattice: a warp did it with two more reads a pixel. */
+  float n = 0.55 * skyNoise(dir)
+          + 0.3 * skyNoise(mat2(0.8, 0.6, -0.6, 0.8) * dir * 2.1 + 5.3)
+          + 0.15 * skyNoise(mat2(0.28, 0.96, -0.96, 0.28) * dir * 4.4 + 9.1);
+  /* The sum ~±0.6 at its widest: brought to ±1. */
+  return clamp(n * 1.6, -1.0, 1.0);
 }
 
 /* the scene: linear light, and (alpha) how much of it is the photograph's
@@ -240,7 +300,25 @@ void main() {
     float near_ = textureLod(uWrapGlow, vUv, 0.0).r;
     float own = max(dot(light, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
     float edge = smoothstep(0.25, 0.8, near_ / own - 1.0);
-    light += uStoneWrap.x * edge * max(vec3(near_) - light, vec3(0.0)) + uStoneWrap.y * max(glow - light, vec3(0.0));
+    /* NEVER OVER THE FLOWERS (2026-11-27, the user: the flowers' tail
+       "fading, like glitching"). The stems run on past the stone's right
+       corner into the air, a pixel wide and dark against the fog — exactly
+       what the fringe lifts: within the block's grown margin they were lit
+       into the air and beyond it stood dark again, a stem broken into a
+       floating dash, and the break slid along them as the camera leaned.
+       The wrap is the stone's; what the plant's picture covers keeps its
+       own light (its share left: bloom/bloom.ts, the alpha). */
+    float leaves = 1.0;
+    vec2 onPlant = vUv * uSceneSize - uBloomCoarseRect.xy;
+    if (all(greaterThanEqual(onPlant, vec2(0.0))) && all(lessThan(onPlant, uBloomCoarseRect.zw))) {
+      leaves = textureLod(uBloomCoarse, onPlant / uBloomCoarseRect.zw, 0.0).a;
+      if (uBloomFineRect.z > 0.0) {
+        ivec2 at = ivec2(gl_FragCoord.xy) - ivec2(uBloomFineRect.xy);
+        if (all(greaterThanEqual(at, ivec2(0))) && all(lessThan(at, ivec2(uBloomFineRect.zw)))) leaves = texelFetch(uBloomFine, at, 0).a;
+      }
+    }
+    leaves = clamp(leaves, 0.0, 1.0);
+    light += leaves * (uStoneWrap.x * edge * max(vec3(near_) - light, vec3(0.0)) + uStoneWrap.y * max(glow - light, vec3(0.0)));
   }
 
   /* THE FLOWERS, PRINTED ON THEIR OWN (bloom/optics.ts BLOOM.print). Lit
@@ -287,6 +365,9 @@ void main() {
     flower = vec2(print.x * (1.0 - exp(-uFlowerPrint.y * r)), cover * white * uFlowerPrint.z);
   }
 
-  outColor = vec4(finish(develop(light), vUv, vUv * uView, flower), 1.0);
+  /* The sky's masses as stops over the print (negative lightens): over the
+     arch, the same window over the sky. */
+  float dusk = archStops(ray) - log2(1.0 + uSky.x * skyMasses(ray));
+  outColor = vec4(finish(develop(light), vUv, vUv * uView, flower, dusk), 1.0);
 }
 `;

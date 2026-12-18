@@ -2,9 +2,10 @@
  * ─── Promise · the letters' shaders ───
  *
  * Every letter a quad of the atlas (glyphAtlas.ts), all of them in one
- * instanced draw; EVERY LETTER'S PLACE WORKED OUT HERE, from the scroll
- * and the clock — the main thread sends a handful of numbers a frame and
- * nothing a letter (assembly.ts, motion.ts ASSEMBLY).
+ * instanced draw, and one more instance for the flash; EVERY LETTER'S
+ * PLACE WORKED OUT HERE, from the scroll and the clock — the main thread
+ * sends a handful of numbers a frame and nothing a letter (assembly.ts,
+ * wings.ts, motion.ts ASSEMBLY and FLIGHT).
  *
  * A letter's life, by the scroll `t` past the moment it left its line:
  *
@@ -16,24 +17,34 @@
  *   SETTLING (`settle`, ending at the letter's landing): from the cloud to
  *   its place on the mark, coming into focus, a reflected letter turning
  *   over as it comes.
- *   LANDED: on the mark; the sheen passes over it.
- *   THE BLOOM (aBloom, as the page goes on to the works): from the moth's
- *   body outward, each letter lets go — the whole moth opening as one
- *   widening shell, as a firework's stars do (some toward the eye, larger
- *   and soft; some away, smaller), stopped almost at once by the air; then
- *   hanging, swaying, drifting down at a steady pace like an ember or a
- *   dandelion's seed, its light burning out with a last uneven flicker,
- *   and gone before it reaches the next section. While the page moves,
- *   each is smeared along its own way, as a shutter smears a moving
- *   light. Gone, it is not drawn.
+ *   ON THE MARK: the sheen passes over it; then THE WINGS (wings.ts): its
+ *   wing turned up toward the eye about the body's line and seen through
+ *   a lens (`wingPoint`, `seen`), every corner of it, so it narrows and
+ *   nears as its wing does; lit by its wing's turn and glinting as the
+ *   wing passes the light; gathering light before the throw.
+ *   THROWN (aBurst, the clap): from the pose it was held in, flown on in
+ *   three dimensions (`thrownAt`) — out in the plane, stopped by the air;
+ *   toward the eye or away; sinking; tumbling — through the same lens,
+ *   ignited and cooling, until it is past the lens or its light is out.
+ *   THE STARS: the letters thrown away from the eye hang small in the
+ *   dark and scintillate as the promise's stars do, fading as the works
+ *   closes over them.
+ *   ON THE BLAST'S PLAYHEAD (uBlast: wings.ts), the scroll's, smoothed: a
+ *   slow scroll plays it frame by frame, a flick quickly but whole, the
+ *   page going back plays it backward, the letters flying home.
  *
  * Everything that moves with the clock is scaled by `air` — how far into
  * the air a letter is, 0 on its line and 0 landed — so a letter is exactly
  * the page's letter when it leaves and exactly its slot when it lands,
  * whatever the time.
  *
+ * THE WORKS OVER IT: the works comes up over the held stage (works.css),
+ * a solid sheet, and this canvas is over the works. A letter behind it —
+ * anything but a letter thrown toward the eye past the works' plane — is
+ * hidden under its top edge, as the stage is.
+ *
  * Coordinates are CSS px of the canvas (the screen, while the section's
- * air layer is pinned), y down.
+ * air layer is pinned), y down; depths z toward the eye.
  */
 
 export const LETTERS_VERT = /* glsl */ `#version 300 es
@@ -44,8 +55,8 @@ layout(location = 0) in vec4 aRest;  // its centre on its line (section px), whe
 layout(location = 1) in vec4 aSlot;  // its centre on the mark (mark px), its turn, its size (< 0: mirrored)
 layout(location = 2) in vec4 aUv;    // its cell in the atlas
 layout(location = 3) in vec4 aCell;  // the cell's size and the letter's centre in it, CSS px
-layout(location = 4) in vec4 aAir;   // its place in the cloud (from its slot, px), nearness, which paragraph
-layout(location = 5) in vec4 aBloom; // when it lets go (px of scroll), how far it opens (px, x and y), its depth (-1 away, 1 toward)
+layout(location = 4) in vec4 aAir;   // its place in the cloud (from its slot, px), nearness, paragraph + 4 x its part (0 fore, 1 hind, 2 antenna)
+layout(location = 5) in vec4 aBurst; // when it lets go (px of scroll), its throw in the plane (px, x and y), its depth (-1 away .. 1 toward)
 
 uniform float uScroll;  // the section's scroll: px the screen's top is past the section's
 uniform float uLayer;   // where the air layer's top is, section px
@@ -57,30 +68,61 @@ uniform vec4 uHeld;     // a paragraph still making its entrance: its letters wa
 uniform vec3 uSpan;     // the fall, the settle and the loosening, px of scroll
 uniform float uScreen;  // the screen's height, px
 uniform vec3 uSheen;    // where the sheen is (0 at the body, 1 at the wing's tip), its band, its lift
-uniform vec2 uMarkHalf; // the mark's axis (mark px) and half its width
-uniform float uCalm;    // reduced motion: letters fade off their lines and onto the mark
-uniform float uSpeed;   // the scroll's speed, px a second, smoothed: a falling letter's streak
+uniform vec2 uMarkHalf; // the mark's axis and half its width, px
+uniform vec2 uBody;     // the moth's body, mark px
+uniform float uCalm;    // reduced motion: letters fade off their lines and onto the mark, and off it
+uniform float uBlast;   // the blast's timeline, seconds (wings.ts): a letter is thrown once past its own moment
+uniform float uPinEnd;  // the scroll at which the mark is let go to move on with the page
+uniform int uFlashIndex;
 
-// The motion's constants (motion.ts ASSEMBLY), in a block of their own.
+// The air's constants (motion.ts ASSEMBLY), in a block of their own.
 uniform vec4 uNear;     // grow, dim, -, -
 uniform vec4 uSwing;    // swing least, swing most, tilt, rise
-uniform vec4 uFlap;     // a swing every (screens), seconds least, seconds most, -
+uniform vec4 uFlutter;  // a swing every (screens), seconds least, seconds most, -
 uniform vec4 uTurn;     // turn, tip, yaw, swoop
 uniform vec3 uGlint;    // at, sharpness, strength
-uniform vec4 uOpen;     // the opening's and the drift's settling (px of scroll), its drift (px a px of scroll), its life (px of scroll)
-uniform vec4 uEmber;    // its light's half-life (px of scroll), the catch of light at letting go, the shutter (s), the fade at the layer's foot (px)
-uniform float uPinEnd;  // the scroll at which the mark is let go to move on with the page
+
+// THE WINGS (wings.ts), now and a shutter later.
+uniform vec4 uWing;       // the wings' angles: right fore, left fore, right hind, left hind
+uniform vec4 uWingAhead;
+uniform vec4 uPose;       // pitch, bob (px), lift, charge
+uniform vec4 uPoseAhead;  // pitch, bob, -, -
+uniform vec4 uWingLight;  // glint at, sharpness, strength; shade
+uniform vec2 uCharge;     // the gathering's light and glow
+uniform vec2 uShake;      // the camera's shake, px
+
+// THE THROW AND THE BURST.
+uniform vec4 uThrow;      // drawn angle, thrown angle, its start and its length (s of the blast)
+uniform vec2 uThrowPose;  // the body's rise through the throw (px), the lift
+uniform vec4 uLens;       // focal length (px), nearest, fading from (of it), a tip's extra kick
+uniform vec4 uBurst;      // the plane's settle, the depth kick's settle (s), sink (px a s²), life (s)
+uniform vec4 uToward;     // kick least, most (of the focal length), pace least, most (of it a second)
+uniform vec4 uStar;      // a star's kick least, most (of the focal length), its pace least, most (of it a unit)
+uniform vec4 uStarLook;  // its pace's settling (units), its life (units), its flashes' strength, its glow
+uniform vec2 uTwinkle;   // its twinkle's period least, most (s)
+uniform vec4 uHeat;       // half-life (s), ignition, glow, ember
+uniform vec4 uTumble;     // spin (rad a s), shutter (s), the ignition's flare (s), -
+
+// THE WORKS over it, and the flash.
+uniform vec4 uWorks;      // its top on the canvas (px), its edge (px), the plane past which a letter is in front, its softness
+uniform vec2 uFlash;      // strength, radius (px)
+uniform float uBlastRate; // the playhead's pace, units a second: the letters' streaks
 
 out vec2 vUv;
 out vec4 vCell;     // its cell in the atlas: a smeared read stays inside it
 out vec2 vSmear;    // its streak, in the atlas's uv
 out float vStreak;  // its streak's length on the screen, px
+out float vSpacing; // its streak read every this many px
 out float vFocus;   // 0 sharp, 1 at its softest
-out float vLight;   // how much of white it is drawn with
-out float vGlint;
+out float vLight;   // how much of white the letter is drawn with
+out float vGlow;    // how much of its softest copy is laid round it
+out float vBehind;  // 1 behind the works, 0 in front of it
+out float vY;       // canvas px down, for the works' veil
+out float vFlash;   // 1: the flash, not a letter
 
 const float TAU = 6.28318530718;
 const float PHI = 1.61803398875;
+const float PI = 3.14159265;
 
 // A letter's own numbers, fixed by its index: the same letter does the
 // same thing every visit.
@@ -93,14 +135,65 @@ float smootherstep01(float x) {
   return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
 }
 
-// THE BLOOM'S PATH on the screen, from where it let go, since px of
-// scroll on: the opening (aBloom.yz) settling as the air stops it, the
-// drift down reaching its pace, and the sway that grows as it sinks.
-vec2 bloomAt(float since, float sinkPace, float swayPhase, float swing) {
-  float open = 1.0 - exp(-since / uOpen.x);
-  float settled = 1.0 - exp(-since / uOpen.y);
-  float drift = since - uOpen.y * settled;
-  return aBloom.yz * open + vec2(swing * 0.8 * sin(swayPhase) * settled, sinkPace * drift);
+mat2 turned(float angle) {
+  float c = cos(angle);
+  float s = sin(angle);
+  return mat2(c, s, -s, c);
+}
+
+// A POINT OF THE MOTH IN THREE DIMENSIONS, about its body: rel its place
+// on the flat mark (px from the body), its wing's side and angle (turned up
+// toward the eye about the body's line), the moth pitched (its head toward
+// the eye) and lifted off its engraving.
+vec3 wingPoint(vec2 rel, float side, float angle, float pitch, float lift) {
+  rel *= 1.0 + lift;
+  vec3 p = vec3(rel.x * cos(angle), rel.y, side * rel.x * sin(angle));
+  float c = cos(pitch);
+  float s = sin(pitch);
+  return vec3(p.x, p.y * c + p.z * s, p.z * c - p.y * s);
+}
+
+// How much nearer a point at depth z is drawn: the lens.
+float lensAt(float z) {
+  return uLens.x / max(uLens.x - z, 1.0);
+}
+
+// Where a point of the moth is seen on the canvas.
+vec2 seen(vec3 p, float bob) {
+  return uMark + uBody + vec2(0.0, bob) + p.xy * lensAt(p.z) + uShake;
+}
+
+// THE THROW'S ANGLE, on the scroll alone (wings.ts throwAngle is this).
+float throwAngle(float scroll) {
+  float q = clamp((scroll - uThrow.z) / uThrow.w, 0.0, 1.0);
+  return mix(uThrow.x, uThrow.y, q * q);
+}
+
+// WHERE A THROWN LETTER IS, about the body in three dimensions, since
+// seconds after it let go and at a time: its place when it let go; out in
+// the plane, stopped by the air; kicked in depth and carried on; sinking;
+// swaying a little on the clock.
+vec3 thrownAt(float since, float time, vec3 start, float kick, float pace, float paceSettle, float sway, float sink) {
+  float opened = 1.0 - exp(-since / uBurst.x);
+  float kicked = 1.0 - exp(-since / uBurst.y);
+  // Carried on steadily; or, a star, stopped by the air where it hangs.
+  float carried = paceSettle > 0.0 ? paceSettle * (1.0 - exp(-since / paceSettle)) : since;
+  vec3 p = start;
+  p.xy += aBurst.yz * opened;
+  p.z += uLens.x * (kick * kicked + pace * carried);
+  p.y += sink * since * since;
+  p.x += 6.0 * sin(time * 0.8 + sway) * kicked;
+  return p;
+}
+
+void off() {
+  gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  vUv = vec2(0.0);
+  vFocus = 0.0;
+  vLight = 0.0;
+  vGlow = 0.0;
+  vStreak = 0.0;
+  vFlash = 0.0;
 }
 
 void main() {
@@ -110,19 +203,42 @@ void main() {
     (corner == 1 || corner == 2 || corner == 4) ? 1.0 : 0.0,
     (corner == 2 || corner == 4 || corner == 5) ? 1.0 : 0.0
   );
+  // Once the air layer is let go it goes on up with the page: what is
+  // placed on the screen is carried into it.
+  vec2 layer = vec2(0.0, max(0.0, uScroll - uPinEnd));
+
+  // THE FLASH: a quad round the body, its light on the stars' glare.
+  if (gl_InstanceID == uFlashIndex) {
+    if (uFlash.x <= 0.0) {
+      off();
+      return;
+    }
+    vec2 centre = uMark + uBody + vec2(0.0, uThrowPose.x) + uShake + layer;
+    vec2 world = centre + (q * 2.0 - 1.0) * uFlash.y;
+    gl_Position = vec4(world.x / uView.x * 2.0 - 1.0, 1.0 - world.y / uView.y * 2.0, 0.0, 1.0);
+    vUv = q;
+    vLight = uFlash.x;
+    vGlow = 0.0;
+    vFocus = 0.0;
+    vStreak = 0.0;
+    vBehind = 1.0;
+    vY = world.y;
+    vFlash = 1.0;
+    return;
+  }
+
+  vFlash = 0.0;
 
   float leave = aRest.z;
   float land = aRest.w;
   float t = uScroll - leave;
-  int paragraph = int(aAir.w + 0.5);
+  int code = int(aAir.w + 0.5);
+  int paragraph = code & 3;
+  int part = code >> 2;
   bool held = uHeld[paragraph] > 0.5;
-  float since = uScroll - aBloom.x;
-  if (t <= 0.0 || held || since >= uOpen.w) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    vUv = vec2(0.0);
-    vFocus = 0.0;
-    vLight = 0.0;
-    vGlint = 0.0;
+  float since = uBlast - aBurst.x;
+  if (t <= 0.0 || held || since >= max(uBurst.w, uStarLook.y)) {
+    off();
     return;
   }
 
@@ -131,6 +247,8 @@ void main() {
   float r2 = hash(id + 0.31);
   float r3 = hash(id + 0.67);
   float r4 = hash(id + 0.93);
+  float r5 = hash(id + 0.17);
+  float r6 = hash(id + 0.53);
 
   // How far through each part of its journey. FIRST IT LOOSENS: for
   // the loosening's scroll it rides on with the page where it stood, lifting
@@ -179,8 +297,8 @@ void main() {
   // THE FLUTTER, on the scroll and the clock together: a swing side to
   // side, rising at its turns, tilted into them.
   float swing = mix(uSwing.x, uSwing.y, r1);
-  float perPx = TAU / (uFlap.x * uScreen * mix(0.8, 1.25, r2));
-  float perSecond = TAU / mix(uFlap.y, uFlap.z, r3);
+  float perPx = TAU / (uFlutter.x * uScreen * mix(0.8, 1.25, r2));
+  float perSecond = TAU / mix(uFlutter.y, uFlutter.z, r3);
   float phase = t * perPx + uTime * perSecond + r4 * TAU;
   vec2 flutter = vec2(swing * sin(phase), -swing * uSwing.w * cos(2.0 * phase));
   float tilt = -uSwing.z * sin(phase);
@@ -194,8 +312,8 @@ void main() {
   // straight, one side or the other.
   vec2 way = slot - floating;
   vec2 across = vec2(-way.y, way.x);
-  float side = r3 < 0.5 ? -1.0 : 1.0;
-  vec2 position = mix(floating, slot, settle) + across * side * uTurn.w * sin(3.14159265 * settle) * (0.4 + 0.6 * r1);
+  float sideOfWay = r3 < 0.5 ? -1.0 : 1.0;
+  vec2 position = mix(floating, slot, settle) + across * sideOfWay * uTurn.w * sin(PI * settle) * (0.4 + 0.6 * r1);
 
   // ITS TURN in the plane: none on its line, its slot's landed, the
   // flake's tilt and a slow turn of its own in the air.
@@ -208,7 +326,7 @@ void main() {
   float tip = uTurn.y * sin(phase * 0.5 + r3 * TAU) * air;
   float yaw = uTurn.z * sin(phase * 0.5 * PHI + r4 * TAU) * air;
   bool mirrored = aSlot.w < 0.0;
-  float over = mirrored ? 3.14159265 * settle : 0.0;
+  float over = mirrored ? PI * settle : 0.0;
   vec2 face = vec2(cos(over + yaw), cos(tip));
 
   // ITS SIZE: the slot's landed; nearer in the air.
@@ -219,100 +337,177 @@ void main() {
   // THE GLINT: its face meeting the light.
   float glint = pow(max(cos(tip + yaw * 0.5 - uGlint.x), 0.0), uGlint.y) * uGlint.z * air;
 
-  if (uCalm > 0.5) {
-    // Reduced motion: no flight. It fades off its line and onto its slot.
+  // ITS LIGHT: the copy's 80%, spread as it comes nearer, and less of it
+  // reaching the eye as it turns edge-on (a flake seen by its edge is a
+  // sliver, not a line of light); on the mark, lifted as the sheen's band
+  // passes over it (from the body outward).
+  float light = 0.8 / (1.0 + uNear.y * nearness * nearing) * mix(0.3, 1.0, abs(face.x * face.y));
+  float landed = step(0.999, settle);
+  float outward = abs(aSlot.x - uMarkHalf.x) / uMarkHalf.y;
+  float band = exp(-pow((outward - uSheen.x) / uSheen.y, 2.0));
+  light += uSheen.z * band * landed;
+  float glow = glint * 0.35;
+  float focus = nearness * nearing;
+
+  // ITS WING: which, and which side of the body.
+  float side = aSlot.x >= uMarkHalf.x ? 1.0 : -1.0;
+  bool antenna = part == 2;
+  vec2 rightLeft = part == 1 ? uWing.zw : uWing.xy;
+  vec2 rightLeftAhead = part == 1 ? uWingAhead.zw : uWingAhead.xy;
+  float wing = antenna ? 0.0 : (side > 0.0 ? rightLeft.x : rightLeft.y);
+  float wingAhead = antenna ? 0.0 : (side > 0.0 ? rightLeftAhead.x : rightLeftAhead.y);
+  vec2 body = uMark + uBody;
+
+  // The three ways a letter is drawn: in the air and onto the mark (flat,
+  // as it always was), POSED with its wing, or THROWN.
+  bool calm = uCalm > 0.5;
+  bool thrown = since > 0.0 && !calm;
+  bool posed = !thrown && settle > 0.0 && !calm;
+
+  vec2 delta = vec2(0.0);   // its way on the screen over the shutter
+  vec2 across2 = vec2(1.0); // the screen's px a px of its own drawing, each way, before its turn
+  float lens = 1.0;
+  vec3 centre3 = vec3(0.0);
+  float behind = 1.0;
+
+  if (calm) {
+    // Reduced motion: no flight. It fades off its line and onto its slot,
+    // and off it again when the others would be thrown.
     position = settle > 0.0 ? slot : onLine;
     angle = settle > 0.0 ? aSlot.z : 0.0;
     size = settle > 0.0 ? abs(aSlot.w) : 1.0;
     face = vec2(settle > 0.0 && mirrored ? -1.0 : 1.0, 1.0);
-    nearness = 0.0;
-    glint = 0.0;
-  }
-
-  // THE BLOOM. A firework's stars leave their shell together and keep
-  // its shape a moment, opening; the air stops them within a second, and
-  // they droop and drift down at a steady pace (linear drag: a speed that
-  // dies away exponentially, a fall that reaches its terminal pace), as an
-  // ember does, or a dandelion's seed under its pappus. So: its opening
-  // the shell's (aBloom.yz, out from the body), settled by uOpen.x; its
-  // drift down reaching uOpen.z a px of scroll over uOpen.y, each its own
-  // 0.7-1.3 of it; a gentle sway as it sinks (on the scroll and the clock:
-  // a still page keeps it drifting); a little turn. Worked out on the
-  // screen, from where its place was when it let go, and carried into the
-  // air layer, which has gone on up with the page since the mark was let
-  // go.
-  float landed = step(0.999, settle);
-  float catching = exp(-pow(since / (0.18 * uOpen.x), 2.0)) * uEmber.y * landed;
-  float streak = 0.0;
-  vec2 streakWay = vec2(0.0, 1.0);
-  float fading = 1.0;
-  float depthBlur = 0.0;
-  if (since > 0.0) {
-    if (uCalm > 0.5) {
-      fading = 1.0 - smoothstep(0.0, 0.4 * uOpen.w, since);
-    } else {
-      vec2 origin = uMark + aSlot.xy - vec2(0.0, max(0.0, aBloom.x - uPinEnd));
-      float sinkPace = uOpen.z * (0.7 + 0.6 * r3);
-      float swayPhase = since * perPx * 0.6 + uTime * perSecond * 0.5 + r2 * TAU;
-      vec2 here = origin + bloomAt(since, sinkPace, swayPhase, swing);
-      // Its way and speed on the screen, for the shutter: the path a px of
-      // scroll further on, times the scroll's speed.
-      vec2 ahead = origin + bloomAt(since + 1.0, sinkPace, swayPhase + perPx * 0.6, swing);
-      vec2 velocity = (ahead - here) * uSpeed;
-      float speed = length(velocity);
-      float height = max(aCell.y * size * 0.45, 1.0);
-      streak = min(speed * uEmber.z, height * 8.0);
-      if (speed > 1e-3) streakWay = velocity / speed;
-      position = here + vec2(0.0, max(0.0, uScroll - uPinEnd));
-      float open = 1.0 - exp(-since / uOpen.x);
-      angle += (r1 - 0.5) * 1.4 * open + 0.25 * sin(swayPhase) * open;
-      // ITS DEPTH: the shell opening in three dimensions, some letters
-      // toward the eye (larger, soft, their light spread), some away
-      // (smaller, soft, dimmer with the distance).
-      float depth = aBloom.w * open;
-      size *= 1.0 + 0.5 * depth;
-      depthBlur = abs(depth) * 0.85;
-      // ITS LIGHT BURNS OUT: halving every half-life; as it dies, an
-      // uneven flicker (two sines a golden ratio apart, never a pulse).
-      float burning = exp2(-since / uEmber.x);
-      float flicker = 1.0 - (1.0 - burning) * 0.35 * (0.5 + 0.5 * sin(uTime * 9.0 + r4 * TAU) * sin(uTime * 9.0 * PHI + r1 * TAU));
-      // INTO THE WORKS, OUT OF FOCUS (2026-11-07, the user: the letters
-      // "fall into the works section and blurred disappear, without
-      // hiding the end of the promise section"): the canvas reaches below
-      // the air layer's foot — the promise's end — into the works. A
-      // letter sinking past it (from uEmber.w above it) goes out of focus
-      // and spreads a little, as a light falling away from the lens does,
-      // and its light goes as it reaches the canvas's foot: dissolved
-      // into the dark, never cut at the section's edge.
-      // IN FRONT OF THE PICTURES, GOING SLOWLY (2026-11-07, the user:
-      // falling in front of the works' images, "not instantly
-      // disappear"): the focus goes over the whole way down and the light
-      // only in its second half — they cross the first row whole, soft,
-      // and are gone by the canvas's foot. (Squared from the promise's
-      // end, half their light was gone a fifth of the way in.)
-      float sinking = smoothstep(uScreen - uEmber.w, uView.y, position.y);
-      depthBlur = max(depthBlur, sinking);
-      size *= 1.0 + 0.3 * sinking;
-      float edge = 1.0 - smoothstep(mix(uScreen, uView.y, 0.35), uView.y, position.y);
-      float end = 1.0 - smoothstep(0.8 * uOpen.w, uOpen.w, since);
-      fading = burning * flicker * edge * end / (1.0 + 0.45 * max(depth, 0.0)) * (1.0 - 0.4 * max(-depth, 0.0));
+    focus = 0.0;
+    glow = 0.0;
+    light = 0.8 * (settle > 0.0 ? settle : 1.0 - fall);
+    if (since > 0.0) light *= 1.0 - smoothstep(0.0, 0.4 * uBurst.w, since);
+  } else if (posed) {
+    // ON THE MARK, WITH ITS WING. Its centre seen now and a shutter later
+    // (the wings' pose ahead: the scroll and the clock moved on by it),
+    // for its streak; its corners posed one by one below.
+    vec2 rel = slot - body;
+    vec3 now3 = wingPoint(rel, side, wing, uPose.x, uPose.z);
+    vec3 ahead3 = wingPoint(rel, side, wingAhead, uPoseAhead.x, uPose.z);
+    delta = (seen(ahead3, uPoseAhead.y) - seen(now3, uPose.y)) * settle;
+    lens = lensAt(now3.z);
+    across2 = vec2(max(abs(cos(wing)), 0.25), 1.0) * lens * (1.0 + uPose.z);
+    // THE WING'S LIGHT: darker as it turns from the light, a flash as it
+    // passes the light's angle (each wing at its own moment: the yaw
+    // parts them); the antennae do not beat. And as the moth gathers, its
+    // letters brighten and gather a glow.
+    float wingGlint = antenna ? 0.0 : pow(max(cos(wing - uWingLight.x), 0.0), uWingLight.y) * uWingLight.z;
+    light *= mix(1.0, max(cos(wing), 0.0), uWingLight.w);
+    light += wingGlint + uCharge.x * uPose.w;
+    glow += wingGlint * 0.35 + uCharge.y * uPose.w;
+  } else if (thrown) {
+    // THROWN. From where it was held as it let go — its wing at the
+    // throw's angle then — flown on in three dimensions.
+    vec2 rel = uMark + aSlot.xy - body;
+    float released = throwAngle(aBurst.x);
+    vec3 start = wingPoint(rel, side, antenna ? 0.0 : released, 0.0, uThrowPose.y);
+    bool toward = aBurst.w > 0.0;
+    float strength = abs(aBurst.w);
+    float kick = toward
+      ? mix(uToward.x, uToward.y, r5) + uLens.w * clamp(outward, 0.0, 1.0)
+      : -mix(uStar.x, uStar.y, r5);
+    float pace = toward ? mix(uToward.z, uToward.w, strength) : -mix(uStar.z, uStar.w, strength);
+    float paceSettle = toward ? 0.0 : uStarLook.x;
+    float sway = r6 * TAU;
+    // Thrown at the eye, a letter's path bends down; a star hangs.
+    float sink = toward ? uBurst.z : 0.0;
+    centre3 = thrownAt(since, uTime, start, kick, pace, paceSettle, sway, sink);
+    float toLens = centre3.z / uLens.x;
+    if (toLens >= uLens.y || (!toward && since >= uStarLook.y) || (toward && since >= uBurst.w)) {
+      off();
+      return;
     }
+    vec3 ahead3 = thrownAt(since + uBlastRate * uTumble.y, uTime + uTumble.y, start, kick, pace, paceSettle, sway, sink);
+    position = seen(centre3, uThrowPose.x) + layer;
+    delta = seen(ahead3, uThrowPose.x) - seen(centre3, uThrowPose.x);
+    lens = lensAt(centre3.z);
+    size = abs(aSlot.w) * (1.0 + uThrowPose.y);
+    across2 = vec2(lens);
+    // ITS TUMBLE: turning in the plane and over, faster the harder it
+    // was thrown; glinting as its face meets the light.
+    // A star slows its tumble as it comes to hang.
+    float spun = uTumble.x * (toward ? since : uStarLook.x * (1.0 - exp(-since / uStarLook.x)));
+    angle = aSlot.z + (r6 * 2.0 - 1.0) * 0.5 * spun;
+    float tumbleYaw = (r2 * 2.0 - 1.0) * spun;
+    float tumbleTip = (r3 * 2.0 - 1.0) * 0.7 * spun;
+    face = vec2(cos((mirrored ? PI : 0.0) + tumbleYaw), cos(tumbleTip));
+    float flicked = pow(max(cos(tumbleTip + tumbleYaw * 0.5 - uGlint.x), 0.0), uGlint.y) * uGlint.z;
+    // ITS LIGHT: ignited toward white as it lets go, cooling to its ember
+    // with a glow round it while hot, flickering unevenly as it dies;
+    // toward the eye its light spread as it nears (and gone at the lens),
+    // away it dims with the distance; all of it out by its life's end.
+    float heat = exp2(-since / uHeat.x);
+    float ignite = uHeat.y * exp(-pow(since / uTumble.z, 2.0));
+    float cooled = uHeat.w + (1.0 - uHeat.w) * heat;
+    float flicker = 1.0 - (1.0 - heat) * 0.35 * (0.5 + 0.5 * sin(uTime * 9.0 + r4 * TAU) * sin(uTime * 9.0 * PHI + r1 * TAU));
+    if (toward) {
+      float reach = (1.0 - smoothstep(uLens.z, uLens.y, toLens)) / (1.0 + 0.08 * (lens - 1.0));
+      float end = 1.0 - smoothstep(0.8 * uBurst.w, uBurst.w, since);
+      light = (0.8 * cooled * flicker * mix(0.3, 1.0, abs(face.x * face.y)) + flicked * heat) * reach * end + ignite * end;
+      glow = (uHeat.z * heat + 0.05 + flicked * 0.35) * reach * end + ignite * 0.2 * end;
+      // SHARP UNTIL IT IS CLOSE — a letter, read, flying at the eye — then
+      // out of focus as it nears the lens.
+      focus = smoothstep(0.35, 0.85, toLens);
+    } else {
+      // A STAR: hanging small in the dark as its ignition cools, then
+      // glowing and SCINTILLATING as the promise's stars do — a steady
+      // light, and over it sharp flashes on two periods a golden ratio
+      // apart, its own (uneven, never a pulse) — and fading out over the
+      // last of its life, as the works closes over it.
+      float hangs = smoothstep(0.04, 0.25, since);
+      float period = mix(uTwinkle.x, uTwinkle.y, r6);
+      float beat = uTime / period + r4;
+      float twinkle = pow(max(sin(TAU * beat), 0.0), 24.0) + 0.6 * pow(max(sin(TAU * beat * PHI + r2 * TAU), 0.0), 40.0);
+      float fades = 1.0 - smoothstep(0.55 * uStarLook.y, uStarLook.y, since);
+      float burning = 0.8 * cooled * flicker * mix(0.3, 1.0, abs(face.x * face.y));
+      float starry = 0.65 + uStarLook.z * twinkle;
+      light = (mix(burning, starry, hangs) * fades + ignite) * exp(toLens / 1.6);
+      glow = (mix(uHeat.z * heat + 0.05, uStarLook.w * (0.45 + twinkle), hangs) * fades + ignite * 0.2) * exp(toLens / 1.6);
+      // Small and nearly sharp: a point of light that is still a letter.
+      focus = 0.35 * smoothstep(0.0, 0.8, -toLens);
+    }
+    // In front of the works once past its plane.
+    behind = toward ? 1.0 - smoothstep(uWorks.z - uWorks.w, uWorks.z + uWorks.w, toLens) : 1.0;
   }
 
-  // The streak in the letter's own drawing: its way on the screen turned
-  // back by its turn, undone of its size and face; its quad grown by half
-  // the streak each way, so the smear has room (reads outside the cell are
-  // dropped in the fragment stage).
-  float c = cos(angle);
-  float s = sin(angle);
+  // THE STREAK: its way over the shutter, at most 8x its height on the
+  // screen and a fifth of the screen; in its own drawing, its way turned
+  // back by its turn, undone of its foreshortening, size and face; its
+  // quad grown by half the streak each way, so the smear has room (reads
+  // outside the cell are dropped in the fragment stage).
   vec2 sized = face * size;
-  vec2 wayInLetter = vec2(c * streakWay.x + s * streakWay.y, -s * streakWay.x + c * streakWay.y);
-  vec2 smear = wayInLetter * streak / (sign(sized) * max(abs(sized), vec2(0.2)));
+  float height = max(aCell.y * size * lens * 0.45, 1.0);
+  float streak = length(delta);
+  float most = min(height * 8.0, 0.2 * uScreen);
+  if (streak > most) {
+    delta *= most / streak;
+    streak = most;
+  }
+  if (streak < 0.5) {
+    delta = vec2(0.0);
+    streak = 0.0;
+  }
+  vec2 inLetter = transpose(turned(angle)) * (delta / across2);
+  vec2 smear = inLetter / (sign(sized) * max(abs(sized), vec2(0.2)));
   vec2 inCell = q * aCell.xy + (q * 2.0 - 1.0) * abs(smear) * 0.5;
 
-  // The corner, about the letter's centre: flipped, sized, turned.
-  vec2 local = (inCell - aCell.zw) * sized;
-  vec2 world = position + vec2(c * local.x - s * local.y, s * local.x + c * local.y);
+  // The corner, about the letter's centre: flipped, sized, turned — and
+  // then, on the mark, posed with its wing; thrown, seen through the lens.
+  vec2 local = turned(angle) * ((inCell - aCell.zw) * sized);
+  vec2 world;
+  if (posed) {
+    vec2 onMark = position + local;
+    vec2 posedAt = seen(wingPoint(onMark - body, side, wing, uPose.x, uPose.z), uPose.y);
+    world = mix(onMark, posedAt, settle);
+  } else if (thrown) {
+    world = position + local * lens;
+  } else {
+    world = position + local;
+  }
 
   gl_Position = vec4(world.x / uView.x * 2.0 - 1.0, 1.0 - world.y / uView.y * 2.0, 0.0, 1.0);
   vec2 uvPerPx = (aUv.zw - aUv.xy) / aCell.xy;
@@ -320,24 +515,21 @@ void main() {
   vCell = aUv;
   vSmear = smear * uvPerPx;
   vStreak = streak;
-  // Out of focus as it recedes; and a little soft while it streaks, so the
-  // exposure's samples run together.
-  vFocus = max(max(nearness * nearing, depthBlur), streak > 1.0 ? 0.5 : 0.0);
-
-  // ITS LIGHT: the copy's 80%, spread as it comes nearer, and less of it
-  // reaching the eye as it turns edge-on (a flake seen by its edge is a
-  // sliver, not a line of light); on the mark, lifted as the sheen's band
-  // passes over it (from the body outward).
-  float light = 0.8 / (1.0 + uNear.y * nearness * nearing) * mix(0.3, 1.0, abs(face.x * face.y));
-  if (uCalm > 0.5) light = 0.8 * (settle > 0.0 ? settle : 1.0 - fall);
-  float outward = abs(aSlot.x - uMarkHalf.x) / uMarkHalf.y;
-  float band = exp(-pow((outward - uSheen.x) / uSheen.y, 2.0));
-  light += uSheen.z * band * landed;
-  // Blooming, going out (its light spread along its streak by the smear);
-  // and the light it catches as it lets go.
-  light *= fading;
-  vLight = light + catching;
-  vGlint = glint + catching * 0.6 * fading;
+  // Out of focus as it recedes or nears; and a little soft while it
+  // streaks, so the exposure's samples run together.
+  vFocus = max(focus, streak > 1.0 ? 0.3 : 0.0);
+  // The streak read every 2 screen px, or as far apart as its blur is
+  // wide (a soft letter's samples run together anyway: 1.5 of its blur's
+  // sigma apart is still smooth); at most 32 reads, and a letter nearer
+  // than twice its size at most 12 — the GPU's cost is its area times
+  // its reads, and a near letter's area grows as the lens squared (read
+  // every 2px, the burst held the GPU 300ms a frame at 1440).
+  float blur = 3.2 * size * lens * vFocus;
+  vSpacing = max(max(2.0, 1.5 * blur), streak / (lens > 2.0 ? 12.0 : 32.0));
+  vLight = light;
+  vGlow = glow;
+  vBehind = behind;
+  vY = world.y;
 }
 `;
 
@@ -345,21 +537,24 @@ export const LETTERS_FRAG = /* glsl */ `#version 300 es
 precision highp float;
 
 uniform sampler2D uAtlas;
+uniform vec4 uWorks; // the works' top on the canvas (px), its edge (px), -, -
 
 in vec2 vUv;
 in vec4 vCell;
 in vec2 vSmear;
 in float vStreak;
+in float vSpacing;
 in float vFocus;
 in float vLight;
-in float vGlint;
+in float vGlow;
+in float vBehind;
+in float vY;
+in float vFlash;
 
 out vec4 outColor;
 
-// SMEAR SAMPLES: a streak read every 2 screen px along it (nine fixed
-// samples left a 60px streak a ladder of copies), at most 32; only a
-// falling letter while the page moves is ever smeared, and a letter that
-// is not reads once.
+// SMEAR SAMPLES: at most 32 (vSpacing keeps a streak under it); a letter
+// that is not moving reads once.
 const int SMEAR_MOST = 32;
 
 // The atlas at a point, nothing outside the letter's own cell (its
@@ -370,6 +565,18 @@ vec3 readCell(vec2 uv, vec2 dx, vec2 dy) {
 }
 
 void main() {
+  // BEHIND THE WORKS, hidden under its top edge as the stage under it is
+  // (a pixel's ramp: the edge antialiased).
+  float covered = vBehind * smoothstep(uWorks.x, uWorks.x + uWorks.y, vY);
+  if (vFlash > 0.5) {
+    // THE FLASH, on the stars' glare: a core and a power-law tail, eased to
+    // nothing at its edge (promise.css: (1 + r/0.15)^-2 (1 - r^2)^2).
+    float r = min(length(vUv * 2.0 - 1.0), 1.0);
+    float edge = 1.0 - r * r;
+    float light = vLight / ((1.0 + r / 0.15) * (1.0 + r / 0.15)) * edge * edge * (1.0 - covered);
+    outColor = vec4(vec3(light), light);
+    return;
+  }
   // Its level by its size on the screen (a landed letter is drawn from a
   // finer copy than the screen's), named, never left to texture().
   vec2 dx = dFdx(vUv);
@@ -379,7 +586,7 @@ void main() {
     copies = readCell(vUv, dx, dy);
   } else {
     // THE EXPOSURE: the letter averaged along its streak.
-    int count = int(clamp(ceil(vStreak / 2.0), 2.0, float(SMEAR_MOST)));
+    int count = int(clamp(ceil(vStreak / vSpacing), 2.0, float(SMEAR_MOST)));
     copies = vec3(0.0);
     for (int k = 0; k < SMEAR_MOST; k += 1) {
       if (k >= count) break;
@@ -393,8 +600,8 @@ void main() {
   float a = vFocus < 0.5
     ? mix(copies.r, copies.g, vFocus * 2.0)
     : mix(copies.g, copies.b, vFocus * 2.0 - 1.0);
-  // A glint: the letter toward white, and its soft copy round it as glow.
-  float alpha = a * min(1.0, vLight + vGlint) + copies.b * vGlint * 0.35;
-  outColor = vec4(vec3(alpha), alpha);
+  // Its light, toward white; and its softest copy laid round it as glow.
+  float alpha = (a * min(1.0, vLight) + copies.b * vGlow) * (1.0 - covered);
+  outColor = vec4(vec3(min(alpha, 1.0)), min(alpha, 1.0));
 }
 `;

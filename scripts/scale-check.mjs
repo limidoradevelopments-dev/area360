@@ -13,6 +13,8 @@
  *                authored line wrapped inside its reveal mask
  *   THE MEASURES every [data-measure] passage breaks exactly as at its
  *                band's reference width wherever the system holds it
+ *                (data-measure="wide" or "phone": held in that band only,
+ *                wrapping in its columns in the other)
  *   ONE COPY     every text in the copy voice renders alike (its line,
  *                tracking, optical size and ligatures), on a desktop and
  *                a tablet, where no other voice shares its size
@@ -41,17 +43,19 @@ const WIDTHS = [
 ];
 
 /* Where a [data-measure] passage must break as its band's reference does:
- * everywhere (a desktop and a tablet against 1920, a phone against 390). */
+ * everywhere (a desktop and a tablet against 1920, a phone against 390) —
+ * or in one band only, where its value names it ("wide" or "phone"). ANY
+ * OTHER VALUE IS EVERYWHERE: React writes the bare attribute as "true", and
+ * read as a band's name that held the passage nowhere (2026-12-04). */
 const HOLDS = [
-  { from: 768, to: Infinity, reference: 1920 },
-  { from: 0, to: 767, reference: 390 },
+  { from: 768, to: Infinity, reference: 1920, band: "wide" },
+  { from: 0, to: 767, reference: 390, band: "phone" },
 ];
+/* The passages a band holds, their lines only. */
+const heldIn = (measures, band) => measures.filter((m) => m.only === band || !HOLDS.some((hold) => hold.band === m.only)).map((m) => m.lines);
 
-/* The floors no voice goes under (AGENTS.md, Scaling System §8); on a
- * phone the support's is 8 (2026-11-18, the user: "mobile supportive text
- * 8px"). */
+/* The floors no voice goes under (AGENTS.md, Scaling System §8). */
 const FLOORS = { copy: 12, ui: 12, support: 10 };
-const PHONE_FLOORS = { ...FLOORS, support: 8 };
 
 const args = process.argv.slice(2);
 const urlArg = args.find((a) => !a.startsWith("--")) ?? "http://localhost:3000/";
@@ -147,6 +151,11 @@ const PROBE = `(async () => {
     out.push(text.trim());
     return out;
   };
+  /* Words are measured WHERE THEY LIE: a card still under the screen waits
+     nearer the eye, larger than its place (works.css, THE RISE). */
+  const laid = document.createElement("style");
+  laid.textContent = "[data-work-link] { animation: none !important; transform: none !important; translate: none !important; }";
+  document.head.append(laid);
   const outside = [];
   for (const el of document.querySelectorAll("body *")) {
     if (el.children.length || !el.textContent.trim()) continue;
@@ -156,6 +165,7 @@ const PROBE = `(async () => {
     if (r.width <= 1) continue;
     if (r.right > innerWidth + 0.5 || r.left < -0.5) outside.push(el.textContent.trim().slice(0, 32));
   }
+  laid.remove();
   const wrapped = [];
   for (const line of document.querySelectorAll("[data-reveal-mask] > [data-reveal-line]")) {
     if (line.querySelector("svg, img")) continue;
@@ -183,7 +193,7 @@ const PROBE = `(async () => {
     overflow: document.documentElement.scrollWidth - innerWidth,
     outside: [...new Set(outside)].slice(0, 6),
     wrapped: [...new Set(wrapped)].slice(0, 6),
-    measures: Array.from(document.querySelectorAll("[data-measure]"), lines),
+    measures: Array.from(document.querySelectorAll("[data-measure]"), (el) => ({ only: el.getAttribute("data-measure") || "", lines: lines(el) })),
     copyLooks: (() => {
       const size = voice("copy");
       const looks = new Map();
@@ -235,16 +245,14 @@ for (const r of results) {
   if (!(v.title > v.sectionTitle && v.sectionTitle > v.heading && v.heading > v.copy && v.copy >= v.copySmall && v.copySmall >= v.support)) {
     problems.push("voices out of order");
   }
-  for (const [name, least] of Object.entries(r.width < 768 ? PHONE_FLOORS : FLOORS)) {
-    if (v[name] < least - 0.01) problems.push(`${name} under ${least}px`);
-  }
+  for (const [name, least] of Object.entries(FLOORS)) if (v[name] < least - 0.01) problems.push(`${name} under ${least}px`);
   if (r.width >= 768 && r.copyLooks.length > 1) problems.push(`texts in the copy voice render differently: ${r.copyLooks.join(" | ")}`);
   const hold = HOLDS.find((h) => r.width >= h.from && r.width <= h.to);
   let measure = r.measures.length ? "wraps" : "";
   if (hold && r.measures.length) {
     const reference = byWidth.get(hold.reference);
     if (!reference) measure = `no ${hold.reference} to compare`;
-    else if (JSON.stringify(reference.measures) === JSON.stringify(r.measures)) measure = `= ${hold.reference}`;
+    else if (JSON.stringify(heldIn(reference.measures, hold.band)) === JSON.stringify(heldIn(r.measures, hold.band))) measure = `= ${hold.reference}`;
     else {
       measure = `differs from ${hold.reference}`;
       problems.push(`a [data-measure] passage breaks differently from ${hold.reference}`);

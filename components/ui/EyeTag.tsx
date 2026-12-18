@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, type CSSProperties } from "react";
 
-import { EYE_TAG, EYE_TAG_REDUCED, LINE_DROP, REVEAL_EASE_CSS, WIPE_EASE_CSS } from "./motion";
+import { EYE_TAG, EYE_TAG_REDUCED, LINE_DROP, WIPE_EASE_CSS } from "./motion";
 import { raiseLines, type LineCue } from "./raiseLines";
 import RevealLine from "./RevealLine";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
@@ -48,12 +48,17 @@ import { wipeIn } from "./wipeIn";
  * "small while it can still be read"): the same lines and strip, the type
  * set very small (eye-tag.css).
  *
+ * BARE, WHERE A SECTION GIVES NO LEAD (2026-11-28, the user's works frame:
+ * "WORKS" alone on its strip): the word is the whole tag, as wide as its
+ * shares, and its strip is drawn in at once (data-eye-tag-bare).
+ *
  * Sizes and colours: eye-tag.css. Place it from the section's stylesheet
  * (its root is data-eye-tag).
  */
 export interface EyeTagProps {
-  /** The lead, line by line as the design breaks it. */
-  lines: readonly string[];
+  /** The lead, line by line as the design breaks it. None: a bare tag,
+   *  the word alone. */
+  lines?: readonly string[];
   /** Set narrow on a phone: a mark beside a title in one column, rather
    *  than an aside on three. Off: its size at every width. */
   narrow?: boolean;
@@ -67,12 +72,20 @@ export interface EyeTagProps {
    * travel, no wipe) and no light runs along the word.
    */
   respectReducedMotion?: boolean;
+  /** Its element: a paragraph beside a section's title (the default), or
+   *  the section's heading itself where the tag is all the head there is
+   *  (the services' "What I offer"). Styled by its data- hooks either way. */
+  as?: "p" | "h2";
+  /** An id, for a section labelled by it. */
+  id?: string;
   className?: string;
 }
 
-export default function EyeTag({ lines, narrow = false, word, ready = true, respectReducedMotion = false, className }: EyeTagProps) {
-  const [root, seen] = useRevealOnce<HTMLParagraphElement>(EYE_TAG.threshold);
+export default function EyeTag({ lines = [], narrow = false, word, ready = true, respectReducedMotion = false, as: Tag = "p", id, className }: EyeTagProps) {
+  /* One ref for either element it may be (`as`). */
+  const [root, seen] = useRevealOnce<HTMLParagraphElement & HTMLHeadingElement>(EYE_TAG.threshold);
   const letters = Array.from(word);
+  const bare = lines.length === 0;
 
   /* Read once, when the entrance plays: a preference that flips later must
      not replay it. */
@@ -93,27 +106,40 @@ export default function EyeTag({ lines, narrow = false, word, ready = true, resp
   const shares = { "--eye-tag-letters": letters.length } as CSSProperties;
 
   return (
-    <p ref={root} data-eye-tag data-eye-tag-narrow={narrow ? "" : undefined} data-reveal-drop className={className}>
-      <span data-eye-tag-lead>
-        {lines.map((line, k) => (
-          <Fragment key={k}>
-            {k > 0 ? " " : null}
-            <RevealLine>{line}</RevealLine>
-          </Fragment>
-        ))}
-      </span>{" "}
+    <Tag
+      ref={root}
+      id={id}
+      data-eye-tag
+      data-eye-tag-narrow={narrow ? "" : undefined}
+      data-eye-tag-bare={bare ? "" : undefined}
+      data-eye-tag-ready={ready ? "" : undefined}
+      data-reveal-drop
+      className={className}
+    >
+      {bare ? null : (
+        <>
+          <span data-eye-tag-lead>
+            {lines.map((line, k) => (
+              <Fragment key={k}>
+                {k > 0 ? " " : null}
+                <RevealLine>{line}</RevealLine>
+              </Fragment>
+            ))}
+          </span>{" "}
+        </>
+      )}
       <span data-eye-tag-word aria-hidden="true" style={shares}>
         <span data-eye-tag-strip data-reveal-wipe>
           <span data-eye-tag-glint />
         </span>
         {letters.map((letter, k) => (
-          <span key={k} data-eye-tag-letter>
+          <span key={k} data-eye-tag-letter data-eye-tag-space={letter === " " ? "" : undefined}>
             {letter}
           </span>
         ))}
       </span>
       <span className="sr-only">{word}</span>
-    </p>
+    </Tag>
   );
 }
 
@@ -121,7 +147,7 @@ export default function EyeTag({ lines, narrow = false, word, ready = true, resp
 function playEyeTag(root: HTMLElement, calm: boolean): () => void {
   const m = EYE_TAG;
   const fade = calm ? EYE_TAG_REDUCED : null;
-  const drop = { ...LINE_DROP, easing: REVEAL_EASE_CSS };
+  const drop = LINE_DROP;
 
   const lead: LineCue[] = Array.from(root.querySelectorAll<HTMLElement>("[data-eye-tag-lead] [data-reveal-line]"), (el, k) => ({
     el,
@@ -131,9 +157,11 @@ function playEyeTag(root: HTMLElement, calm: boolean): () => void {
   const glint = root.querySelector<HTMLElement>("[data-eye-tag-glint]");
   const shares = root.querySelectorAll("[data-eye-tag-letter]").length;
   const animations: Animation[] = [];
+  /* A bare tag has no lead to wait for: its strip is drawn in at once. */
+  const wordAt = lead.length ? m.wordAt : 0;
 
   const stopLead = raiseLines(lead, drop, fade);
-  const stopStrip = strip ? wipeIn([{ el: strip, at: m.wordAt }], { seconds: m.wordSeconds, easing: WIPE_EASE_CSS }, fade) : () => {};
+  const stopStrip = strip ? wipeIn([{ el: strip, at: wordAt }], { seconds: m.wordSeconds, easing: WIPE_EASE_CSS }, fade) : () => {};
 
   if (glint && !fade && shares > 0) {
     /* THE LIGHT RIDES THE WIPE'S FRONT: one share wide, its right edge on
@@ -141,7 +169,7 @@ function playEyeTag(root: HTMLElement, calm: boolean): () => void {
        share, on the wipe's own curve and time); it flashes up as the wipe
        sets off and dies after it lands. Its rest state is the stylesheet's
        (unlit): cancelled once done, nothing is written. */
-    const timing = { delay: m.wordAt * 1000, fill: "both" as const };
+    const timing = { delay: wordAt * 1000, fill: "both" as const };
     const ride = glint.animate([{ transform: "translateX(-100%)" }, { transform: `translateX(${(shares - 1) * 100}%)` }], {
       ...timing,
       duration: m.wordSeconds * 1000,

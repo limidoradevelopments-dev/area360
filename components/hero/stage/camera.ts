@@ -32,6 +32,12 @@
  * the horizon and the stone are shares of the frame's HEIGHT,
  * and a wider screen simply sees more shore.
  *
+ * THE STONE ON THE PAGE'S AXIS (2026-11-26, the user's frame: the
+ * monolith "between the middle two columns"): the frame is SHIFTED across
+ * so the stone's centre stands on the frame's middle, the line between the
+ * grid's columns 6 and 7 — the same shift a phone's crop makes, on every
+ * shape (it stood 0.098 m right of the lens's axis, ~23px at 1920).
+ *
  * ON A PHONE, THE USER'S CROP (2026-10-22, their frame of this scene on a
  * phone: "for mobile use the exact same crop"). Upright, the fixed vertical
  * view crops in until the stone fills half the width and the shores are
@@ -94,18 +100,34 @@ export const CAMERA = {
   /* The point the camera orbits: over the stone's centre, a little above
    * its top. */
   pivot: [STONE.center[0], 1.1, DEPTH.subject] as const,
-  /* How far inside the photograph's edge (tan) a frame's edge must stay:
-   * the lean's reach at the shores (12 cm against a 10 m pivot moves the
-   * sky ~0.012; motion.ts PARALLAX) with room to spare, and the width of the edge's fade. Past
-   * `maxCloseIn` the fade widens by `grow` × how far past the edge the frame
-   * looks, up to `widest`: on a 32:9 frame the forest's outer third fades
-   * into the fog, the way a far bank does, instead of ending at a line. */
-  edge: { lean: 0.014, fade: 0.01, grow: 0.8, widest: 0.15 },
+  /* What a frame's edge must keep clear of the photograph's: `turn`, the
+   * most the camera turns (radians) — its walk round the stone (motion.ts
+   * PARALLAX.sway 0.4 m over the stone's 10.3 m, 2.2° either way, the
+   * drift's 2.5 cm 0.14° more) — and `fade` (tan), the width of the
+   * photograph's edge's fade. A TURN, NOT A SHIFT: turned by θ a frame's
+   * edge at angle α looks out at α + θ, which at the edge of a 16:9 frame
+   * is 0.044 of a tan for 2.2°, not the 0.038 it is at the frame's middle
+   * (focalPx, uniforms.ts setPlateUniforms). Since the lean turns about the
+   * stone (2026-11-28) its turn is the lean over 10.3 m, not over a pivot
+   * 25 m out: held at 0.014 of a tan, a 25 cm lean looked past the right
+   * bank into the fog (the user: "the right side trees reach their limit,
+   * so I can see the empty space"). Past `maxCloseIn` the fade widens by
+   * `grow` × how far past the edge the frame looks, up to `widest`, so the
+   * forest recedes into the fog the way a far bank does instead of ending
+   * at a line. */
+  edge: { turn: 0.045, fade: 0.01, grow: 0.8, widest: 0.15 },
   /* The most the lens closes in for a wide frame: at 1.29 the stone's
-   * front corner meets the water 2% above the frame's bottom. (The user's
-   * 2.26:1 screen needs 1.27.) */
+   * front corner meets the water 2% above the frame's bottom. Since the
+   * shores were widened (2026-11-28, scripts/hero-plates/shores.mjs: 0.52
+   * of a tan either side of the axis, where they reached 0.408) a 16:9
+   * frame walks round the stone without closing in, and the user's 2.26:1
+   * screen closes in 1.03 where it needed 1.27 for a lean of 12 cm. */
   maxCloseIn: 1.29,
 } as const;
+
+/* The golden ratio: the drift's second sine runs this much slower than its
+   first, so the two never fall back into step. */
+const GOLDEN = (1 + Math.sqrt(5)) / 2;
 
 const tanHalf = (degrees: number) => Math.tan(((degrees / 2) * Math.PI) / 180);
 
@@ -117,13 +139,24 @@ function portraitShare(widthPx: number, heightPx: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** Focal length in CSS px for a frame `widthPx × heightPx`. */
-export function focalPx(widthPx: number, heightPx: number): number {
+/** How far the stone's centre stands off the lens's axis, as tan: what the
+ *  frame is shifted by to stand it on the frame's middle (frameCenter). */
+const STONE_ACROSS = STONE.center[0] / STONE.center[1];
+
+/** How far (tan, either side of the lens's axis) a frame at rest may reach:
+ *  turned all the way, its edge still short of the photograph's fade. */
+const CLEAR = Math.tan(Math.atan(BACKDROP.reach - CAMERA.edge.fade) - CAMERA.edge.turn);
+
+/** Focal length in CSS px for a frame `widthPx × heightPx`. `clear`: how
+ *  far a frame may reach (tan), the hero's photograph's by default (the
+ *  404 keeps the one it was registered on: not-found/scene/frame.ts). */
+export function focalPx(widthPx: number, heightPx: number, clear = CLEAR): number {
   let framed = ((0.5 * heightPx) / tanHalf(CAMERA.verticalFov)) * CAMERA.zoom;
   const share = portraitShare(widthPx, heightPx);
   if (share > 0) framed *= 1 + (CAMERA.portrait.zoom - 1) * share;
-  /* Closed in until the frame's edges are inside the photograph. */
-  const inside = (0.5 * widthPx) / (BACKDROP.reach - CAMERA.edge.lean - CAMERA.edge.fade);
+  /* Closed in until the frame's edges are inside the photograph — the far
+     one shifted out by the stone's centring. */
+  const inside = (0.5 * widthPx) / (clear - Math.abs(STONE_ACROSS));
   return Math.min(Math.max(framed, inside), framed * CAMERA.maxCloseIn);
 }
 
@@ -135,18 +168,14 @@ export function treesShown(widthPx: number, heightPx: number): boolean {
 
 /**
  * Where the lens's axis meets a frame `widthPx × heightPx` (uv, y up), its
- * lens at rest `focal` CSS px, into `out`: the rising front's horizon, and
- * on a phone the user's crop — the horizon a little lower, the frame
- * shifted across so the stone stands in its middle.
+ * lens at rest `focal` CSS px, into `out`: shifted across so the stone
+ * stands on the frame's middle, at the rising front's horizon — on a phone
+ * the user's crop's, a little lower.
  */
 export function frameCenter(widthPx: number, heightPx: number, focal: number, out: [number, number]): [number, number] {
-  out[0] = 0.5;
-  out[1] = 1 - CAMERA.horizon;
   const share = portraitShare(widthPx, heightPx);
-  if (share > 0) {
-    out[0] = 0.5 - ((STONE.center[0] / STONE.center[1]) * focal * share) / widthPx;
-    out[1] = 1 - (CAMERA.horizon + (CAMERA.portrait.horizon - CAMERA.horizon) * share);
-  }
+  out[0] = 0.5 - (STONE_ACROSS * focal) / widthPx;
+  out[1] = 1 - (CAMERA.horizon + (CAMERA.portrait.horizon - CAMERA.horizon) * share);
   return out;
 }
 
@@ -168,6 +197,23 @@ export interface CameraFrame {
    *  while the lean is within what the photograph takes (motion.ts
    *  PARALLAX.plateMost). */
   readonly plateShift: readonly [number, number, number];
+  /** How far the stone stands turned on its upright axis (radians: motion.ts
+   *  TURN), following the lean; 0 where the rig turns nothing (the 404). */
+  readonly turn: number;
+}
+
+/** A rig's pivot and how it moves (motion.ts TURN, PARALLAX.below): the
+ *  404's rig takes none of it and leans about PARALLAX.orbit as it did. */
+export interface RigOptions {
+  /** Metres down the lens's axis to the point the lean turns about. */
+  orbit?: number;
+  /** The stone's own turn at the lean's full reach (radians). */
+  turn?: number;
+  /** Walk the lean on a circle round the pivot (a step to the side keeps
+   *  its distance from the stone), not on a straight line across. */
+  arc?: boolean;
+  /** A lean down: this share of a lean up's height (unset: the same). */
+  below?: number;
 }
 
 /** The uniform names every camera-reading program declares (CAMERA_GLSL). */
@@ -207,6 +253,18 @@ export interface SwayParams {
  * reads `pose()` once a frame.
  */
 export class CameraRig {
+  private readonly orbit: number;
+  private readonly turnMost: number;
+  private readonly arc: boolean;
+  private readonly below: number;
+
+  constructor(options: RigOptions = {}) {
+    this.orbit = options.orbit ?? PARALLAX.orbit;
+    this.turnMost = options.turn ?? 0;
+    this.arc = options.arc ?? false;
+    this.below = options.below ?? 1;
+  }
+
   /* The spring, and the damp beside it (PARALLAX.follow), as shares of the
      full lean. */
   private x = 0;
@@ -233,6 +291,10 @@ export class CameraRig {
      page is, and where the camera has followed it to. */
   private descentTarget = 0;
   private descent = 0;
+  /* THE CAMERA BREATHES (motion.ts PARALLAX.drift): on or off, and its
+     clock (s), which runs whether the lean rests or not. */
+  private drifting = false;
+  private clock = 0;
   private readonly rotation = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
   private readonly shift: [number, number, number] = [0, 0, 0];
   private readonly center: [number, number] = [0.5, 1 - CAMERA.horizon];
@@ -277,6 +339,12 @@ export class CameraRig {
     this.ty = clamp(ny) * PARALLAX.lean;
   }
 
+  /** The idle drift of a held camera (motion.ts PARALLAX.drift): the hero
+   *  turns it on, and off under reduced motion; the 404 never does. */
+  drift(on: boolean): void {
+    this.drifting = on;
+  }
+
   /** Straighten up (the pointer left, or reduced motion). */
   centre(): void {
     this.tx = 0;
@@ -295,10 +363,11 @@ export class CameraRig {
 
   /** Advances the arrival and the lean by `dt` seconds: the spring at
    *  `frequency` rad/s, `mix` of it the damp (PARALLAX.follow). */
-  update(dt: number, frequency: number = PARALLAX.frequency, mix: number = PARALLAX.follow.mix): void {
+  update(dt: number, frequency: number = PARALLAX.frequency, mix: number = PARALLAX.follow.mix, rate: number = PARALLAX.follow.rate): void {
     /* The arrival runs on wall time, the frame capped as the spring's is:
        a stalled frame holds it rather than jumping it. */
     if (this.age < Infinity) this.age += Math.min(dt, PARALLAX.maxFrame);
+    if (this.drifting) this.clock += Math.min(dt, PARALLAX.maxFrame);
     /* The descent follows the scroll (motion.ts DESCENT.follow): exact at
        any frame length, so it glides at whatever rate the frames come.
        Within a hair of it, there. */
@@ -326,8 +395,8 @@ export class CameraRig {
       this.x += this.vx * h;
       this.y += this.vy * h;
       /* The damp beside it, exact over the step. */
-      this.dx = approach(this.dx, this.tx, PARALLAX.follow.rate, h);
-      this.dy = approach(this.dy, this.ty, PARALLAX.follow.rate, h);
+      this.dx = approach(this.dx, this.tx, rate, h);
+      this.dy = approach(this.dy, this.ty, rate, h);
       this.leanX = this.x + (this.dx - this.x) * mix;
       this.leanY = this.y + (this.dy - this.y) * mix;
     }
@@ -365,8 +434,21 @@ export class CameraRig {
        dark, out through the middle, landing without a jolt. */
     const close = 1 - t * t * t * (t * (t * 6 - 15) + 10);
     /* The lean between its last two steps (update). */
-    const lx = (this.lastX + (this.leanX - this.lastX) * this.between) * sway.swayX;
-    const ly = (this.lastY + (this.leanY - this.lastY) * this.between) * sway.swayY;
+    /* Up, the whole height; down, `below` of it (RigOptions.below). */
+    const height = (share: number) => share * sway.swayY * (share < 0 ? this.below : 1);
+    let lx = (this.lastX + (this.leanX - this.lastX) * this.between) * sway.swayX;
+    let ly = height(this.lastY + (this.leanY - this.lastY) * this.between);
+    if (this.drifting) {
+      /* Two sines a golden ratio apart each way, phases a fixed stride
+         apart: a held camera's wander, never a loop. */
+      const D = PARALLAX.drift;
+      const w = (2 * Math.PI) / D.period;
+      const t = this.clock;
+      const across = D.across * (0.62 * Math.sin(w * t + 1.3) + 0.38 * Math.sin((w / GOLDEN) * t + 4.1));
+      const upward = D.up * (0.6 * Math.sin((w / Math.SQRT2) * t + 2.2) + 0.4 * Math.sin((w / (GOLDEN * Math.SQRT2)) * t + 0.7));
+      lx += across;
+      ly += upward;
+    }
     const up = crane * A.up;
     const dz = -crane * A.back;
     /* The descent: in step with the scroll it has followed, all of it done
@@ -374,12 +456,17 @@ export class CameraRig {
     const down = Math.min(1, this.descent / DESCENT_FADE.to);
     const sink = DESCENT.down * down;
     const [px, py, pz] = CAMERA.pivot;
-    const oz = PARALLAX.orbit;
+    const oz = this.orbit;
     const eye = CAMERA.eyeHeight;
+    /* ON A CIRCLE ROUND THE PIVOT (RigOptions.arc): a step to the side
+       comes a little toward the stone, keeping its distance (1–2 cm at
+       0.4 m across a 10.3 m radius). */
+    const radius = Math.hypot(px, oz);
+    const onArc = (x: number) => (this.arc ? oz - Math.sqrt(Math.max(0, radius * radius - (px - x) * (px - x))) : 0);
     /* Where the camera would stand without the descent, and where it does. */
     const standY = eye + ly + up;
     const camY = standY - sink;
-    let yaw = Math.atan2(px - lx, oz - dz) - Math.atan2(px, oz);
+    let yaw = Math.atan2(px - lx, oz - dz - onArc(lx)) - Math.atan2(px, oz);
     let pitch =
       Math.atan2(py - (eye + ly), oz) - Math.atan2(py - eye, oz) +
       Math.atan2(py - (eye + up), pz - dz) - Math.atan2(py - eye, pz);
@@ -437,9 +524,12 @@ export class CameraRig {
       focal,
       restFocal: rest,
       center: this.center,
-      position: [lx, camY, dz],
+      position: [lx, camY, dz + onArc(lx)],
       rotation: r,
       plateShift: this.shift,
+      /* The stone turns with the lean's whole sideways reach, its drift
+         with it: one movement (motion.ts TURN). */
+      turn: sway.swayX > 0 ? this.turnMost * (lx / sway.swayX) : 0,
     };
   }
 }

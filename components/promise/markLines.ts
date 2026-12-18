@@ -45,6 +45,14 @@ const SOURCES = {
 
 export type MarkPart = keyof typeof SOURCES;
 
+/** The wings' own outlines, as drawn (the right half): what the about
+ *  page's resting moth fills its membranes from (about/moth/membrane.ts). */
+export const MARK_WING_PATHS = { fore: SOURCES.fore.d, hind: SOURCES.hind.d } as const;
+
+/** Where the antenna leaves the head (its line's first point): what it
+ *  turns about. */
+export const MARK_ANTENNA_BASE = { x: 383.83, y: 223.83 } as const;
+
 /** A line flattened to points, with the arc length at each. */
 export interface MarkLine {
   readonly x: Float64Array;

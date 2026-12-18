@@ -1,0 +1,180 @@
+/* ─── FAQ · the questions (components/faq) ───
+ *
+ * A list of questions in sets (the user's frame, 2026-12-17), each a row
+ * between hairlines, ON ONE BASELINE: the number a column in (the support
+ * voice, the half white — a meta word), the question on the next column
+ * (the copy), the dot at the margin, its centre on the question's
+ * x-height. The row's air is measured as the frame measures it, from the
+ * hairline to the question's capitals and from its baseline to the next
+ * hairline, the face's own metrics taken off (tokens.css). An open
+ * question at the whole white, its dot amber (the accent: what is
+ * chosen); its answer under it in the copy at the half white, from the
+ * question's column to the last but one.
+ *
+ * A question a column after its number: the column is the page's
+ * (--size-grid-pitch), read off the query container the list stands in
+ * (ui/Ledger). On a phone the same, four columns: the question on the
+ * second, the axis there. */
+:root {
+  --faq-unit: 1rem;
+
+  --text-faq: var(--text-copy);
+  --leading-faq: var(--leading-copy);
+  --tracking-faq: var(--tracking-copy);
+  --text-faq-number: var(--text-support);
+  --leading-faq-number: var(--leading-support);
+  --tracking-faq-number: var(--tracking-support);
+
+  --color-faq-question: var(--color-copy);
+  --color-faq-question-on: var(--color-on-night);
+  --color-faq-number: var(--color-on-night-muted);
+  --color-faq-answer: var(--color-on-night-muted);
+  --color-faq-rule: var(--color-on-night-line);
+  --color-faq-dot: var(--color-on-night-soft);
+  --color-faq-dot-on: var(--color-accent);
+
+  /* The dot: a small mark in a control, the reader's (4px; 4.8 at 1920). */
+  --size-faq-dot: calc(var(--faq-unit) * 0.25);
+
+  /* The number's column: one of the page's. */
+  --size-faq-number: var(--size-grid-pitch);
+
+  /* The row's air: the hairline to the capitals, the baseline to the next
+   * hairline (the frame's ~12 each way). */
+  --space-faq-air: var(--spacing-micro-12);
+  /* The sets apart: the last rule of one to the first row of the next. */
+  --space-faq-group: var(--spacing-rhythm-40);
+  /* An answer's last baseline to the row's hairline. */
+  --space-faq-answer-foot: var(--spacing-micro-20);
+
+  /* The copy's own: its box top to its capitals; its last baseline to its
+   * box's foot (tokens.css, the faces' metrics). */
+  --space-faq-cap: calc(var(--text-faq) * ((var(--leading-faq) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-faq-foot: calc(var(--text-faq) * (var(--font-newsreader-descent) + (var(--leading-faq) - var(--font-newsreader-box)) / 2));
+}
+
+[data-faq] {
+  color: var(--color-faq-question);
+  font-size: var(--text-faq);
+  line-height: var(--leading-faq);
+  letter-spacing: var(--tracking-faq);
+  font-variation-settings: var(--font-copy-variation);
+  font-variant-ligatures: var(--font-copy-ligatures);
+}
+
+[data-faq-group] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-faq-group] + [data-faq-group] {
+  margin-top: var(--space-faq-group);
+}
+
+[data-faq-question] {
+  margin: 0;
+  font: inherit;
+}
+
+/* The row: three columns on one baseline. Its air above the capitals and
+ * under the baseline is the frame's; the whole row is the press. */
+[data-faq-toggle] {
+  display: grid;
+  grid-template-columns: var(--size-faq-number) minmax(0, 1fr) auto;
+  align-items: baseline;
+  width: 100%;
+  padding: calc(var(--space-faq-air) - var(--space-faq-cap)) 0 calc(var(--space-faq-air) - var(--space-faq-foot));
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-faq-toggle]:focus-visible {
+  outline: var(--size-rule) solid var(--color-focus);
+  outline-offset: var(--size-focus-offset);
+}
+
+[data-faq-number] {
+  color: var(--color-faq-number);
+  font-size: var(--text-faq-number);
+  line-height: var(--leading-faq-number);
+  letter-spacing: var(--tracking-faq-number);
+  font-variation-settings: normal;
+  text-transform: uppercase;
+}
+
+[data-faq-text] {
+  min-width: 0;
+  transition: color var(--duration-link-cue) var(--ease-answer);
+}
+
+/* THE DOT: its foot laid on the baseline by the grid, then lifted so its
+ * middle stands on the x-height's (an offset, never the row's layout). */
+[data-faq-dot] {
+  position: relative;
+  top: calc(var(--size-faq-dot) / 2 - var(--font-newsreader-x) * 0.5em);
+  width: var(--size-faq-dot);
+  height: var(--size-faq-dot);
+  border-radius: 50%;
+  background: var(--color-faq-dot);
+  transition: background-color var(--duration-link-cue) var(--ease-answer);
+}
+
+@media (hover: hover) {
+  [data-faq-toggle]:hover [data-faq-text] {
+    color: var(--color-faq-question-on);
+  }
+}
+
+[data-faq-item][data-open] [data-faq-text] {
+  color: var(--color-faq-question-on);
+}
+
+[data-faq-item][data-open] [data-faq-dot] {
+  background: var(--color-faq-dot-on);
+}
+
+/* ── The answer ── its height opened and shut by ui/unfold; shut and still,
+ * nothing (hidden from a reader too). */
+[data-faq-answer] {
+  overflow: clip;
+}
+
+[data-faq-item]:not([data-open]) > [data-faq-answer]:not([data-moving]) {
+  height: 0;
+  visibility: hidden;
+}
+
+[data-faq-answer-inner] {
+  padding: 0 var(--size-faq-number) calc(var(--space-faq-answer-foot) - var(--space-faq-foot));
+  color: var(--color-faq-answer);
+}
+
+[data-faq-answer-inner] p {
+  margin: 0;
+}
+
+[data-faq-rule] {
+  display: block;
+  height: var(--size-rule);
+  background: var(--color-faq-rule);
+}
+
+@media (max-width: 767.98px) {
+  [data-faq-answer-inner] {
+    padding-right: 0;
+  }
+}
+
+/* Without scripting nothing opens or shuts: every answer stands open. */
+@media (scripting: none) {
+  [data-faq-item]:not([data-open]) > [data-faq-answer]:not([data-moving]) {
+    height: auto;
+    visibility: visible;
+  }
+}

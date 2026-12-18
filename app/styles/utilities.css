@@ -47,6 +47,12 @@
   90% { transform: translate(calc(var(--size-grain-tile) * 0.26), calc(var(--size-grain-tile) * -0.19)); }
 }
 
+/* ── A clock's face (ui/ClockFace) ── its figures tabular: it never twitches
+ * as they turn. */
+[data-clock-face] {
+  font-variant-numeric: tabular-nums;
+}
+
 /* The mask a line slides up out of. Padding-bottom + negative margin gives
  * descenders room without shifting the baseline. The child is the line that
  * GSAP moves (data-reveal-line). */
@@ -80,6 +86,40 @@
   opacity: 0;
 }
 
+/* SPLIT, A LINE IS ONE LINE: it is the line the browser drew, so it never
+ * wraps again in its mask. Laid alone in a block it can measure a hair
+ * wider than it did among its words (2026-12-17: the about page's moth note
+ * at 546, 249.22px of type in a 249.02px column, fitted in the paragraph,
+ * wrapped in its mask mid-entrance); held, the hair is the last glyph's
+ * side bearing, clipped unseen. It is given back to wrap with its box once
+ * landed (splitLines revert). */
+[data-reveal-lines="split"] [data-reveal-line] {
+  white-space: nowrap;
+}
+
+/* A MAIN TITLE CONDENSES OUT OF INK (ui/ink, 2026-12-09): until then its
+ * type waits unseen — transparent, not hidden, so a reader still reads it —
+ * and IN PLACE: its lines never wait in their masks, the ink forms where
+ * they stand. The canvas laid in it is the ink; positioned over the type,
+ * in the title's own box. "none": the line's own entrance plays instead
+ * (ui/ink/title.ts), from its own keyframes. */
+[data-reveal-ink=""] {
+  position: relative;
+}
+
+[data-reveal-ink=""] > :not([data-ink]) {
+  opacity: 0;
+}
+
+[data-reveal-ink] [data-reveal-line] {
+  transform: none;
+}
+
+[data-ink] {
+  position: absolute;
+  pointer-events: none;
+}
+
 [data-reveal-card] {
   opacity: 0;
   transform: translateY(var(--space-reveal-card-from)) scale(var(--size-reveal-card-from));
@@ -87,13 +127,19 @@
 }
 
 /* A rule drawn in from one end (ui/wipeIn): undrawn, it is clipped away
- * whole, from its start's side — or its end's, where the value says so. */
+ * whole, from its start's side — or its end's, where the value says so —
+ * or, a rule that divides the page, from both sides to its centre, where
+ * it draws out from (AGENTS.md, Motion Rhythm: the curtain's axis). */
 [data-reveal-wipe] {
   clip-path: inset(0 100% 0 0);
 }
 
 [data-reveal-wipe="end"] {
   clip-path: inset(0 0 0 100%);
+}
+
+[data-reveal-wipe="centre"] {
+  clip-path: inset(0 50% 0 50%);
 }
 
 /* Without scripting nothing will ever run the entrance, so nothing may be
@@ -108,5 +154,9 @@
     opacity: 1 !important;
     filter: none !important;
     clip-path: none !important;
+  }
+
+  [data-reveal-ink] > * {
+    opacity: 1 !important;
   }
 }

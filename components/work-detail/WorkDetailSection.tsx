@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { CURRENT_LOAD } from "@/components/ui/current/motion";
+import type { PictureHooks } from "@/components/ui/current/pictures";
+import { wakeCurrent } from "@/components/ui/current/wake";
 import { floatCards, type CardCue } from "@/components/ui/floatCards";
+import { wasSeen } from "@/components/ui/sight";
+import { arrivedByRoute } from "@/components/ui/turning";
 import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion";
-import type { BreathHooks } from "@/components/works/breath";
 import type { Work } from "@/components/works/content";
-import { BREATH } from "@/components/works/motion";
 
 import WorkFoot from "./WorkFoot";
 import WorkPanel from "./WorkPanel";
@@ -34,13 +37,18 @@ import { WORK_ENTRANCE, WORK_REDUCED } from "./motion";
  * THE ENTRANCE, ONCE, as the page opens (entrance.ts): top to bottom, every
  * line drops into its mask, the dots draw in; each picture floats up as it
  * comes into view. Web Animations: no GSAP on the page (AGENTS.md,
- * Loading).
+ * Loading). ON EVERY ARRIVAL: a load, or a page turned to without one
+ * (ui/turning.ts: a work's card on the home page, the foot's way on from
+ * another work), when it waits for the night over the page to begin
+ * lifting (motion.ts WORK_ENTRANCE.turned). It stands a soft leaving as
+ * well: every effect's undo is whole, the page going under the turn's
+ * night and the next one put in under it.
  *
- * THE BREATH (2026-11-11, the user: the works' "mouse movement shader"
- * over these pictures too): the visitor's breath on the glass in front of
- * each picture, the works' own (works/breath.ts, its own chunk, shared
- * with the home page's), asked for only where a hand can hover (a mouse,
- * a pen: never touch) once the pictures are within a screen.
+ * THE CURRENT (2026-11-11, the user: the works' "mouse movement shader" over
+ * these pictures too; 2026-12-04, "every image"): the hand moves the water
+ * each picture lies under, as it does over the works' cards (ui/current, its
+ * own chunk, shared with the home page's), asked for only where a hand can
+ * hover (a mouse, a pen: never touch) once the page's entrance has landed.
  *
  * A PANEL TALLER THAN THE SCREEN (a laptop's short screen, a phone on its
  * side): it is measured, and held by its foot instead, above the page's
@@ -62,8 +70,9 @@ const TITLE_ID = "work-title";
 const DETAILS_ID = "work-details";
 /* The phone's band (AGENTS.md: the two breakpoints). */
 const PHONE = "(max-width: 767.98px)";
-/* The breath's glass here: each picture's own box, no parallax layer. */
-const GLASS: BreathHooks = { frame: "[data-wp-glass]", layer: "[data-wp-image]", image: "img[data-wp-image]" };
+/* The current's pictures here: each in its own box, filling it; the canvas
+   laid in the figure, past the box's clip. */
+const PICTURES: PictureHooks = { frame: "[data-wp-glass]", stage: "[data-wp-figure]", image: "img[data-wp-image]" };
 
 export default function WorkDetailSection({ work, next, respectReducedMotion = false }: WorkDetailSectionProps) {
   const page = useRef<HTMLElement>(null);
@@ -76,6 +85,12 @@ export default function WorkDetailSection({ work, next, respectReducedMotion = f
   useEffect(() => {
     calmAtEntrance.current = calm;
   }, [calm]);
+
+  /* Arrived at by a page turn, the entrance waits for the night to begin
+     lifting. Read as the page is first drawn — false on the server and as
+     a load hydrates, before the layout marks the document opened
+     (ui/turning.ts) — and never again. */
+  const [lead] = useState(() => (typeof window !== "undefined" && arrivedByRoute() ? WORK_ENTRANCE.turned : 0));
 
   /* The panel's entrance, then, on a phone, its fold. The fold waits for
      the entrance: both move the details' lines. */
@@ -108,7 +123,7 @@ export default function WorkDetailSection({ work, next, respectReducedMotion = f
        face they are drawn in. */
     document.fonts.ready.then(() => {
       if (!alive) return;
-      const entrance = playPanel(panel, calmAtEntrance.current);
+      const entrance = playPanel(panel, lead, calmAtEntrance.current);
       stopEntrance = entrance.stop;
       timer = window.setTimeout(() => {
         entered = true;
@@ -123,7 +138,7 @@ export default function WorkDetailSection({ work, next, respectReducedMotion = f
       stopEntrance?.();
       stopFold?.();
     };
-  }, []);
+  }, [lead]);
 
   /* The foot, as it comes into view: with the panel's last lines on a wide
      screen (it is there from the start), at the page's end on a phone. */
@@ -133,11 +148,11 @@ export default function WorkDetailSection({ work, next, respectReducedMotion = f
     const opened = performance.now();
     let stop: (() => void) | null = null;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
+      (entries) => {
+        if (!wasSeen(entries)) return;
         observer.disconnect();
         const waited = (performance.now() - opened) / 1000;
-        stop = playFoot(foot, Math.max(0, WORK_ENTRANCE.footAt - waited), calmAtEntrance.current);
+        stop = playFoot(foot, Math.max(0, lead + WORK_ENTRANCE.footAt - waited), calmAtEntrance.current);
       },
       { threshold: 0.5 },
     );
@@ -146,7 +161,7 @@ export default function WorkDetailSection({ work, next, respectReducedMotion = f
       observer.disconnect();
       stop?.();
     };
-  }, []);
+  }, [lead]);
 
   /* The pictures, each as it comes into view: those that come in
      together, top to bottom; the first screen's after the panel's first
@@ -160,7 +175,7 @@ export default function WorkDetailSection({ work, next, respectReducedMotion = f
       (entries) => {
         const arriving = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (!arriving.length) return;
-        const wait = Math.max(0, WORK_ENTRANCE.firstCardAt - (performance.now() - opened) / 1000);
+        const wait = Math.max(0, lead + WORK_ENTRANCE.firstCardAt - (performance.now() - opened) / 1000);
         const cues: CardCue[] = arriving.map((entry, k) => {
           observer.unobserve(entry.target);
           return { el: entry.target as HTMLElement, at: wait + k * WORK_ENTRANCE.cardStagger };
@@ -174,31 +189,13 @@ export default function WorkDetailSection({ work, next, respectReducedMotion = f
       observer.disconnect();
       for (const stop of stops) stop();
     };
-  }, []);
+  }, [lead]);
 
-  /* The breath: where a hand can hover, once the pictures near. */
+  /* The current: where a hand can hover, once the entrance has landed. */
   useEffect(() => {
     const media = page.current?.querySelector<HTMLElement>("[data-wp-media]");
     if (!media || calm) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    let stop: (() => void) | null = null;
-    let cancelled = false;
-    const near = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        near.disconnect();
-        import("@/components/works/breath").then(({ startBreath }) => {
-          if (!cancelled) stop = startBreath(media, GLASS);
-        });
-      },
-      { rootMargin: BREATH.wakeMargin },
-    );
-    near.observe(media);
-    return () => {
-      cancelled = true;
-      near.disconnect();
-      stop?.();
-    };
+    return wakeCurrent(media, PICTURES, CURRENT_LOAD.page);
   }, [calm]);
 
   /* The panel's and the foot's heights, for holding a panel taller than the

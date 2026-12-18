@@ -2,7 +2,7 @@
  * ─── Hero · motion ───
  *
  * The section's own timings: how the scene arrives out of its ground (the
- * preloader's #111111).
+ * preloader's #0A0A0A).
  * Everything inside the scene has its own motion.ts beside its code:
  *
  *   stage/motion.ts        the camera's lean, and its arrival
@@ -44,7 +44,7 @@ export const ENTRANCE = {
  * frame) while the hero's height scrolls by: the words and the header go
  * with the page, at its speed; the camera goes down with the scroll
  * (stage/motion.ts DESCENT); and the scene's light goes into the ground
- * it came up out of, the #111111 the next section stands on, over the
+ * it came up out of, the #0A0A0A the next section stands on, over the
  * scroll's way through the hero from `from` to `to`:
  *
  *   SLOW, THEN THROUGH, THEN GONE (smoothstep): the first of the scroll

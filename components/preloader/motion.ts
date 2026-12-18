@@ -250,7 +250,7 @@ export const RHYTHM = {
 
 /**
  * THE EXIT, once the count has held 100. Everything leaves INTO the axis,
- * and the scene rises out of the same ground (the hero's #111111), so
+ * and the scene rises out of the same ground (the hero's #0A0A0A), so
  * there is no seam between the curtain and the scene. Not ÷ PACE.
  */
 export const EXIT = {

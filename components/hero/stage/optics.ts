@@ -138,6 +138,127 @@ export const FILM = {
    */
   regrade: [[0, 15.5], [12, 15.5], [24, 17.4], [40, 23.5], [56, 33.7], [72, 43.4], [88, 53.2], [104, 64.8], [120, 77.5], [136, 93.1], [152, 108.8], [168, 118.9], [184, 132.1], [200, 143.4], [212, 145.2], [218, 145.9], [255, 145.9]] as readonly (readonly [number, number])[],
   /**
+   * THE EVENING (2026-11-26, the user: "a moody evening that communicates
+   * with people's emotions … not a night, a darker evening, creepy, moody;
+   * the sky a bit darker, the mist subtle and its light kept the same; the
+   * monolith catching the light, a part of this environment"). The overcast
+   * afternoon above, printed again as the light goes — in the order a
+   * colourist makes dusk out of a day's negative (exposure and highlights
+   * down, then a graduated window over the sky) and as the sky itself goes
+   * (brightest along the horizon, darkest aloft).
+   *
+   * `curve` THE DUSK PAPER: the regraded print (0–255) → the evening's,
+   *         composed into the regrade's own table (engine.ts regradeTable:
+   *         no uniform added — a float array takes a uniform vector an
+   *         element, and the film's two tables already hold 130 of the 224
+   *         a phone's GPU is guaranteed). The midtones sink ~a third of a stop to a
+   *         half (100 → 75: the trees' feet, the open water, the stone's
+   *         faces), the shadows are pressed together — in twilight the eye
+   *         pools its light and loses fine detail (mesopic vision), so a
+   *         grain or a lichen in the dark reads less — and held off black
+   *         (16 → 14.5: deep charcoal, never the night, the page's own
+   *         #0A0A0A under it); the top keeps its light (the mist's ~150
+   *         → ~140, the user's "keep the mist light the same"), so what
+   *         glows is what the air still holds. Over the regrade's flat
+   *         top every lit thing (the fog, the sky, the stone's top) sat on
+   *         one grey; here the top is spread apart again (slope ~1.4).
+   * `arch`  THE TWILIGHT ARCH: the sky darker with its height above the
+   *         horizon (as optical depth, not a painted gradient: by each
+   *         pixel's direction, so it stays on the sky while the camera
+   *         tilts, opens and descends), deepest at the top of the frame
+   *         (`to`, tan of the elevation: the frame's top at rest is 0.24)
+   *         and none at the horizon, where the light lies along the lake;
+   *         and a little sooner away from the glow's direction (`at`, tan
+   *         across: down the lake's channel, where the light went; `side`
+   *         how much sooner per tan away from it — the dusk's brightness
+   *         excess over where the sun went down, which the sky round it
+   *         lacks). `stops` at the top; laid over the print above its
+   *         `floor` (its deep charcoal, so a tree's top under the arch goes
+   *         no blacker than the print's black). Above the horizon only: the
+   *         lake already burns toward the foot (`foot`), as a mirror of the
+   *         darker sky does, and the stone stands below it lit, not
+   *         mirroring — darkened by the arch it would sink with the water.
+   *         At 0.7 stops the sky's top went ~151 → ~95 under a band of ~139.
+   *         OFF SINCE (`stops` 0, the same day): the user read it as "a dark
+   *         color gradient coming top to bottom", the sky apart from the
+   *         land under it; the sky is one level with its own masses now
+   *         (`sky`, below). Kept, the floor and the window serving both.
+   * `wrap`  THE AIR ROUND THE STONE, as a gain on `wrap` (below): at dusk
+   *         the stone is darker against the air than it was (its faces ~30
+   *         against water ~109 behind its top), and a camera in fog gives
+   *         a dark thing against a bright one more of the air's glow over
+   *         its edge, not less — the same law, now with more to spill. The
+   *         stone's own evening light is stone/optics.ts STONE.evening.
+   */
+  evening: {
+    /* The land's middle a little lower since 2026-11-27 (the user: "a moody
+     * horror vibe … the moody dark atmosphere"; 60 → 39, 100 → 71, 120 →
+     * 92, from 41, 75, 96): the trees' fogged crowns, the open water, the
+     * stone's top sink; the sky's top (155 → 146) and the near water's darks
+     * (under 40, where the hand's ripples play) are where they were. */
+    curve: [
+      [0, 13], [16, 14.5], [24, 18], [40, 27], [60, 39], [80, 54], [100, 71], [120, 92], [135, 114],
+      [145, 131], [155, 146], [185, 172], [255, 240],
+    ] as readonly (readonly [number, number])[],
+    arch: { stops: 0, to: 0.26, at: 0.02, side: 1.5, floor: 14 / 255 },
+    wrap: 1.6,
+    /**
+     * THE FLOWERS' AND THE CLOTH'S OWN PRINT AT DUSK (bloom/optics.ts
+     * BLOOM.print: white·(1 − e^(−rise·r)), r their light against the air
+     * round them). At the afternoon's `rise` 1.4 a ray's whole range of
+     * light — its channel, its turn toward the sky, its tip — was pressed
+     * into the top fifth of the curve: close up (2026-11-26, the user: the
+     * flowers' quality "not good"), flat white cut-outs. A softer `rise`
+     * keeps half again as much of each ray's shading, and `white` lifts the
+     * curve back so the brightest rays print where they did (~0.70 of white
+     * at r 1.6, 0.715 before); the dimmer parts sit lower, and the cloth,
+     * which the dusk had left glowing over the sky (~143 against ~139),
+     * comes down into the light it lies in (~130).
+     */
+    dodge: { rise: 0.9, white: 1.15 },
+    /**
+     * THE SKY ITSELF (2026-11-26, later; the user, of the arch: "don't make
+     * it like a gradient … a dark color gradient coming top to bottom"; and
+     * of their reference, a foggy lake at dusk: "make it a bit darker and
+     * real sky like look, and give it a bit contrast"). An overcast in fog
+     * is not a ramp: it is one level with soft masses of thicker and
+     * thinner cloud through it, wider than tall, as banks lie, drifting.
+     * So the sky keeps the dusk paper's level (~140: under the reference's
+     * ~190, where the page's white words would be lost; the reference's
+     * forest-to-sky contrast kept) and takes those masses as a window over
+     * the print, by direction (post.ts skyMasses): `amount` ± of the print,
+     * the masses `size` across (tan: a third of the frame) and `shape` of
+     * that up and down, drifting `drift` tan a second right to left, as the
+     * fog does. Mirrored in the lake, as a sky is.
+     */
+    sky: { amount: 0.1, size: 0.22, shape: 0.35, drift: 0.0015 },
+    /**
+     * THE NEAR WATER, HEAVIER (the user's reference: "I like the water, how
+     * the water feels"): its foreground water goes to black under the sky's
+     * band in it, the frame's weight at its foot, as a dusk's near water
+     * holds no light. Stops added to the foot's burn (`foot` below, the
+     * design's grad) at the frame's bottom, on the same square ramp from 0.7
+     * of the height: the stone's waterline, a fifth of the way down that
+     * ramp, takes a tenth of it.
+     * 0.7 → 0.3 (2026-11-27, the user: "the bottom darker shade is really
+     * high", the hand's ripples "almost invisible because it's dark"):
+     * measured as the fine detail a pass of the hand adds to the near water
+     * (its high-pass energy, which the camera's lean does not touch): 0.48
+     * in the afternoon, 0.18 at 0.7. Here, with `touch`, 0.53; the near
+     * water ~35 (it was ~31; the afternoon's ~51).
+     */
+    foot: 0.3,
+    /**
+     * THE HAND'S RIPPLES AT DUSK, as a gain on their slope (water/motion.ts
+     * HAND_RIPPLES; water/ripples.ts): the same rings, but the dusk paper
+     * presses the near water's darks together (its slope ~0.6 there), and a
+     * ring is only a play of that water's light. Lifted so a pass reads as
+     * it did in the afternoon the user approved ("noticeable, not flashy",
+     * 2026-11-06): a lighter foot alone gave 0.38 of its 0.48.
+     */
+    touch: 1.8,
+  },
+  /**
    * DIFFUSION: the glow a lens (and a diffusion filter in front of it) puts
    * around everything bright — light from the bright fog spilling a little
    * over the darks beside it, the way every frame shot in fog has it. It is

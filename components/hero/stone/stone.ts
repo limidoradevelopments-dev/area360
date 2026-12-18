@@ -36,11 +36,13 @@ import {
   type Uniforms,
 } from "../stage/uniforms";
 import { STONE } from "./optics";
+import { turnXZ } from "./turn";
 import { MIRROR_SURFACE_FRAG, STONE_MIRROR_FRAG, STONE_VIEW_FRAG } from "./shaders/slots";
 
 /** The uniforms the scene pass declares to read the slots (SLOTS_GLSL). */
 export const SLOT_UNIFORMS = [
   "uStoneSeen", "uStoneNormals", "uStoneMirror", "uStoneSeenRect", "uStoneSeenStep", "uStoneMirrorRect", "uStoneMirrorStep",
+  "uStoneSupersample",
 ] as const;
 
 /**
@@ -106,6 +108,19 @@ export class StonePass {
   private readonly surfaceProgram: Program;
   private surface: Target | null = null;
   private readonly box: Box = [0, 0, 0, 0];
+  /**
+   * EVERY RAY SHADED, on the High tier (the engine sets it each frame from
+   * its tier: stage/optics.ts RENDER). At one ray a pixel the stone's grain
+   * is faded wherever it falls under the pixel, so on a 1× screen its faces
+   * read smooth and smudged, its lichen soft blotches, and its top — seen at
+   * ~4°, many times foreshortened — streaked: a low-resolution texture
+   * (2026-11-26, the user: the monolith's quality "not good, even on high
+   * quality"). Supersampled, the pixel's five rays (its centre and a rotated
+   * grid) are all shaded and averaged, and the grain is filtered to half the
+   * pixel, so twice the detail is kept, resolved rather than faded. A size of
+   * work, never a program: Medium and Low shade the centre alone, as before.
+   */
+  supersample = false;
 
   constructor(gl: WebGL2RenderingContext, vao: WebGLVertexArrayObject) {
     this.gl = gl;
@@ -119,7 +134,7 @@ export class StonePass {
       step: [0, 0],
     });
     /* SEEN: five rays' light; their normals, in seenNormals. */
-    this.seen = slots(STONE_VIEW_FRAG, 5, ["uStoneNormals", "uSlotStep", "uSlotOrigin"]);
+    this.seen = slots(STONE_VIEW_FRAG, 5, ["uStoneNormals", "uSlotStep", "uSlotOrigin", "uStoneSupersample"]);
     this.mirror = slots(STONE_MIRROR_FRAG, 4, ["uMirrorSurface", "uSlotOrigin"]);
     this.surfaceProgram = createProgram(gl, MIRROR_SURFACE_FRAG, [...CAMERA_UNIFORMS, ...STONE_UNIFORMS, ...WATER_UNIFORMS]);
   }
@@ -189,6 +204,7 @@ export class StonePass {
     gl.uniform2f(u.uStoneSeenStep, ...seen.step);
     gl.uniform4f(u.uStoneMirrorRect, ...mirror.rect);
     gl.uniform2f(u.uStoneMirrorStep, ...mirror.step);
+    gl.uniform1f(u.uStoneSupersample, this.supersample ? 1 : 0);
   }
 
   dispose(): void {
@@ -320,6 +336,7 @@ export class StonePass {
     if (normals) {
       bindTexture(gl, u.uStoneNormals, 0, normals.tex);
       gl.uniform2f(u.uSlotStep, ...slots.step);
+      gl.uniform1f(u.uStoneSupersample, this.supersample ? 1 : 0);
     }
     if (slots === this.mirror && this.surface) bindTexture(gl, u.uMirrorSurface, 0, this.surface.tex);
     this.drawSlots(slots, f, 0);
@@ -367,6 +384,7 @@ function project(out: [number, number], camera: CameraFrame, x: number, y: numbe
 }
 
 const at: [number, number] = [0, 0];
+const turned: [number, number] = [0, 0];
 
 /** The block's corners at heights `y0`, `y1` → their bounding box (px). */
 function cornersBox(box: Box, f: SetFrame, y0: number, y1: number): Box {
@@ -374,7 +392,12 @@ function cornersBox(box: Box, f: SetFrame, y0: number, y1: number): Box {
   box[1] = Infinity;
   box[2] = -Infinity;
   box[3] = -Infinity;
-  for (const [x, z] of PLAN_CORNERS) {
+  /* As the stone stands turned (the camera frame's `turn`: stage/motion.ts
+     TURN). */
+  for (const [px, pz] of PLAN_CORNERS) {
+    const [dx, dz] = turnXZ(px - STONE.center[0], pz - STONE.center[1], f.camera.turn, turned);
+    const x = STONE.center[0] + dx;
+    const z = STONE.center[1] + dz;
     for (const y of [y0, y1]) {
       if (!project(at, f.camera, x, y, z, f)) continue;
       box[0] = Math.min(box[0], at[0]);

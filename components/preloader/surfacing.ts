@@ -242,11 +242,17 @@ export class Surfacing {
     /* Its start, once the browser has given it one: the timers below are
        counted from it. */
     const first = this.places[0].entrance.anims[0];
-    void first?.ready.then(() => {
-      if (this.stopped) return;
-      this.origin = Number(first.startTime);
-      for (const run of this.pending.splice(0)) run();
-    });
+    first?.ready.then(
+      () => {
+        if (this.stopped) return;
+        this.origin = Number(first.startTime);
+        for (const run of this.pending.splice(0)) run();
+      },
+      /* Cancelled before it began (an unmount: React's development double
+         mount on every load): nothing to count from, and nothing to say —
+         left unhandled, the rejection surfaced as an uncaught AbortError. */
+      () => {},
+    );
   }
 
   /** Every clock stopped where it is, every timer cleared. */

@@ -1,0 +1,10 @@
+/* ─── The current ───
+ *
+ * The canvas the current is drawn on over a picture, and the copy of it that
+ * fades on a picture the hand has left (pictures.ts places and sizes both:
+ * the picture's frame and a margin round it, laid in its stage, outside the
+ * frame's clip). Never taking the pointer. */
+[data-current] {
+  position: absolute;
+  pointer-events: none;
+}

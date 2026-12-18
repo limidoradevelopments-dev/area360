@@ -3,6 +3,16 @@
 
     npm run backdrop        (python scripts/hero-plates/backdrop.py)
 
+WIDENED SINCE 2026-11-28: the shores the site ships are this script's
+output of 2026-10-24 (kept as it was in assets/sources/plates/forest-built/)
+widened by scripts/hero-plates/shores.mjs (`npm run shores`): forest.png's
+own columns this crop drops on the left, the user's wide frame of the scene
+(assets/sources/tree.png) past its right edge — 0.520 of the view either
+side of the lens's axis, where this reaches 0.408. Running this writes the
+narrower photograph over it; to widen a new build, copy its three outputs
+into forest-built/ and run `npm run shores`. Kept for that, and for mist.py
+(bank_rows), whose veil was fitted to this photograph and is off (MIST.on).
+
 Turns the photograph of the far shores (assets/sources/plates/forest.png)
 into what the stage stands on, and writes:
 

@@ -152,7 +152,7 @@
 }
 
 /* ── The curtain ──
- * Its ground is the first paint (server-rendered), the same #111111 the
+ * Its ground is the first paint (server-rendered), the same #0A0A0A the
  * hero's scene comes up out of. */
 [data-preloader] {
   position: fixed;
@@ -172,9 +172,10 @@
   display: none;
 }
 
-/* The page under it does not scroll while it stands. Lenis stands down on
- * its own (autoToggle reads the root's overflow, and its stylesheet's 1ms
- * overflow transition tells it when this lets go). */
+/* The page under it does not scroll while it stands, and stands at its top
+ * (opening.ts). Lenis stands down on its own (autoToggle reads the root's
+ * overflow, and its stylesheet's 1ms overflow transition tells it when
+ * this lets go). */
 @media (scripting: enabled) {
   html:has([data-preloader]:not([data-preloader-done])) {
     overflow: clip;

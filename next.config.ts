@@ -12,7 +12,8 @@ const nextConfig: NextConfig = {
   /**
    * THE SHADERS SHIPPED WITHOUT THEIR COMMENTS (scripts/glsl-loader.cjs):
    * about a fifth of the hero engine's script; the promise's letters',
-   * the 404's scene's and the works' breath's too.
+   * the 404's scene's, the portrait's, the pictures' current's and the
+   * process's flower's too.
    * Production builds only — in development a shader's compile log should
    * point at the source as written.
    */
@@ -21,7 +22,7 @@ const nextConfig: NextConfig = {
       ? {
           rules: {
             "*.ts": {
-              condition: { path: /components\/(hero|promise|not-found|works)\/.*shaders\// },
+              condition: { path: /components\/(hero|promise|not-found|cta|ui|process)\/.*shaders\// },
               loaders: ["./scripts/glsl-loader.cjs"],
               as: "*.ts",
             },

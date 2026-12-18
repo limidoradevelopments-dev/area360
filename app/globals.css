@@ -12,7 +12,8 @@
  *   styles/utilities.css  the film's grain, the reveal states
  *
  *   components/ui/*.css   the shared primitives' own tokens and rules (the
- *                         embossed dots, the eye tag)
+ *                         embossed dots, the eye tag, the frame break, a
+ *                         link's cue)
  *
  *   components/<feature>/<feature>.css
  *                         each feature's own unit, tokens, phone block and
@@ -32,6 +33,11 @@
 /* Shared primitives (components/ui), before every feature that sets them. */
 @import "../components/ui/emboss.css";
 @import "../components/ui/eye-tag.css";
+@import "../components/ui/frame-break.css";
+@import "../components/ui/link-cue.css";
+@import "../components/ui/current/current.css";
+@import "../components/ui/page-turn.css";
+@import "../components/ui/ledger.css";
 
 /* Features, in page order. */
 @import "../components/preloader/preloader.css";
@@ -40,11 +46,20 @@
 @import "../components/hero/copy/copy.css";
 @import "../components/promise/promise.css";
 @import "../components/works/works.css";
+@import "../components/services/services.css";
+@import "../components/process/process.css";
+/* The page's close: the call over its portrait, and the footer over the same
+ * picture. */
+@import "../components/cta/cta.css";
+@import "../components/footer/footer.css";
 /* Over every section, in the page's corner. */
 @import "../components/settings/settings.css";
 @import "../components/not-found/not-found.css";
 /* A work's own page (app/works/[slug]). */
 @import "../components/work-detail/work-detail.css";
+/* The about page (app/about), and the questions it asks. */
+@import "../components/about/about.css";
+@import "../components/faq/faq.css";
 
 /* The docs spell utilities in examples; keep the scanner out of them. */
 @source not "../AGENTS.md";

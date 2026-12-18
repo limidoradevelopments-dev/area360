@@ -56,10 +56,10 @@ import {
   srgbToLinear,
   type Program,
 } from "@/components/hero/stage/gl";
-import { PARALLAX } from "@/components/hero/stage/motion";
 import { setStoneUniforms, setWaterUniforms, type SetFrame } from "@/components/hero/stage/uniforms";
 import { createStoneNoise } from "@/components/hero/stone/noise";
 import { STONE } from "@/components/hero/stone/optics";
+import { isSeen } from "@/components/ui/sight";
 
 import { deadFlowers, type DeadFlowers } from "./flowers";
 import { lostFraming, type LostFraming } from "./frame";
@@ -146,11 +146,19 @@ interface Picture {
 /* Development only: overrides for timing and registering (window.__kaviLost.knobs). */
 const knobs: { steps?: number; taps?: number; cracks?: number; print?: [number, number, number]; rings?: number } = {};
 
+/* THE LEAN AS THE HERO'S WAS UNTIL 2026-11-28 (15 cm across, the follow
+   0.4 of a damp at 5): the hero's grew deeper and quicker that day (hero/stage/motion.ts
+   PARALLAX), but this page traces its set again whenever its camera moves
+   (THE SET IS TRACED ONLY WHEN THE CAMERA MOVES, above) and keeps the
+   lean it was registered with. Its camera never drifts (CameraRig.drift). */
 const SWAY = {
-  swayX: PARALLAX.sway[0],
-  swayY: PARALLAX.sway[1],
-  swayRate: PARALLAX.frequency,
-  followMix: PARALLAX.follow.mix,
+  swayX: 0.15,
+  swayY: 0.12,
+  /* The spring's 6 rad/s: the hero's until its camera began walking round
+     the stone (2026-11-28, PARALLAX.frequency). */
+  swayRate: 6,
+  followMix: 0.4,
+  followRate: 5,
 };
 
 /**
@@ -162,8 +170,13 @@ const SWAY = {
  * (2026-11-05, measured: borrowing its parts one by one split them out of
  * the home page's engine, 65.1 → 68.5 KB gzipped in two downloads); the
  * module does nothing when imported, and nothing of it starts here.
+ * BUT NOT THE HERO'S EVENING (2026-11-26, stage/optics.ts FILM.evening;
+ * stone/optics.ts STONE.evening): this page's print is registered on its
+ * own frame, lit as the afternoon was, so its stone keeps that light.
+ * NOR ITS WORN ARRISES (stone/optics.ts STONE.ease): the ruin's every
+ * edge and joint sharp, as the user asked on 2026-11-05.
  */
-const PARAMS = defaultParams();
+const PARAMS = { ...defaultParams(), evening: 0, stoneEase: 0 };
 
 export function createRuinScene(canvas: HTMLCanvasElement, handlers: RuinHandlers, options: RuinOptions): RuinScene {
   let alive = true;
@@ -683,7 +696,7 @@ export function createRuinScene(canvas: HTMLCanvasElement, handlers: RuinHandler
     const dt = Math.min(Math.max(0, (now - last) / 1000), SCENE_MOTION.maxFrame);
     last = now;
     if (resized) measure();
-    rig.update(dt, SWAY.swayRate, SWAY.followMix);
+    rig.update(dt, SWAY.swayRate, SWAY.followMix, SWAY.followRate);
     const moving = !rig.resting;
     if (!reduced) waterTime += dt;
     const due =
@@ -718,8 +731,8 @@ export function createRuinScene(canvas: HTMLCanvasElement, handlers: RuinHandler
     wake();
   });
   sizes.observe(canvas);
-  const sight = new IntersectionObserver(([entry]) => {
-    onScreen = entry?.isIntersecting ?? true;
+  const sight = new IntersectionObserver((entries) => {
+    onScreen = isSeen(entries);
     repark();
   });
   sight.observe(canvas);

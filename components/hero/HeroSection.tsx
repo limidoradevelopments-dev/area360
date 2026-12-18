@@ -24,62 +24,34 @@ import { descentLight, ENTRANCE, REDUCED } from "./motion";
  * air in front of the stone.
  *
  * LAYERS, bottom to top:
- *   the section's own background   #111111 (CSS, [data-hero-ground]): the
- *                                   first paint, the preloader's own ground
- *   [data-hero-frame]               PINNED to the screen (hero.css), on the
- *                                   same ground: the page scrolls over it
+ *   the section's own background   #0A0A0A ([data-hero-ground]): the first
+ *                                   paint, the curtain's own ground
+ *   [data-hero-frame]               PINNED to the screen (hero.css): the
+ *                                   page scrolls over it
  *     [data-hero-scene]             the scene's light (the descent fades it)
- *       [data-hero-still]           the scene's frame as a picture — only
- *                                   where there is no scene: no WebGL2, a
- *                                   lost context, no scripting
+ *       [data-hero-still]           the scene as a picture, only where there
+ *                                   is no scene (no WebGL2, a lost context,
+ *                                   no scripting)
  *       [data-hero-stage]           the scene (WebGL), coming up out of the
  *                                   black as it arrives (motion.ts ENTRANCE)
- *   [data-hero-copy]                the words over it, IN THE SECTION'S
- *                                   FLOW: the statement (the section's h1),
- *                                   the lists, the place, the foot (copy/).
- *                                   A screen tall at least, so the section
- *                                   is too; taller only where the words need
- *                                   it (a phone on its side). Never takes
- *                                   the pointer but at its links, so the
- *                                   scene reads the hand through it. They
- *                                   scroll with the page.
+ *   [data-hero-copy]                the words (copy/): the headline (the
+ *                                   section's h1), the manifesto and the
+ *                                   contact on one baseline, the year at the
+ *                                   foot. They scroll with the page and take
+ *                                   the pointer only at the contact.
  *
- * THE DESCENT (2026-10-30, the user: scrolling on, the camera goes down
- * while the hero fades and the page scrolls to the next section). The
- * scene stays pinned while the section's height scrolls by: the words and
- * the header go with the page at its speed, the camera sinks toward the
- * water with the scroll, held on the stone (stage/motion.ts DESCENT,
- * StageCanvas), and the scene's
- * light goes into the ground the next section stands on (motion.ts
- * DESCENT_FADE), which rises over it from below (promise.css: its veil).
- * The scroll is its clock (descent.ts): scrolled back, it comes back.
+ * THE DESCENT: scrolling on, the scene stays pinned while the section
+ * scrolls by; the camera sinks toward the water, held on the stone
+ * (stage/motion.ts DESCENT), and the scene's light goes into the ground the
+ * next section stands on (motion.ts DESCENT_FADE). The scroll is its clock
+ * (descent.ts): scrolled back, it comes back.
  *
- * THE SCENE ARRIVES, NOT A PICTURE (2026-10-20, the user: it read as an
- * image or a video). The first paint was the scene's own first frame as a
- * picture, which the canvas faded in over unseen — so the first thing the
- * visitor saw was a photograph. Now the frame is the ground until the scene
- * is ready (the preloader stands there), then the scene comes up out of it
- * with the camera settling into place and the air rolling. The still is
- * fetched only when it is shown (lazy, and undisplayed until then).
- *
- * BEHIND THE CURTAIN (2026-10-23): the preloader (components/preloader)
- * stands in front while the scene loads and counts it — the engine reports
- * its progress into the page's load store (ui/loadProgress), and its being
- * ready (or unavailable) is what lets the curtain go. A ready scene holds,
- * drawing nothing, until the curtain begins to lift (StageReveal); then it
- * comes up and arrives. Outside a curtain it starts at once, as before.
- *
- * THE SHORES ARE ASKED FOR WITH THE PAGE. The engine fetches its images (the
- * shores' two, the low mist's veil) itself, but only once its code has
- * arrived; preloaded from the page's own head they download alongside the
- * script and are waiting when it asks (fetch, CORS, as the engine's own
- * request is — or the browser fetches them twice).
- *
- * THE WORDS (2026-11-18, the user's frames for the first published
- * version): the statement, the lists, the place and its clock, the mark
- * and the byline are this section's (copy/HeroCopy, the statement arriving
- * after the stone, as the scene settles); the contact is the site's header
- * (components/header), over the top of this frame.
+ * BEHIND THE CURTAIN: the preloader stands in front while the scene loads
+ * and counts it (ui/loadProgress); a ready scene holds, drawing nothing,
+ * until the curtain begins to lift (StageReveal), then comes up out of the
+ * ground on its opening shot. The shores are preloaded from the page's head
+ * (fetch, CORS, as the engine asks for them), so they download alongside
+ * the engine's code.
  */
 export interface HeroSectionProps {
   className?: string;
@@ -150,10 +122,9 @@ export default function HeroSection({ className, respectReducedMotion = false }:
   }, []);
 
   /* The stage's one fade at a time (motion.ts ENTRANCE: on the compositor).
-     A new one replaces it from wherever it got to; none queues. LET GO ONCE
-     LANDED (AGENTS.md, Idle): its end written inline and the animation
-     cancelled — held by its fill, it kept the stage's layer an active
-     animation for the whole visit (measured 2026-11-18 in the layer tree). */
+     A new one replaces it from wherever it got to; none queues. Let go once
+     landed: held by its fill, it kept the stage's layer animating for the
+     whole visit. */
   const fade = useRef<Animation | null>(null);
   const fadeStage = (frames: Keyframe[], seconds: number, easing: string) => {
     const stage = scope.current?.querySelector<HTMLElement>("[data-hero-stage]");
@@ -199,7 +170,7 @@ export default function HeroSection({ className, respectReducedMotion = false }:
       aria-labelledby={HEADING_ID}
       data-hero-ground
       data-hero-fallback={fallback ? "" : undefined}
-      className={cx("relative min-h-svh w-full overflow-clip", "select-none touch-pan-y", className)}
+      className={cx("relative h-svh w-full overflow-clip", "select-none touch-pan-y", className)}
     >
       <div data-hero-frame>
         <div data-hero-scene>
@@ -213,7 +184,7 @@ export default function HeroSection({ className, respectReducedMotion = false }:
           />
         </div>
       </div>
-      <HeroCopy headingId={HEADING_ID} respectReducedMotion={respectReducedMotion} />
+      <HeroCopy headingId={HEADING_ID} sceneSettled={ready || fallback} respectReducedMotion={respectReducedMotion} />
     </section>
   );
 }

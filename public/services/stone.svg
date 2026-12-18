@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<filter id="g" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="2" seed="4" result="n"/>
+<feColorMatrix in="n" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.21 0 0 0 -0.11" result="a"/>
+<feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.26 0 0 0 0.125" result="b"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.016 0.024" numOctaves="3" seed="9" result="r"/>
+<feColorMatrix in="r" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.22 0 0 0 -0.1" result="c"/>
+<feColorMatrix in="r" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.13" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="17" result="m"/>
+<feColorMatrix in="m" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.19 0 0 0 -0.095" result="g1"/>
+<feColorMatrix in="m" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.21 0 0 0 0.1" result="g2"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="21"/>
+<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 0 0 0 0.52" result="e"/>
+<feMerge><feMergeNode in="c"/><feMergeNode in="d"/><feMergeNode in="g1"/><feMergeNode in="g2"/><feMergeNode in="a"/><feMergeNode in="b"/><feMergeNode in="e"/></feMerge>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+<rect width="240" height="240" filter="url(#g)"/>
+</svg>

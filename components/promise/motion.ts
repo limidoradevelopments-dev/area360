@@ -14,14 +14,15 @@
  * Tween, not spring: the lines arrive once and stay.
  */
 
-import { LINE_DROP, REVEAL_EASE_CSS } from "@/components/ui/motion";
+import { LINE_DROP, REVEAL_EASE_CSS, SETTLE_EASE_CSS } from "@/components/ui/motion";
 
 export const PROMISE_REVEAL = {
   /* How much of a passage is on screen before its lines fall: a third.
    * The passage above then comes in while the dark rises over the hero's
    * scene, its first lines clear of the screen's foot. */
   threshold: 0.35,
-  ease: REVEAL_EASE_CSS,
+  /* An arrival: it settles (ui/rhythm.ts SETTLE). */
+  ease: SETTLE_EASE_CSS,
   /* 1 s a line, from a line above its mask: the hero's. */
   line: LINE_DROP,
   /* Down the passage, line after line through both its paragraphs: the
@@ -266,24 +267,72 @@ export const CALLIGRAM = {
  *   THE LIGHT. Landed, the scales catch the light once: a sheen across the
  *   mark from its body outward, as the page scrolls on through the pin.
  *
- *   THE BLOOM (2026-11-02, the user: going on to the works, the letters
- *   "break again and fall down and disappear" — "like a bloom, or
- *   something falling after a blast, but no visual blast"; the page
- *   scrolling on as it always does). After a breath, the moth lets its
- *   letters go from its body outward, all within a moment, and they OPEN
- *   AS ONE WIDENING SHELL — the moth's own shape, growing, loosening — as
- *   a firework's stars leave their shell: some toward the eye (larger,
- *   soft), some away (smaller, dimmer); the air stops them almost at once
- *   (stars are stopped within a second); then they hang, sway and drift
- *   down at a steady pace like embers, or a dandelion's seeds under their
- *   pappus (Cummins et al., "A separated vortex ring underlies the flight
- *   of the dandelion", Nature 2018: a slow, steady fall), their light
- *   burning out with a last uneven flicker. Each catches a little light as
- *   it lets go: light, never a flash. The mark's engraving, empty, goes on
- *   up with the page, and the letters, left in the air, are gone before
- *   they reach the works below. While the page moves, each is smeared
+ *   THE FLIGHT AND THE BURST (2026-11-27, the user, as creative
+ *   director: before it explodes the moth should flap its wings — their
+ *   reference, a glowing butterfly beating slowly, its wings folding up
+ *   toward the eye and opening again, smeared as they sweep — and the
+ *   explosion should "feel real", "letters moving out of the screen with
+ *   some text glowing"; and as it explodes the works comes up over it,
+ *   "like a cinematic shot"). It replaced the bloom of 2026-11-02, in
+ *   which the letters opened as a shell and drifted down like embers.
+ *   A SHOT IN FIVE BEATS. THE SCROLL PICKS THE GEAR, THE CLOCK PLAYS IT
+ *   (2026-11-28: FLIGHT, below — scrubbed by the scroll, a flick made the
+ *   wings strobe and the throw happen in a frame):
+ *
+ *   IT COMES ALIVE. Landed and lit by the sheen, the lettered moth lifts
+ *   a little off its engraving toward the eye and begins to beat its
+ *   wings: small strokes growing into full ones. A WING TURNS ABOUT THE
+ *   BODY'S LINE, up toward the eye, and is seen through a lens: narrowed
+ *   by the cosine of its angle, its tip larger as it comes nearer (the
+ *   reference's closing wing). The stroke is a moth's, not a sine: the
+ *   wings linger at the top and turn fast at the bottom, the hindwings a
+ *   little behind the forewings (coupled, as a moth's are, by the
+ *   frenulum: nearly in phase), the body bobbing up on each downstroke
+ *   (its lift) and pitching with the beat, the whole moth slowly yawing so
+ *   one wing comes nearer than the other. THE BEAT RUNS ON ITS OWN CLOCK:
+ *   the first stretch of scroll wakes it, slow; the next quickens it; a
+ *   still page keeps it beating — never frozen mid-stroke, never faster
+ *   than it can be drawn. As a wing turns, the light
+ *   slides over its letters and flashes off them where its face meets the
+ *   light (each wing at its own moment, the yaw parting them); while they
+ *   sweep, each letter is smeared along its way, as the reference's are.
+ *
+ *   IT GATHERS (the anticipation; the scroll's third stretch starts the
+ *   blast, a timeline from here on, played on the clock). The wings sweep down and back past
+ *   flat and hold there, the body risen, and the moth SHIVERS — a moth
+ *   warms its flight muscles before it flies by shivering them, wings
+ *   trembling in place (Heinrich, "Thermoregulation in endothermic
+ *   insects", Science 1974) — while its letters brighten and gather a glow
+ *   and a light gathers at its body.
+ *
+ *   IT THROWS (the clap). The wings snap up toward the eye, and from the
+ *   body outward each letter lets go as the stroke passes it, flung at
+ *   the eye: a wing turning up about its root moves its letters straight
+ *   toward the lens as it passes flat, the tips fastest. A flash at the
+ *   body (the stars' power-law glare, never a Gaussian), the letters
+ *   ignited white, and a short shake of the camera — the one thing here
+ *   on the clock alone: a jolt, not a place.
+ *
+ *   THE BURST. Each letter flies on in three dimensions through a lens:
+ *   out from the body in the plane, the air stopping that within a
+ *   moment; in depth, kicked and then carried on steadily, most TOWARD
+ *   THE EYE — larger, out of focus, streaking out across the screen and
+ *   past its edges, as debris thrown at a camera does — some away into
+ *   the dark, smaller and dimmer; sinking a little as they go (embers);
+ *   tumbling, glinting as a face meets the light; their light cooling from
+ *   white with a glow round each, and an ember's uneven flicker as it
+ *   dies. A letter nearer than the lens can hold is gone. Each is smeared
  *   along its own way, as a film frame's shutter smears a moving light.
- *   Scrolled back, they gather again onto the moth.
+ *
+ *   THE WORKS COMES UP OVER IT. The stage stays held while the works
+ *   rises over it from below, a solid sheet of the night (the user,
+ *   2026-11-28: no gradient at its top): the engraving and the letters
+ *   thrown away from the eye go under its edge; the letters thrown toward
+ *   the eye fly on in front of it. The stage is let go once it is covered.
+ *
+ *   Scrolled back, all of it plays backwards: the blast rewinds on the
+ *   clock, the letters flying back onto the moth; the wings slow and settle
+ *   onto the engraving.
  */
 export const ASSEMBLY = {
   /* A line breaks as its top crosses 22% of the screen from the top: "as
@@ -304,77 +353,23 @@ export const ASSEMBLY = {
   loosen: 0.1,
   fall: 0.5,
   settle: 0.45,
-  /* THE PIN: the mark held at the screen's middle for 1.5 screens of
-   * scroll (promise.css --size-promise-pin), and then let go to move on
-   * with the page as every section does; and when, in screens of scroll
-   * after the mark is held, each part lands — its first letter to its
-   * last — and the sheen crosses. The passages overlap: the hindwings
-   * begin as the forewings finish. */
+  /* THE PIN: the mark held at the screen's middle for 2.7 screens of
+   * scroll (promise.css --size-promise-pin, measured from the page: the
+   * landing, the sheen, the gears of the flight, and the screen the works
+   * takes to come up over it — works.css draws it up over the promise's
+   * last screen, so its top enters the screen's foot at 1.7, while the
+   * blast is still flying: FLIGHT.gears), and let go once the works has
+   * covered it; and when, in screens
+   * of scroll after the mark is held, each part lands — its first letter
+   * to its last — and the sheen crosses. The passages overlap: the
+   * hindwings begin as the forewings finish. */
   land: {
     fore: [0, 0.42],
     hind: [0.36, 0.73],
     antenna: [0.68, 0.96],
   },
   sheen: [0.99, 1.25],
-  /* THE BLOOM, in screens of scroll after the mark is held:
-   *
-   *   WAVE — the letters let go from the body outward, by their distance
-   *   from it, over [1.3, 1.42] (a breath after the sheen; one movement,
-   *   not a sequence), give or take each one's own 0.02; all of it while
-   *   the mark is still held (let go at 1.5), so every letter leaves a
-   *   still mark and the engraving goes on up empty.
-   *
-   *   OPEN — out from the body by half its distance from it, plus 4.5% of
-   *   the screen's height (so the letters at the body move too), and up to
-   *   a third of that across, each its own way: the shape widening and
-   *   loosening at once. Its depth its own, from away (−1) to toward (1).
-   *   THE AIR STOPS IT: the opening settled to 63% in 0.05 of a screen of
-   *   scroll (a burst; slower, it read as a scaling), the drift reaching
-   *   its pace in 0.12.
-   *
-   *   DRIFT — down at 0.8 px a px of scroll on the screen, each its own
-   *   0.7–1.3 of it: left in the air as the page goes on up, so it is seen
-   *   to fall past the engraving going up (at 0.55 it seemed to hang where
-   *   it was), and against the page it sinks at ~1.8, meeting the next
-   *   section's edge within a third to two thirds of a screen.
-   *
-   *   LIGHT — halving every 0.55 of a screen (embers; at 0.18 they were out
-   *   before they had fallen), catching 0.4 toward white as it lets go,
-   *   gone by 1.7 (its last fifth faded out; 0.4 and 1.3, then 0.3 and 0.95, before they fell into the works: they were out before they crossed its pictures).
-   *
-   *   INTO THE WORKS (2026-11-07, the user: they "fall into this works
-   *   section and blurred disappear without hiding the end of the promise
-   *   section … match it to this dark ethereal vibe"). The air layer's
-   *   canvas reaches below its foot — the promise's end — into the works
-   *   (promise.css --size-promise-air-below); from `edge` of a screen
-   *   above that end a letter goes out of focus and spreads as it sinks,
-   *   and its light goes as it reaches the canvas's foot. It was faded
-   *   over the last 22% of a screen ABOVE the end, so the letters were
-   *   gone before the works came, and the promise's end read as a cut
-   *   (life 0.95 and half-life 0.3 then: they burnt out on the way).
-   *
-   *   SHUTTER — a moving letter is smeared by its speed on the screen over
-   *   1/50 s, a film frame's exposure, at most 8× its height. */
-  bloom: {
-    wave: [1.3, 1.42],
-    jitter: 0.02,
-    open: 0.5,
-    push: 0.045,
-    across: 0.33,
-    opening: 0.05,
-    settling: 0.12,
-    drift: 0.8,
-    halfLife: 0.55,
-    catch: 0.4,
-    life: 1.7,
-    edge: 0.08,
-    shutter: 1 / 50,
-  },
-  /* THE SCROLL'S SPEED, for the streak: followed at 12 a second (approach,
-   * ui/easing.ts), so a wheel's notches read as one motion; drawn on until
-   * it is under 5px a second, then the streaks are gone and the loop
-   * parks. */
-  speed: { follow: 12, rest: 5 },
+
   /* THE CLOUD: each letter's place in the air is its place on the mark
    * spread 55% further from the mark's middle, scattered by up to 22% of
    * the mark's width — wide enough that no moth shows in it. */
@@ -419,4 +414,208 @@ export const ASSEMBLY = {
    * than this from the screen; with this margin the engine is measured
    * and ready before the first line can break. */
   wakeMargin: "100% 0px",
+} as const;
+
+
+/**
+ * THE FLIGHT AND THE BURST (ASSEMBLY's last beats), read only by the
+ * assembly's own chunk (wings.ts, assembly.ts). (They ride in the page's
+ * first script, as the bloom's did: Turbopack ships this module whole
+ * wherever it is first imported — a few hundred bytes gzipped.)
+ *
+ * THE SCROLL PICKS THE GEAR; THE CLOCK PLAYS IT (2026-11-28, the user: the
+ * beat quickening as they scroll and then the blast was right, but "if
+ * someone is scrolling too fast, it feels like lagging" — their idea,
+ * stages: the first scroll it starts flapping, the second it speeds up,
+ * the third it blasts). WHY IT LAGGED: the beat's phase was the scroll's,
+ * so it was sampled only where the scroll happened to be each frame — and
+ * a flick lands in uneven jumps of a hundred px and more, a wing moving
+ * more than half a stroke between two frames. That is the wagon wheel:
+ * motion sampled under twice its frequency folds back into a slower one,
+ * stalls or runs backward (temporal aliasing; Nyquist). And the throw was
+ * scrubbed too, so a flick crossed it in one frame. The fix is the
+ * scroll-animation split between SCRUBBING (a playhead tied to the scroll:
+ * right for a place, wrong for a beat or an event) and TRIGGERING (a
+ * timeline played, and reversed, at the scroll's word — ScrollTrigger's
+ * toggleActions): THE WINGS BEAT ON THEIR OWN CLOCK, sampled every frame
+ * at a tempo far under the display's, and the scroll only chooses how hard
+ * (a gear); THE BLAST IS A TIMELINE THE SCROLL STARTS — played on the
+ * clock however fast the page goes, reversed on the clock when the page
+ * goes back.
+ *
+ *   THE GEARS, at screens of scroll after the mark is held: none before
+ *   `from` (the moth still on its engraving); slow from `from`, the
+ *   reference's lazy beat; fast from `fast`; THE BLAST from `blast`. One
+ *   gear at a time, each held at least its `dwell` (seconds) before the
+ *   next will engage, however far the scroll has run ahead: a flick still
+ *   sees the moth wake, quicken, and only then blast — about 1.5 s, while
+ *   the page goes on (the works comes up over it, as the user wanted).
+ *   Down, at once. The tempo and the stroke's size follow the gear at
+ *   `follow` a second (approach: exact at any frame rate), the beat's phase
+ *   integrated from the tempo, so a change of gear is a change of pace,
+ *   never a jump of the wing.
+ */
+export const FLIGHT = {
+  /* THE GEARS: the moth wakes as the last letters land (1.04), quickens at
+   * 1.2 and blasts at 1.36 — the gathering, the clap at ~1.56 — and THE
+   * WORKS COMES UP WHILE IT IS BLASTING (2026-11-28, the user: "while this
+   * blast is happening, that section needs to come up … like the section
+   * closing the promise section, it's blasting and totally destroying"):
+   * its top enters at 1.7, a sixth of a screen after the clap (promise.css
+   * --size-promise-pin 270svh, works.css draws it up a screen), and covers
+   * the stage at 2.7 as the burst's last letters go and its stars fade. */
+  gears: {
+    from: 1.04,
+    fast: 1.2,
+    blast: 1.36,
+    /* Beats a second and the stroke's share of `flap.angle`, gear by gear:
+     * still; the reference's slow beat (~1.4 s), a little short of the
+     * full stroke; quick and whole. 1.9 a second is 63 frames a beat at
+     * 120 Hz, 32 at 60: nowhere near the fold at half the display's rate. */
+    tempo: [0.4, 0.7, 1.9] as readonly [number, number, number],
+    stroke: [0, 0.7, 1] as readonly [number, number, number],
+    /* Seconds a gear is held before the next: the slow beat a little
+     * under half a beat, the fast one most of a beat — enough to be seen,
+     * short enough that a quick scroll is not kept waiting. */
+    dwell: [0, 0.55, 0.45] as readonly [number, number, number],
+    follow: 3,
+  },
+
+  /* THE STROKE.
+   *   `angle` — a full stroke's top, 1.2 rad (69°) up toward the eye: the
+   *   reference's close nearly to edge-on, but this moth is written in
+   *   letters, which past 70° are slivers; and the lens brings a rising
+   *   tip nearer, larger (at 1 rad the fold read as a shrug). `below` of it
+   *   under flat at the bottom of the stroke.
+   *   `skew` — the stroke's phase warped (θ + skew·sin θ): fast through
+   *   the bottom, lingering at the top, as the reference's wings hold up.
+   *   `hindLag` — the hindwings a fraction of a beat behind.
+   *   `yaw` — the whole moth turning on its line, rad, on a slow clock of
+   *   its own (two sines φ apart): one wing nearer than the other.
+   *   `pitch` — the body pitching with the beat, rad; `bob` its rise on
+   *   the downstroke, of the screen's height; `lift` the moth lifted off
+   *   its engraving toward the eye, its size (as it wakes).
+   *   `glint` — the light off a wing's letters as the wing passes `at`
+   *   rad (cos^sharpness: a flash ~0.15 rad wide), toward white by
+   *   `strength`; `shade` how much a wing darkens as it turns from the
+   *   light (cos θ, mixed in by it). */
+  flap: {
+    angle: 1.2,
+    below: 0.22,
+    skew: 0.35,
+    hindLag: 0.07,
+    yaw: 0.12,
+    yawSeconds: 6.1,
+    pitch: 0.06,
+    bob: 0.008,
+    lift: 0.035,
+    glint: { at: 0.62, sharpness: 60, strength: 0.55 },
+    shade: 0.45,
+  },
+
+  /* THE BLAST, ON THE SCROLL, SMOOTHED. Its timeline is the scroll: a unit
+   * is a screen of scroll from the blast's gear (as the first build had it,
+   * 2026-11-27 — the user, the next day, after a clock-played version that
+   * was "like a video" and a moody one: "use the first version … that
+   * version is perfect"). The playhead FOLLOWS the scroll's place at
+   * `follow` a second (a scrubbed film's lag, as GSAP's numeric scrub): a
+   * slow scroll plays it frame by frame, a still one holds it, a flick runs
+   * it quickly but whole — never a jump — and back plays it backward. */
+  scrub: { follow: 4 },
+
+  /* THE BLAST'S TIMELINE (wings.ts), in screens of scroll from the blast's
+   * gear.
+   *
+   *   IT GATHERS over `draw.seconds`: the wings swept down and back to
+   *   `angle` and held, the body risen `rise` of the screen, shivering
+   *   `shiver` rad at `hz` (and φ of it; a moth warms its flight muscles
+   *   by shivering them: Heinrich, Science 1974) — still for its last
+   *   `still`, so the stroke leaves from rest; its letters brightening by
+   *   `light`, gathering `glow`.
+   *   IT THROWS over `throw.seconds`: the wings snap up from drawn to
+   *   `up`, accelerating (the angle on q²: a power stroke), passing flat at
+   *   the clap. THE LETTERS LET GO from the body outward as the stroke
+   *   passes them, between `release` of it, give or take `jitter`. */
+  draw: { seconds: 0.16, angle: -0.55, rise: 0.012, shiver: 0.024, hz: 11, still: 0.03, light: 0.2, glow: 0.3 },
+  throw: { seconds: 0.07, up: 1.15 },
+  release: [0.37, 0.83] as readonly [number, number],
+  jitter: 0.003,
+
+  /* THE BURST, after a letter lets go (screens of scroll; depths in the
+   * lens's focal length).
+   *
+   *   THE LENS: its focal length 1.2 screens' heights (~45° from top to
+   *   foot). A letter nearer than `nearest` of it is gone (past `fadeNear`
+   *   it fades: out of focus at the lens, a blur, then nothing). No nearer
+   *   than 0.82 (drawn ×5.6): a near letter's quad grows as the lens
+   *   squared, read along its streak, and at 0.9 (×10) the burst held the
+   *   GPU for hundreds of ms a frame.
+   *   IN THE PLANE: out from the body by `open` of its distance from it
+   *   plus `push` of the screen, and up to `across` of that sideways; the
+   *   air stops it in `settle` (to 63%).
+   *   IN DEPTH: `toward` of the letters thrown at the eye, kicked `kick` of
+   *   the focal length (settling in `kickSettle`; up to `reach` more at a
+   *   wing's tip) and carried on `pace` of it a screen — larger, out of
+   *   focus, streaking out across the screen and past its edges.
+   *   `sink` — the fall, of the screen a screen², so a letter's path bends
+   *   down as it goes. `spin` — its tumble, rad a screen, up to.
+   *   LIGHT — ignited `ignite` toward white as it lets go (over `flare`),
+   *   cooling to half every `halfLife` toward `ember` of its light, with a
+   *   glow round it (`glow` of the atlas's softest copy while hot); out by
+   *   `life`.
+   *   SHUTTER — smeared by its way over 1/50 s at the playhead's own pace.
+   *
+   * THE REST BECOME STARS (2026-11-28, the user: "after blast, little text
+   * glowing and fading like stars"): thrown away from the eye, `starKick`
+   * of the focal length and on at `starPace` (the air stopping it in
+   * `starSettle`), so it hangs small in the dark; there it glows and
+   * SCINTILLATES as the promise's own stars do (motion.ts STAR_LIGHT: a
+   * sharp flash, a flicker, calm, uneven — two periods a golden ratio
+   * apart, its own, `twinkle` seconds and φ of it; never a pulse), its
+   * flashes toward white by `flash`, a glow round it `starGlow`, and fades
+   * out by `starLife`, as the works closes over it. */
+  burst: {
+    focal: 1.2,
+    nearest: 0.82,
+    fadeNear: 0.6,
+    open: 0.28,
+    push: 0.02,
+    across: 0.3,
+    settle: 0.04,
+    toward: 0.5,
+    kick: [0.15, 0.35] as readonly [number, number],
+    reach: 0.15,
+    kickSettle: 0.05,
+    pace: [0.5, 1.4] as readonly [number, number],
+    starKick: [0.12, 0.4] as readonly [number, number],
+    starPace: [0.1, 0.35] as readonly [number, number],
+    starSettle: 0.3,
+    sink: 0.12,
+    spin: 6,
+    ignite: 0.9,
+    flare: 0.02,
+    halfLife: 0.18,
+    ember: 0.6,
+    glow: 0.3,
+    life: 1.05,
+    starLife: 1.3,
+    twinkle: [1.2, 2.6] as readonly [number, number],
+    flash: 1,
+    starGlow: 0.6,
+    shutter: 1 / 50,
+  },
+  /* THE FLASH at the clap: the light gathering at the body as the wings
+   * draw back (`gather` of its peak), then its `peak` as the letters let
+   * go — risen over `rise`, gone to 37% in `fade` — opening from `from` to
+   * `to` of the mark's width in radius over `grow` (screens of scroll). On
+   * the stars' glare (promise.css: (1 + r/0.15)^−2): light, not a disc. */
+  flash: { gather: 0.18, peak: 0.55, rise: 0.008, fade: 0.06, from: 0.3, to: 1.1, grow: 0.05 },
+  /* THE CAMERA'S SHAKE at the clap, on the clock (a jolt, not a place):
+   * `print` units (~4px at 1440), dying in `seconds`, two frequencies a
+   * little apart each way. Only on the way forward through the clap. */
+  shake: { print: 0.28, seconds: 0.5, hz: [17, 23] as readonly [number, number] },
+  /* THE WORKS OVER IT: a solid sheet, its top edge drawn over `edge` px.
+   * A letter toward the eye past `plane` of the focal length (give or take
+   * `soft`) is in front of it; everything else is hidden under its edge. */
+  cover: { plane: 0.1, soft: 0.05, edge: 1 },
 } as const;

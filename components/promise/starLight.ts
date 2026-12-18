@@ -14,6 +14,8 @@
  * were when it is back.
  */
 
+import { isSeen } from "@/components/ui/sight";
+
 import { STAR_LIGHT } from "./motion";
 
 export interface StarLightTiming {
@@ -150,8 +152,8 @@ export function lightStars(cluster: HTMLElement, { calm }: StarLightTiming): () 
 
   /* ── They park ── off the screen, every loop paused where it is. */
   const sight = new IntersectionObserver(
-    ([entry]) => {
-      const seen = entry?.isIntersecting ?? true;
+    (entries) => {
+      const seen = isSeen(entries);
       for (const animation of loops) {
         if (seen) animation.play();
         else animation.pause();

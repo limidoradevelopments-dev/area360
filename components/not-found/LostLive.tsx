@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { condenseTitle, prepareInkWhenIdle } from "@/components/ui/ink/title";
 import { raiseLines, type LineCue } from "@/components/ui/raiseLines";
 import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion";
 
@@ -14,8 +15,9 @@ import RuinStage from "./scene/RuinStage";
  *
  * The 404's live part, loaded only on the 404 (LostShell): the scene's
  * canvas, and the entrance of the words the server drew — the scene up out
- * of the black, then the words down into their masks and the strip in,
- * already falling (motion.ts). The words never wait long for the scene:
+ * of the black, then the headline condensing out of ink (ui/ink, the main
+ * titles' entrance; dropping into its masks where there is none), the link
+ * down into its mask and the strip in, already falling (motion.ts). The words never wait long for the scene:
  * past `ENTRANCE.wait` they come anyway.
  *
  * The section is the server's: what this changes on it is data-
@@ -31,6 +33,9 @@ export default function LostLive({ respectReducedMotion }: { respectReducedMotio
   useEffect(() => {
     calmAtEntrance.current = calm;
   }, [calm]);
+
+  /* The ink, made while the scene compiles: once the page is idle. */
+  useEffect(() => prepareInkWhenIdle(), []);
 
   /* When the words come, counted from now: null until then. */
   const [arrival, setArrival] = useState<number | null>(null);
@@ -56,15 +61,17 @@ export default function LostLive({ respectReducedMotion }: { respectReducedMotio
     const m = ENTRANCE;
     const quiet = calmAtEntrance.current;
     const at = (seconds: number) => Math.max(0, seconds + arrival);
-    /* Both breaks of the headline are cued, the hidden one too: a window
-       resized across the phone's edge later finds its lines landed. */
+    /* The headline: the break that is shown condenses out of ink, and both
+       land, so a window resized across the phone's edge later finds the
+       other whole. Where there is no ink, both breaks drop in. */
+    const title = root.querySelector<HTMLElement>("[data-lost-title]");
+    const stopTitle = title
+      ? condenseTitle(title, { at: at(m.title.at), rise: { ...m.line, stagger: m.title.stagger }, calm: quiet ? REDUCED : null })
+      : () => {};
     const lines = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(`${selector} [data-reveal-line]`));
     const wide = lines('[data-lost-lines="wide"]');
     const narrow = lines('[data-lost-lines="narrow"]');
-    const cues: LineCue[] = [
-      ...wide.map((el, k) => ({ el, at: at(m.title.at + k * m.title.stagger) })),
-      ...narrow.map((el, k) => ({ el, at: at(m.title.at + k * m.title.stagger) })),
-    ];
+    const cues: LineCue[] = [];
     const lastLine = m.title.at + (Math.max(wide.length, narrow.length) - 1) * m.title.stagger;
     for (const el of lines("[data-lost-link]")) cues.push({ el, at: at(lastLine + m.link.after) });
     const letGo = raiseLines(cues, m.line, quiet ? REDUCED : null);
@@ -86,6 +93,7 @@ export default function LostLive({ respectReducedMotion }: { respectReducedMotio
           easing: "linear",
         });
     return () => {
+      stopTitle();
       letGo();
       fade?.cancel();
       fall?.cancel();

@@ -1,6 +1,7 @@
 import EmbossRule from "@/components/ui/EmbossRule";
 import MarkGlyph from "@/components/ui/MarkGlyph";
 import RevealLine from "@/components/ui/RevealLine";
+import SiteLink from "@/components/ui/SiteLink";
 import type { Work } from "@/components/works/content";
 
 import { WorkFoldMark, WorkPointer } from "./WorkArrows";
@@ -23,7 +24,8 @@ import { WORK_HOME, WORK_LABELS, WORK_TOGGLE } from "./content";
  * drop in from above); the paragraphs, wrapped by their box, are split
  * into their lines when it plays (data-reveal-lines).
  *
- * Server component: markup and data- hooks only.
+ * Server component: markup and data- hooks only (the mark's link the
+ * site's client one: ui/SiteLink, home without a reload).
  */
 export interface WorkPanelProps {
   work: Work;
@@ -38,11 +40,11 @@ export default function WorkPanel({ work, titleId, detailsId }: WorkPanelProps) 
   return (
     <header data-wp-panel data-reveal-drop>
       <div data-wp-bar>
-        <a href={WORK_HOME.href} aria-label={WORK_HOME.label} data-wp-mark>
+        <SiteLink href={WORK_HOME.href} aria-label={WORK_HOME.label} data-wp-mark>
           <RevealLine>
             <MarkGlyph />
           </RevealLine>
-        </a>
+        </SiteLink>
         <EmbossRule reveal />
         <div data-wp-heading>
           <h1 id={titleId} data-wp-title>

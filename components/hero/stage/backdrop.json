@@ -1,17 +1,17 @@
 {
   "plate": [
-    3666,
+    4608,
     1496
   ],
   "depth": [
-    1833,
+    2304,
     748
   ],
-  "horizonRow": 1365.0,
-  "centerColumn": 1865.1,
+  "horizonRow": 1365,
+  "centerColumn": 2295.1,
   "texelsPerTan": 4414.31,
-  "depthNear": 5.0,
-  "depthFar": 900.0,
-  "nearest": 57.8,
-  "version": "c212d49947"
+  "depthNear": 5,
+  "depthFar": 900,
+  "nearest": 51.2,
+  "version": "a0f59f713a"
 }

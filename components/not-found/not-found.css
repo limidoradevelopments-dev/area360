@@ -5,10 +5,11 @@
  * for the back to home, and 404 the supportive text size … variables for
  * everything"):
  *
- *   THE HEADLINE   the site's title voice, the hero's headline's (tokens.css:
- *                  its size, leading, tracking; the hero's white), at the bottom left on
- *                  the margin (top left on a phone), its lines as each
- *                  frame breaks them (LostTitle)
+ *   THE HEADLINE   the site's title face (tokens.css: Nyght Serif Light,
+ *                  its tracking and white) at this page's own note, 30 on
+ *                  32 (24 on 32 on a phone), at the bottom left on the
+ *                  margin (top left on a phone), its lines as each frame
+ *                  breaks them (LostTitle)
  *   THE LINK       the site's reading voice (tokens.css: the copy), a
  *                  hairline arrow before it sized from it, its middle on
  *                  the frame's edge line; on a phone under the headline
@@ -29,17 +30,16 @@
 :root {
   --lost-unit: 1rem;
 
-  /* ── The headline: the site's title voice ── */
-  --text-lost-title: var(--text-title);
-  --leading-lost-title: var(--leading-title);
+  /* ── The headline: the title face, at this page's note ── */
+  --text-lost-title: calc(var(--text-rhythm-30) * var(--print));
+  --leading-lost-title: calc(32 / 30);
   --tracking-lost-title: var(--tracking-title);
-  --color-lost-title: var(--color-hero-title);
+  --color-lost-title: var(--color-title);
   /* From its last baseline to the link's middle. */
   --space-lost-title-gap: var(--spacing-macro-40);
-  /* How far the headline's line box reaches below its last baseline:
-   * Cormorant Garamond's descent, plus half of what the leading adds to
-   * its box (tokens.css: its metrics; as the hero's headline, copy.css). */
-  --space-lost-title-foot: calc(var(--text-lost-title) * (var(--font-cormorant-descent) + (var(--leading-lost-title) - var(--font-cormorant-box)) / 2));
+  /* How far the headline's line box reaches below its last baseline
+   * (tokens.css: the title face's metrics). */
+  --space-lost-title-foot: calc(var(--text-lost-title) * (var(--font-nyght-descent) + (var(--leading-lost-title) - var(--font-nyght-box)) / 2));
 
   /* ── The link: the site's reading voice ── */
   --text-lost-link: var(--text-copy);
@@ -54,6 +54,7 @@
 
   /* ── The strip: the supporting words ── */
   --text-lost-strip: var(--text-support);
+  --tracking-lost-strip: var(--tracking-support);
   /* Its pitch, and the least between its two columns. */
   --leading-lost-strip: var(--spacing-macro-40);
   /* On a phone the frame's block, at the right margin (column 7 itself
@@ -77,6 +78,7 @@
  * baseline's depth, and the last one's to the link's middle. */
 @media (max-width: 767.98px) {
   :root {
+    --leading-lost-title: calc(32 / 24);
     --space-lost-title-top: var(--spacing-macro-32);
     --space-lost-title-gap: var(--spacing-macro-32);
     --space-lost-arrow-gap: var(--spacing-micro-8);
@@ -199,7 +201,7 @@
   color: var(--color-lost-strip);
   font-size: var(--text-lost-strip);
   line-height: var(--leading-lost-strip);
-  letter-spacing: var(--tracking-support);
+  letter-spacing: var(--tracking-lost-strip);
 }
 
 /* Between its two columns, never less than a word's space. */
@@ -221,7 +223,6 @@
   color: var(--color-lost-title);
   font-family: var(--font-title);
   font-weight: var(--font-title-weight);
-  font-style: italic;
   font-size: var(--text-lost-title);
   line-height: var(--leading-lost-title);
   letter-spacing: var(--tracking-lost-title);
@@ -248,7 +249,7 @@
   font-variation-settings: var(--font-copy-variation);
   font-variant-ligatures: var(--font-copy-ligatures);
   pointer-events: auto;
-  transition: color 0.18s var(--ease-out-soft);
+  transition: color 0.18s var(--ease-answer);
 }
 
 /* THE PRESS AREA, a thumb's size round a line of type (tokens.css). */
@@ -270,7 +271,7 @@
   flex: none;
   /* Lucide draws its arrow from 2 of 24 in: the line starts on the margin. */
   margin-left: calc(var(--size-lost-arrow) * -2 / 24);
-  transition: transform 0.32s var(--ease-out-soft);
+  transition: transform var(--tempo-320) var(--ease-answer);
 }
 
 /* The way home leans the way it points. */
@@ -305,10 +306,9 @@
   [data-lost-head] {
     grid-column: 1 / span 3;
     align-self: start;
-    /* The first baseline at the frame's depth: the line box's top is the
-     * baseline less Cormorant's ascent and half of what the leading adds
-     * to its box (tokens.css: its metrics). */
-    padding-top: calc(var(--space-lost-title-top) - var(--text-lost-title) * (var(--font-cormorant-ascent) + (var(--leading-lost-title) - var(--font-cormorant-box)) / 2));
+    /* The first baseline at the frame's depth (tokens.css: the title
+     * face's metrics). */
+    padding-top: calc(var(--space-lost-title-top) - var(--text-lost-title) * (var(--font-nyght-ascent) + (var(--leading-lost-title) - var(--font-nyght-box)) / 2));
     padding-bottom: 0;
   }
 

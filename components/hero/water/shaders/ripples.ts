@@ -49,7 +49,9 @@ uniform vec4 uHandBox;
 uniform vec4 uHandLook;
 uniform vec2 uHand;
 
-/* The plan's diamond at a point relative to its centre: 1 on its edge. */
+/* The plan's diamond at a point relative to its centre: 1 on its edge.
+   Measured on the stone at rest (handClear hands it points already turned
+   back: the turn is linear, so a straight line stays straight). */
 float planReach(vec2 q) {
   return abs(q.x) / uStonePlan.z + abs(q.y) / uStonePlan.w;
 }
@@ -60,8 +62,8 @@ float planReach(vec2 q) {
    piecewise straight: its least is at an end or where the line crosses an
    axis. */
 float handClear(vec2 from, vec2 to) {
-  vec2 a = from - uStonePlan.xy;
-  vec2 d = to - from;
+  vec2 a = stoneUnturnXZ(from - uStonePlan.xy, uStoneTurn);
+  vec2 d = stoneUnturnXZ(to - from, uStoneTurn);
   float least = min(planReach(a), planReach(a + d));
   float sx = clamp(-a.x / (abs(d.x) > 1e-6 ? d.x : 1e-6), 0.0, 1.0);
   float sz = clamp(-a.y / (abs(d.y) > 1e-6 ? d.y : 1e-6), 0.0, 1.0);
@@ -94,8 +96,11 @@ float handThrough(vec2 image, vec2 p, vec2 a, vec2 b) {
    a uniform's count, one copy of each test. */
 vec2 handSlope(vec2 p, vec2 sigma) {
   vec2 slope = vec2(0.0);
-  vec2 corner = vec2(uStonePlan.z, 0.0);
-  vec2 front = vec2(0.0, -uStonePlan.w);
+  /* The front faces' corners as the stone stands, turned (the echoes
+     are seen through the faces where they are). */
+  vec2 corner = stoneTurnXZ(vec2(uStonePlan.z, 0.0), uStoneTurn);
+  vec2 left = stoneTurnXZ(vec2(-uStonePlan.z, 0.0), uStoneTurn);
+  vec2 front = stoneTurnXZ(vec2(0.0, -uStonePlan.w), uStoneTurn);
   for (int i = 0; i < uHandCount; i++) {
     vec4 w = uHandWaves[i];
     float kind = floor(w.z * 0.01);
@@ -104,7 +109,7 @@ vec2 handSlope(vec2 p, vec2 sigma) {
     float r = length(to) + 1e-4;
     if (r >= t * uHandLook.w) continue;
     float seen = 1.0;
-    if (kind > 1.5) seen = handThrough(w.xy, p, kind < 2.5 ? -corner : front, kind < 2.5 ? front : corner);
+    if (kind > 1.5) seen = handThrough(w.xy, p, kind < 2.5 ? left : front, kind < 2.5 ? front : corner);
     else if (kind > 0.5) seen = handClear(w.xy, p);
     if (seen <= 0.0) continue;
     float phase = uHandLook.z * t * t / r;

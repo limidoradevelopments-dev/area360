@@ -24,15 +24,21 @@
  *   diffusion   the frame softened over five levels, for the lens's glow
  *   film        at the screen's own resolution: the photograph's detail put
  *               back, the glow, the film and the grain (shaders/post.ts)
+ *   break       only while a call to act over the scene breaks the frame:
+ *               the finished frame round the word in strata
+ *               (break/break.ts)
  *
  * The loop stops outright when the hero is off screen or the tab is hidden.
  */
+
+import type { FrameBreakFrame } from "@/components/ui/frameBreakCore";
 
 import { Atmosphere, type FogLook, type HandGains } from "../atmosphere/atmosphere";
 import { createWisps } from "../atmosphere/wisps";
 import type { AirParams } from "../atmosphere/fluid";
 import { FLUID, WIND } from "../atmosphere/motion";
 import { BloomPass, type AirAt } from "../bloom/bloom";
+import type { BreakPass } from "../break/break";
 import { BLOOM } from "../bloom/optics";
 import { AERIAL, CLARITY, EXTINCTION, MIST, MIST_SEEN, SOFT_BLACK, LIGHT, OVER_PHOTO, SHEETS, VOLUME } from "../atmosphere/optics";
 import { STONE } from "../stone/optics";
@@ -65,7 +71,7 @@ import {
   type Program,
   type Target,
 } from "./gl";
-import { CLOCKS, PARALLAX } from "./motion";
+import { CLOCKS, PARALLAX, TURN } from "./motion";
 import { FILM, RENDER } from "./optics";
 import { buildPlates, deletePlates, type Plates } from "./plates";
 import { DOWN_FRAG, FILM_FRAG, UP_FRAG } from "./shaders/post";
@@ -84,6 +90,7 @@ import {
   setMistUniforms,
   setPlateUniforms,
   setSheetUniforms,
+  setStoneTurn,
   setStoneUniforms,
   setWaterUniforms,
   type SetFrame,
@@ -120,6 +127,9 @@ export interface StageParams extends AirParams, HandGains, FogLook, SwayParams {
   paperGamma: number;
   /** The user's regrade over the paper (FILM.regrade): 0 none, 1 theirs. */
   regrade: number;
+  /** The evening (FILM.evening): its dusk paper and its twilight arch, 0
+   *  the overcast afternoon before it, 1 designed. */
+  evening: number;
   /** The lens's glow: strength, and how far it reaches (FILM.diffusion). */
   diffusion: number;
   /** Bright air spilling over the photograph's dark edges (FILM.halation). */
@@ -127,6 +137,9 @@ export interface StageParams extends AirParams, HandGains, FogLook, SwayParams {
   /** The same over the stone and its reflection, as a gain (1 = designed:
    *  FILM.wrap). */
   stoneWrap: number;
+  /** The stone's arrises eased and its faces bowed (STONE.ease), as a
+   *  gain: 0 the true block (the 404's), 1 designed. */
+  stoneEase: number;
   /** Fog thickened in front of the near bank's darkest trees (SOFT_BLACK.amount). */
   softBlack: number;
   /** The photograph's own haze taken back, optical depth (CLARITY.amount). */
@@ -236,9 +249,11 @@ export function defaultParams(): StageParams {
     /* 0.81 of the way to it: the user's own setting (2026-10-18), a touch
        lighter than their print; 0.92 since 2026-10-20, theirs again. */
     regrade: 0.92,
+    evening: 1,
     diffusion: FILM.diffusion.amount,
     halation: FILM.halation,
     stoneWrap: 1,
+    stoneEase: 1,
     softBlack: SOFT_BLACK.amount,
     clarity: CLARITY.amount,
     spread: FILM.diffusion.spread,
@@ -318,12 +333,26 @@ export interface StageEngine {
   pointerMove(clientX: number, clientY: number, pointerType: string): void;
   pointerUp(): void;
   pointerLeave(): void;
+  /** The phone's tilt as a lean, −1…1 across and up (stage/tilt.ts). */
+  tilt(nx: number, ny: number): void;
+  /** A call to act over the scene breaks the frame round it (ui/
+   *  FrameBreak): the scene draws its own share (break/) — the page's
+   *  other way, a backdrop filter, would redraw the whole screen offscreen
+   *  every frame. Its code is fetched and its program compiled once the
+   *  arrival has passed, so the first hover answers at once. */
+  prepareBreak(): void;
+  /** Whether it can draw a break now (its pass made, its context alive). */
+  readonly canBreak: boolean;
+  /** Where to read the break to draw each frame (ui/frameBreakCore.ts
+   *  frameBreakSurface): null while there is none. */
+  breakFrom(read: () => FrameBreakFrame | null): void;
   /** The visitor did something that is not a pointer (scroll, a key). */
   activity(): void;
   /** The page lets the scene come up (its curtain has begun to lift): the
    *  arrival begins — at once if the stage is ready, else as soon as it is.
-   *  Until then a ready stage holds, drawing nothing. */
-  start(): void;
+   *  Until then a ready stage holds, drawing nothing. `inPlace`: the page
+   *  stands past the scene, which is simply there when it is come back to. */
+  start(inPlace?: boolean): void;
   /** The page has hydrated (an engine started `detached`): the frame may now
    *  be measured and the canvas sized. */
   attach(): void;
@@ -433,13 +462,22 @@ function grade(x: number): number {
  * regrade reads them): `amount` of the way from the afternoon paper alone
  * (0) to the regrade (1).
  */
-function regradeTable(amount: number): Float32Array<ArrayBuffer> {
+function regradeTable(amount: number, evening: number): Float32Array<ArrayBuffer> {
   const table = new Float32Array(65);
   for (let i = 0; i <= 64; i += 1) {
     const x = i / 64;
-    table[i] = x + (throughKnots(FILM.regrade, x) - x) * amount;
+    table[i] = dusk(x + (throughKnots(FILM.regrade, x) - x) * amount, evening);
   }
   return table;
+}
+
+/**
+ * The evening's dusk paper (FILM.evening.curve) on a print value 0–1,
+ * `evening` of the way to it: composed into the regrade's table, and laid
+ * on the flowers' own whites, which are dodged after it (film.ts finish).
+ */
+function dusk(x: number, evening: number): number {
+  return x + (throughKnots(FILM.evening.curve, x) - x) * evening;
 }
 
 /**
@@ -525,7 +563,8 @@ class Stage implements StageEngine {
   private readonly wisps: WebGLTexture | null;
   /* The stone's noise lattice (stone/noise.ts). */
   private readonly stoneNoise: WebGLTexture;
-  private readonly camera = new CameraRig();
+  /* Leaning about the stone, which turns with it (motion.ts TURN). */
+  private readonly camera = new CameraRig({ orbit: TURN.pivot, turn: TURN.most, arc: true, below: PARALLAX.below });
   private readonly stillness = new StillnessClock();
   private plates: Plates | null = null;
 
@@ -623,6 +662,9 @@ class Stage implements StageEngine {
      stands in front until then), drawing nothing. */
   private startAsked = false;
   private waiting = false;
+  /* Started where it is not seen (the curtain lifted onto a section past
+     the hero): in place, no arrival. */
+  private startInPlace = false;
   /* Shares of the way to the first frame (onProgress): the shores, the
      shaders, the measuring in the dark. */
   private readonly loaded = [0, 0, 0];
@@ -643,6 +685,14 @@ class Stage implements StageEngine {
   private readonly cell: [number, number] = [0, 0];
   private readonly restCenter: [number, number] = [0.5, 0.5];
 
+  /* THE FRAME BREAK of a call to act over the scene (break/break.ts):
+     asked for (prepareBreak), made once the arrival has passed, drawn on
+     every frame the page hands it one (breakFrom). */
+  private breakAsked = false;
+  private breakMade = false;
+  private breakPass: BreakPass | null = null;
+  private breakRead: (() => FrameBreakFrame | null) | null = null;
+
   private visible = true;
   private reduced: boolean;
   /* Every program has linked: the frame can be measured (which draws the
@@ -656,6 +706,9 @@ class Stage implements StageEngine {
     this.gl = gl;
     this.options = options;
     this.reduced = options.reducedMotion;
+    /* The held camera's drift (motion.ts PARALLAX.drift), never under
+       reduced motion. */
+    this.camera.drift(!this.reduced);
     /* A visitor's tier is where the dark starts, and stays. */
     this.fixed = fixedTier(options.quality);
     this.tier = this.fixed ?? 0;
@@ -687,9 +740,9 @@ class Stage implements StageEngine {
     this.stoneNoise = createStoneNoise(gl);
     this.film = createProgram(gl, FILM_FRAG, [
       ...CAMERA_UNIFORMS, "uFlowerPrint", "uFlowerTone", "uFlowerBox", "uClothPrint", "uClothBox", "uFlowerAir",
-      "uStoneWrap", "uWrapGlow", "uStoneBox", "uStonePlan", "uStoneSpan",
+      "uStoneWrap", "uWrapGlow", "uStoneBox", "uStonePlan", "uStoneTurn", "uStoneSpan",
       "uScene", "uGlow", "uDiffusion", "uHalation", "uUpscale", "uPlate", "uBackdropDepth", "uPlateGeo", "uPlateAxis",
-      "uBackdropNearest", "uExposure", "uPrint", "uKnee", "uUnprint", "uFoot", "uVignette", "uPaper", "uRegrade", "uGrain",
+      "uBackdropNearest", "uExposure", "uPrint", "uKnee", "uUnprint", "uFoot", "uVignette", "uPaper", "uRegrade", "uArch", "uArchFloor", "uSky", "uSkyShape", "uSkyNoise", "uGrain",
       "uBloomFine", "uBloomCoarse", "uBloomFineRect", "uBloomCoarseRect", "uSceneSize", "uBloomHalo", "uBloomHaloRect", "uBloomHaloSize",
     ]);
     this.down = createProgram(gl, DOWN_FRAG, ["uSource", "uTexel", "uWeights"]);
@@ -845,8 +898,9 @@ class Stage implements StageEngine {
     else this.waiting = true;
   }
 
-  start(): void {
+  start(inPlace = false): void {
     this.startAsked = true;
+    this.startInPlace = inPlace;
     if (this.waiting) this.begin();
   }
 
@@ -859,13 +913,15 @@ class Stage implements StageEngine {
    * The scene comes up out of the dark on its ARRIVAL — the camera from
    * where it starts and the air set moving (stage/motion.ts ARRIVAL,
    * atmosphere/motion.ts ARRIVAL_AIR); under reduced motion it is simply
-   * there.
+   * there, and so it is when it starts unseen (`start(true)`): its opening
+   * shot, parked, would play later, under a visitor scrolling back up to
+   * it, its words long landed.
    */
   private begin(): void {
     this.waiting = false;
-    if (this.reduced) this.camera.settle();
+    if (this.reduced || this.startInPlace) this.camera.settle();
     else this.camera.arrive();
-    this.atmosphere.beginArrival();
+    if (!this.startInPlace) this.atmosphere.beginArrival();
     /* The rain arrives on the visit's clock (weather/motion.ts
        RAIN_MOTION.onset): the visit begins now. */
     this.rainTime = 0;
@@ -1111,6 +1167,7 @@ class Stage implements StageEngine {
 
   setReducedMotion(reduced: boolean): void {
     this.reduced = reduced;
+    this.camera.drift(!reduced);
     if (reduced) {
       this.camera.centre();
       this.camera.settle();
@@ -1157,6 +1214,8 @@ class Stage implements StageEngine {
     this.hand.dispose();
     this.water.dispose();
     this.rain.dispose();
+    this.breakPass?.dispose();
+    this.breakPass = null;
     if (this.wisps) gl.deleteTexture(this.wisps);
     gl.deleteTexture(this.stoneNoise);
     if (this.plates) deletePlates(gl, this.plates);
@@ -1202,7 +1261,7 @@ class Stage implements StageEngine {
     this.upscale = w / (this.sceneTarget?.width ?? w);
     /* The plant at the screen's own pixels where they are finer than the
        scene's (a 4K screen), except on the slowest tier. */
-    this.bloom.resize(this.sceneTarget?.width ?? w, this.sceneTarget?.height ?? h, this.cssW, this.cssH, w, h, this.tier < RENDER.tiers.length - 1);
+    this.bloom.resize(this.sceneTarget?.width ?? w, this.sceneTarget?.height ?? h, this.cssW, w, h, this.tier < RENDER.tiers.length - 1);
     this.stone.resize();
     this.lake.resize(this.sceneTarget?.width ?? w, this.sceneTarget?.height ?? h);
     this.hand.resize(this.sceneTarget?.width ?? w, this.sceneTarget?.height ?? h);
@@ -1345,6 +1404,7 @@ class Stage implements StageEngine {
       this.bloom.refit();
     }
     this.stillness.update(dt);
+    this.stepBreak();
     const tier = RENDER.tiers[this.tier];
     /* Once a drawn frame at most: a step longer than the frame would make
        the air move in jumps between frames. */
@@ -1417,6 +1477,7 @@ class Stage implements StageEngine {
       this.glowAge = 0;
     }
     this.drawFilm(camera);
+    this.drawBreak();
   }
 
   /* What the set's programs read this frame: one object, refilled. */
@@ -1472,26 +1533,30 @@ class Stage implements StageEngine {
        water all read them (water/ripples.ts). */
     f.handSlope = this.hand.render(f);
     f.handArea = this.hand.area;
+    /* The stone supersampled on the High tier only (stone/stone.ts). */
+    this.stone.supersample = this.tier === 0;
     this.stone.render(f);
     this.lake.render(f);
     const p = this.params;
     this.water.render(f, [p.lakeBurnHorizon, p.lakeBurnFoot, p.lakeBurnShape, p.lakeContrast], this.bloom, this.stone, this.lake);
     this.drawScene(f);
     /* The pollen's motes, into the scene's light (bloom/bloom.ts drawMotes). */
-    if (this.sceneTarget) this.bloom.drawMotes(camera, this.sceneTarget, this.colors);
-  }
+    if (this.sceneTarget) this.bloom.drawMotes(camera, this.sceneTarget, this.colors);  }
 
   /* The print curve's inverse, rebuilt only when the print changes. */
   private unprintKey = "";
   private unprintCache = new Float32Array(65);
-  /* The regrade's table, rebuilt only when its amount changes. */
+  /* The regrade's table (with the evening's dusk paper), rebuilt only when
+     either amount changes. */
   private regradeAmount = Number.NaN;
+  private regradeEvening = Number.NaN;
   private regradeCache = new Float32Array(65);
 
   private regrade(): Float32Array<ArrayBuffer> {
-    if (this.params.regrade !== this.regradeAmount) {
-      this.regradeCache = regradeTable(this.params.regrade);
+    if (this.params.regrade !== this.regradeAmount || this.params.evening !== this.regradeEvening) {
+      this.regradeCache = regradeTable(this.params.regrade, this.params.evening);
       this.regradeAmount = this.params.regrade;
+      this.regradeEvening = this.params.evening;
     }
     return this.regradeCache;
   }
@@ -1509,7 +1574,12 @@ class Stage implements StageEngine {
   /** The flowers' own pass (bloom/), which the scene pass reads. */
   private drawBloom(camera: CameraFrame): void {
     const p = this.params;
-    this.bloom.render(camera, this.colors, { light: [p.stoneTop, p.stoneAway, p.stoneToward] });
+    /* In the stone's own light, the evening's with it (stone/optics.ts
+       STONE.evening): they lie in it. */
+    const ev = STONE.evening;
+    this.bloom.render(camera, this.colors, {
+      light: [p.stoneTop * (1 + (ev.top - 1) * p.evening), p.stoneAway, p.stoneToward * (1 + (ev.toward - 1) * p.evening)],
+    });
   }
 
   /** The scene pass: the composite, over everything the set's own passes
@@ -1596,8 +1666,10 @@ class Stage implements StageEngine {
     gl.uniform1f(u.uHalation, p.halation);
     /* The stone in the same air: its block, to know where it shows. */
     const wrap = FILM.wrap;
-    gl.uniform4f(u.uStoneWrap, wrap.fringe * p.stoneWrap, wrap.veil * p.stoneWrap, wrap.grow, wrap.growInLake);
+    const wrapGain = p.stoneWrap * (1 + (FILM.evening.wrap - 1) * p.evening);
+    gl.uniform4f(u.uStoneWrap, wrap.fringe * wrapGain, wrap.veil * wrapGain, wrap.grow, wrap.growInLake);
     gl.uniform4f(u.uStonePlan, STONE.center[0], STONE.center[1], STONE.plan.across, STONE.plan.along);
+    setStoneTurn(gl, u, camera.turn);
     gl.uniform2f(u.uStoneSpan, -STONE.depth, STONE.top);
     gl.uniform4fv(u.uStoneBox, this.stone.extent(scene.width, scene.height, this.stoneBox));
     /* The fringe's narrow blur: the diffusion's quarter level (drawGlow). */
@@ -1610,16 +1682,33 @@ class Stage implements StageEngine {
     gl.uniform1f(u.uKnee, p.knee);
     gl.uniform1fv(u.uUnprint, this.unprint());
     const below = 1 - p.footFrom;
-    gl.uniform2f(u.uFoot, p.footFrom, p.footStops / (below * below));
+    /* The foot burns deeper at evening (FILM.evening.foot). */
+    const footStops = p.footStops + FILM.evening.foot * p.evening;
+    gl.uniform2f(u.uFoot, p.footFrom, footStops / (below * below));
     gl.uniform3f(u.uVignette, p.vignette, ...FILM.vignette.at);
     gl.uniform3f(u.uPaper, FILM.paper.black, p.paperWhite, p.paperGamma);
     gl.uniform1fv(u.uRegrade, this.regrade());
+    /* The evening's twilight arch (FILM.evening.arch). */
+    const arch = FILM.evening.arch;
+    gl.uniform4f(u.uArch, arch.stops * p.evening, arch.to, arch.at, arch.side);
+    gl.uniform1f(u.uArchFloor, arch.floor);
+    /* Its sky's fog masses (FILM.evening.sky), drifting on the mist's clock:
+       slowed to a quarter under reduced motion, as the fog's own drift is. */
+    const sky = FILM.evening.sky;
+    gl.uniform3f(u.uSky, sky.amount * p.evening, sky.size, -sky.drift * this.mistTime);
+    gl.uniform1f(u.uSkyShape, sky.shape);
+    bindTexture(gl, u.uSkyNoise, UNITS.stoneNoise, this.stoneNoise);
     gl.uniform4f(u.uGrain, p.grain, FILM.fps, this.time, FILM.grainSize);
-    /* The flowers' own print, and the cloth's (bloom/optics.ts BLOOM.print). */
+    /* The flowers' own print, and the cloth's (bloom/optics.ts BLOOM.print),
+       their whites on the evening's dusk paper as the frame under them is
+       (they are dodged after it: film.ts finish). */
     const fp = BLOOM.print;
-    gl.uniform3f(u.uFlowerPrint, fp.white, fp.rise, fp.amount);
+    const dodge = FILM.evening.dodge;
+    const rise = fp.rise + (dodge.rise - fp.rise) * p.evening;
+    const gain = 1 + (dodge.white - 1) * p.evening;
+    gl.uniform3f(u.uFlowerPrint, dusk(fp.white, p.evening) * gain, rise, fp.amount);
     gl.uniform2f(u.uFlowerTone, fp.from, fp.to);
-    gl.uniform3f(u.uClothPrint, fp.cloth.white, fp.cloth.from, fp.cloth.to);
+    gl.uniform3f(u.uClothPrint, dusk(fp.cloth.white, p.evening) * gain, fp.cloth.from, fp.cloth.to);
     this.bloom.bindFilm(u, UNITS.bloom);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     /* The rain, laid on the finished print as drops (weather/rain.ts). */
@@ -1783,16 +1872,68 @@ class Stage implements StageEngine {
        the water it must not cross its plan. */
     const below = Math.max(0, 1 - STONE.top / oy);
     const [sx, sz] = STONE.center;
-    const blocked = crossesPlan(ox + dx * t * below - sx, oz + dz * t * below - sz, wx - sx, wz - sz);
+    const blocked = crossesPlan(ox + dx * t * below - sx, oz + dz * t * below - sz, wx - sx, wz - sz, c.turn);
     if (wz - oz > HAND_RIPPLES.farthest || blocked) {
       this.ripples.lift();
       return;
     }
+    /* Its echoes thrown back off the faces as the stone stands. */
+    this.ripples.turnTo(c.turn);
     this.ripples.move(wx, wz, x, y, this.waterTime, performance.now());
   }
 
   pointerUp(): void {
     this.atmosphere.pointerUp();
+  }
+
+  /** The phone's tilt (stage/tilt.ts): a lean toward a point, −1…1 across
+   *  and up, where no pointer hovers. Never under reduced motion. */
+  tilt(nx: number, ny: number): void {
+    if (this.reduced) return;
+    this.camera.lean(nx, ny);
+  }
+
+  prepareBreak(): void {
+    this.breakAsked = true;
+  }
+
+  get canBreak(): boolean {
+    return this.breakPass !== null && !this.lost && !this.disposed;
+  }
+
+  breakFrom(read: () => FrameBreakFrame | null): void {
+    this.breakRead = read;
+  }
+
+  /* The break's code asked for once the scene has come up and the arrival
+     is over: never while the first visit's shaders compile, never over the
+     opening shot. */
+  private stepBreak(): void {
+    if (this.breakAsked && !this.breakMade && this.ready && !this.waiting && !this.calibration && !this.camera.arriving) {
+      this.breakMade = true;
+      const alive = () => !this.disposed && !this.lost;
+      import("../break/break")
+        .then(({ BreakPass }) => (alive() ? BreakPass.create(this.gl, this.vao, alive) : null))
+        .then((pass) => {
+          if (pass && alive()) this.breakPass = pass;
+          else pass?.dispose();
+        })
+        .catch((error: unknown) => {
+          /* No break: the word stands over a whole frame, as it did. */
+          console.warn(error);
+        });
+    }
+  }
+
+  /* Over the finished frame, round the word (or the last one, as it
+     mends). */
+  private drawBreak(): void {
+    const pass = this.breakPass;
+    const f = pass && this.breakRead ? this.breakRead() : null;
+    if (!pass || !f) return;
+    const { width, height } = this.options.canvas;
+    const at = (this.frameRect ??= this.options.frame.getBoundingClientRect());
+    pass.draw(f, at.left, at.top, width / this.cssW, width, height);
   }
 
   pointerLeave(): void {

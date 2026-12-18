@@ -63,7 +63,7 @@
   --color-hero-pollen: #EBD49B;
 
   /* ── The first paint ──
-   * The preloader's own ground (components/preloader: the user's #111111,
+   * The preloader's own ground (components/preloader: the night, #0A0A0A,
    * 2026-10-23): it stands on it, and the scene comes up out of it as the
    * preloader leaves (HeroSection, motion.ts ENTRANCE) — no seam between
    * them; the scene's own darkest is ~16. Black until then; the frame's own

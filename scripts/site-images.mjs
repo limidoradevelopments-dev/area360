@@ -1,8 +1,8 @@
 /**
  * ─── site-images ───
  *
- * The images the site is found by (2026-11-18, the first published
- * version), made from the site's own sources so they never drift from it:
+ * The images the site is found by, made from the site's own sources so
+ * they never drift from it:
  *
  *   THE ICONS — the user's mark (components/ui/MarkGlyph.tsx: its paths,
  *   read from the file, the one drawing) in white on the page's black:
@@ -16,10 +16,10 @@
  *
  *   THE SHARE CARD — app/opengraph-image.jpg, 1200 × 630 (the size every
  *   network shows whole), and its alt text: the scene's own still
- *   (public/hero/still), the hero's headline in its voice (Newsreader
- *   medium, the site's own file), the address top right as the contact is
- *   drawn (an amber arrow, an amber rule), the mark and the byline at the
- *   foot. Drawn by headless Chrome, so the type is the site's.
+ *   (public/hero/still), the headline in the site's title face (Nyght
+ *   Serif Light), the small words in the body's (Newsreader), the address
+ *   top right (an amber arrow, an amber rule), the mark and the byline at
+ *   the foot. Drawn by headless Chrome, so the type is the site's own.
  *
  * The words — the name, the role, the headline, the address — are read
  * from components/site/content.ts (Node reads TypeScript as it is).
@@ -106,7 +106,8 @@ console.log("site-images: icons written (favicon.ico, icon.png, apple-icon.png, 
 /* ── The share card ── */
 const CARD = { w: 1200, h: 630 };
 const dataUri = (file, type) => `data:${type};base64,${fs.readFileSync(at(file)).toString("base64")}`;
-const font = dataUri("public/fonts/newsreader/Newsreader-Medium.woff2", "font/woff2");
+const titleFont = dataUri("public/fonts/nyght-serif/NyghtSerif-Light.woff2", "font/woff2");
+const bodyFont = dataUri("public/fonts/newsreader/Newsreader-350.woff2", "font/woff2");
 const still = dataUri("public/hero/still/landscape-2094.webp", "image/webp");
 /* The headline is the share description's first sentence (one source),
    broken where the hero's narrow frame breaks it: after the comma. */
@@ -115,15 +116,16 @@ const [lineOne, lineTwo] = headline.split(/(?<=,)\s/);
 const host = new URL(SITE_URL).host;
 const markSvg = `<svg viewBox="0 0 66 47" fill="currentColor">${markPaths.map((d) => `<path d="${d}"/>`).join("")}</svg>`;
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: Card; src: url(${font}) format("woff2"); font-weight: 500; }
+@font-face { font-family: Title; src: url(${titleFont}) format("woff2"); font-weight: 300; }
+@font-face { font-family: Body; src: url(${bodyFont}) format("woff2"); font-weight: 350; }
 * { margin: 0; box-sizing: border-box; }
 html, body { width: ${CARD.w}px; height: ${CARD.h}px; background: ${NIGHT}; overflow: hidden; }
-body { position: relative; font-family: Card, serif; font-weight: 500; -webkit-font-smoothing: antialiased;
+body { position: relative; font-family: Body, serif; font-weight: 350; -webkit-font-smoothing: antialiased;
   background: url(${still}) 50% 50% / cover no-repeat; color: rgb(255 255 255 / 0.8); }
 /* A little of the night over the sky, so the words hold at a card's size. */
 body::before { content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to bottom, rgb(17 17 17 / 0.42), rgb(17 17 17 / 0) 46%, rgb(17 17 17 / 0) 72%, rgb(17 17 17 / 0.35)); }
-.headline { position: absolute; left: 48px; top: 40px; color: #fff; font-size: 58px; line-height: 64px; letter-spacing: -0.02em; }
+  background: linear-gradient(to bottom, rgb(10 10 10 / 0.42), rgb(10 10 10 / 0) 46%, rgb(10 10 10 / 0) 72%, rgb(10 10 10 / 0.35)); }
+.headline { position: absolute; left: 48px; top: 40px; color: #fff; font-family: Title, serif; font-weight: 300; font-size: 58px; line-height: 64px; letter-spacing: -0.02em; }
 .small { font-size: 16px; line-height: 22px; letter-spacing: -0.01em; text-transform: uppercase; }
 .address { position: absolute; right: 48px; top: 48px; display: flex; align-items: baseline; gap: 10px; padding-bottom: 6px;
   border-bottom: 1.5px solid #F2A500; }

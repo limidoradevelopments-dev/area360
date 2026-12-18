@@ -80,6 +80,26 @@
   /* The lead's last line box to the strip. */
   --space-eye-tag-word: var(--spacing-micro-8);
 
+  /* THE LETTERS' CUT (2026-11-29, the user, of the works' "WORKS": "our font
+   * weight is very light … make it exactly like this attached image"):
+   * Newsreader MEDIUM at its smallest optical size (6, the cut drawn for
+   * tiny type: heavier strokes, wider), as the image's capitals stand. Its
+   * file is asked for only once the tag is `ready` — the curtain lifted
+   * (EyeTag sets data-eye-tag-ready) — so its 60 KB never races the hero's
+   * first screen; until then the letters are the night on the night, the
+   * strip undrawn, and the cut they wait in is never seen. */
+  --font-eye-tag-weight: 500;
+  --font-eye-tag-variation: "opsz" 6;
+
+  /* THE BARE TAG'S TRACKING (the same day, the user: "the letter tracking
+   * is out of place"): a word alone is tracked as type is, each letter its
+   * own width and a quarter of an em between them (the image's: its ink 2
+   * px apart at a 10px capital's size, less the cut's side bearings),
+   * inside a micro-8 of strip either side — not centred in equal shares,
+   * where a W and an R stood unevenly apart. */
+  --tracking-eye-tag-bare: 0.24em;
+  --space-eye-tag-bare-pad: var(--spacing-micro-8);
+
   /* The narrow tag (a phone): its type, its strip, the lead to the strip,
    * the glint's bloom with the type. */
   --text-eye-tag-narrow: calc(var(--text-rhythm-5) * 1rem);
@@ -103,7 +123,6 @@
   color: var(--color-eye-tag);
   font-size: var(--text-eye-tag);
   line-height: var(--leading-eye-tag);
-  letter-spacing: var(--tracking-support);
 }
 
 /* The word: the strip's box, cut into one share a letter, each letter
@@ -152,9 +171,6 @@
   color: var(--color-eye-tag-letter);
   font-size: var(--text-eye-tag-letter);
   line-height: 1;
-  /* One letter alone in its share: tracking would only add space after
-   * it and pull it off its share's middle. */
-  letter-spacing: 0;
   text-align: center;
   text-transform: uppercase;
 }
@@ -169,6 +185,45 @@
     top: 0;
     text-box: trim-both cap alphabetic;
   }
+}
+
+/* The letters' cut, once the tag is ready (the head of this file); and
+ * with no scripting, at once. */
+[data-eye-tag][data-eye-tag-ready] [data-eye-tag-letter] {
+  font-weight: var(--font-eye-tag-weight);
+  font-variation-settings: var(--font-eye-tag-variation);
+}
+
+@media (scripting: none) {
+  [data-eye-tag-letter] {
+    font-weight: var(--font-eye-tag-weight);
+    font-variation-settings: var(--font-eye-tag-variation);
+  }
+}
+
+/* ── BARE ── (EyeTag with no lead: the word alone, 2026-11-28, the works'
+ * "WORKS"): nothing above the strip; the word TRACKED, each letter its own
+ * width, the tracking between them and a margin of strip either side (the
+ * head of this file), so the tag is as wide as its word. A section may set
+ * the strip taller on it (--size-eye-tag-strip). */
+[data-eye-tag][data-eye-tag-bare] [data-eye-tag-word] {
+  gap: var(--tracking-eye-tag-bare);
+  margin-top: 0;
+  padding-inline: var(--space-eye-tag-bare-pad);
+  font-size: var(--text-eye-tag-letter);
+}
+
+[data-eye-tag][data-eye-tag-bare] [data-eye-tag-letter] {
+  flex: none;
+  min-width: 0;
+}
+
+/* A bare tag of more than one word (the services' "WHAT I OFFER"): the
+ * space between them its face's own width, kept (alone in its box, it
+ * would collapse to nothing), and the tracking either side of it, as type
+ * spaces tracked capitals. */
+[data-eye-tag][data-eye-tag-bare] [data-eye-tag-space] {
+  white-space: pre;
 }
 
 /* ── NARROW, ON A PHONE ── (the head of this file). */

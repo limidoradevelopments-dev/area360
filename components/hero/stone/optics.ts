@@ -94,6 +94,32 @@ export const STONE = {
   /* `top`, `face`: the user's own values, 2026-10-20 (tuner). */
   sheen: { headOn: 0.04, grazing: 0.15, top: 1.19, face: 0.1 },
   /**
+   * AT EVENING (2026-11-26, stage/optics.ts FILM.evening; the user: "the
+   * middle monolith needs to catch the light … a part of this environment
+   * rather than a different element"). Multipliers on the afternoon's light
+   * above (and on the tuner's), taken as far as the evening is. At dusk the
+   * light left is a band low over the lake, down the channel behind the
+   * stone and to the open water's side; the zenith over it has gone dark.
+   * So the stone is lit as a thing backlit by the last of the sky:
+   *   `sheenTop`  the top is wet with the drizzle (weather/), and a wet
+   *               stone at the grazing angle it is seen at mirrors the
+   *               band over the horizon — the brightest light left — so its
+   *               sheen gathers more of it. Through the dusk paper alone the
+   *               top printed ~83, a grey card under the water behind it
+   *               (~109). At ×2.7 it printed ~123, above the water, and the
+   *               user found it "too much … match this to the environment";
+   *               at ×1.6 ~100 against the water's ~114: lit as the water
+   *               round it is, a little under it, as a rough wet stone is
+   *               beside a mirror.
+   *   `top`       its dome dimmer overhead, as the sky darkens (a tenth)
+   *   `toward`    the face toward the open water takes the low light across
+   *               the lake, ~33 against the other face's ~27 (through the
+   *               dusk paper alone 30 and 28: one dark slab, the corner
+   *               lost). The face away keeps its fog light (2026-11-06).
+   * Measured at 1920 on High (the scene alone, no words over it).
+   */
+  evening: { sheenTop: 1.6, top: 0.9, toward: 1.5 },
+  /**
    * THE GRANITE, at its true size (m), on a stone ~10 m away: one pixel of
    * a 1200×700 frame covers 6 mm of it, one of a 4K frame 2 mm. Each pattern
    * fades as it falls under a pixel, so it never aliases and resolves as the
@@ -140,6 +166,29 @@ export const STONE = {
    * (shaders/stone.ts hitStoneRound); the cloth and the flowers lie on the
    * sharp block too (bloom/shape.ts), and the 404's stone is this one. */
   edge: 0,
+  /**
+   * NOTHING IS CUT TRUE (2026-11-28, the user: the monolith "perfect", a
+   * subtle imperfection "to add a little bit of tension … a subtle
+   * smoothness"). A block left in a lake does not keep a mason's arris:
+   * weathering attacks an edge from two sides and a corner from three, so
+   * they round first (spheroidal weathering: the reason boulders end up
+   * round), and unevenly, as the grain lets go a crystal here and holds
+   * there. So its arrises are EASED in the light, never in the outline —
+   * `least` to `most` metres of radius, wandering along each edge over
+   * `over` metres (shaders/stone.ts stoneEased): at 10 m a centimetre is
+   * ~2.6 px at 1920, a band under the top's edge that turns up into the
+   * dome's light and a vertical corner that rolls from one face's tone into
+   * the other's instead of stepping. The outline stays the sharp block's
+   * (a centimetre's radius cuts it by 3 mm, under a pixel there), so the
+   * flowers, the cloth, the rings and the ripples still meet it as drawn.
+   * And no face is dead flat (`bow`, radians: the largest tilt of a face's
+   * broad undulation, `size` metres across; the top a quarter of it, seen
+   * at ~4° its sheen would swing with a face's), its light drifting by a
+   * few percent across it, as a dressed stone's does. The hero's only: the
+   * 404 sets its `stoneEase` param to 0, its ruin as sharp as the user
+   * asked on 2026-11-05.
+   */
+  ease: { least: 0.004, most: 0.013, over: 0.22, bow: 0.03, size: 0.35 },
   /* `dark` 0.5 → 0.65 (2026-10-29): the dark rosettes read as black
    * blotches beside the flecks; a dark lichen is a shade under the stone. */
   lichen: { size: 0.09, cover: 0.34, pale: 1.7, dark: 0.65 },

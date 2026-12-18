@@ -1,0 +1,242 @@
+/* ─── The frame break ───
+ *
+ * A main call to act breaks the frame round it while the hand is on it
+ * (ui/FrameBreak.tsx, ui/frameBreakCore.ts): the word and whatever is
+ * behind it, cut as the curtain cuts its words (preloader/surfacing.ts) —
+ * THROUGH THE WORD'S MIDDLE, the cuts running on across the frame: ONE CUT
+ * through a small word's centre, THREE through a large word — each stratum
+ * thrown sideways, pulse by pulse, and home.
+ *
+ *   THE WORD     three copies of it, each clipped to its stratum and moved
+ *                a little (a transform: its own throws, ui/motion.ts
+ *                FRAME_BREAK.letters), and a large word's soft double drifting
+ *                through: the link's own words made transparent while they
+ *                break (still read by a screen reader).
+ *   BEHIND IT    the backdrop layer, UNDER the word: three bands of the
+ *                frame, each an SVG filter as its backdrop filter, their
+ *                ends feathered into the whole frame; and a soft double
+ *                over them; and round them the frame's other pieces, a ring
+ *                a pulse (ui/frameBreakShards lays them). Only where no
+ *                surface behind draws the break itself (the hero's scene and
+ *                the closing portrait do).
+ *
+ * Nothing takes the pointer; nothing is laid out but while it breaks.
+ */
+:root {
+  /* A drawing in the picture: the print. */
+  --frame-break-unit: var(--print);
+  /* How far the break reaches round the word: across and up (the user:
+   * "not a bigger area, just average area around"; at 1920 ~370 × 135 px
+   * round the Contact). */
+  --size-frame-break-reach-x: calc(var(--frame-break-unit) * 8); /* 128px */
+  --size-frame-break-reach-y: calc(var(--frame-break-unit) * 3); /* 48px */
+  /* How much of a stratum's length each end fades over (hero/break mirrors
+   * it: FEATHER in break.ts). */
+  --size-frame-break-feather: 22%;
+  /* How much of the outer strata's height fades in toward the word, from
+   * the layer's top and foot (hero/break mirrors it: FADE in break.ts). */
+  --size-frame-break-fade: 70%;
+  /* The word's soft double: its blur (the curtain's mist double; ui/
+   * motion.ts FRAME_BREAK.echo.soft, the same 0.45 of the unit). */
+  --blur-frame-break-mist: calc(var(--frame-break-unit) * 0.45);
+  /* The face the cuts are laid from: a call to act in another face sets
+   * its own (tokens.css, the faces' metrics). */
+  --frame-break-ascent: var(--font-newsreader-ascent);
+  --frame-break-box: var(--font-newsreader-box);
+  --frame-break-cap: var(--font-newsreader-cap);
+  /* How far past its line, above and below, what breaks with the word
+   * reaches: its accents and descenders; more where something is drawn
+   * round it (the closing call's ring, cta.css). */
+  --frame-break-room: 0.5em;
+}
+
+/* THE CUTS, from the link's top, in its own type (1lh is its line, 1em its
+ * size), THROUGH THE WORD'S MIDDLE (2026-12-01, the user: "every time,
+ * everywhere, no matter size … cutting every word at its centre"): its cap
+ * height — the letters' body, baseline to capital — in three even slices,
+ * the middle stratum standing on the word's centre, the top one the upper
+ * third and what rises over it, the foot the lower third and what hangs
+ * under it. Laid at the x-height and the baseline (the curtain's
+ * reflection), they ran high through a capital word and under a lower-case
+ * one: the break read off the word's centre. In ems of the face, so at any
+ * size and in any face that names its cap height. */
+[data-frame-break],
+[data-frame-break-word] {
+  --frame-break-baseline: calc((1lh - 1em * var(--frame-break-box)) / 2 + 1em * var(--frame-break-ascent));
+  --frame-break-third: calc(1em * var(--frame-break-cap) / 3);
+  --frame-break-upper: calc(var(--frame-break-baseline) - 2 * var(--frame-break-third));
+  --frame-break-lower: calc(var(--frame-break-baseline) - var(--frame-break-third));
+  /* The middle stratum's height: between the two cuts. */
+  --frame-break-middle: var(--frame-break-third);
+}
+
+/* A SMALL WORD, ONE CUT, THROUGH ITS CENTRE (2026-12-01, the user: "for
+ * small buttons, it doesn't need to cut off three places. Only one is
+ * enough. Like cutting off center"): halfway up its capitals. Three strata
+ * of a 12 px word's capitals were slivers a few pixels tall. The two cuts
+ * meet there and the middle stratum is drawn 0 tall — laid out still, so a
+ * surface behind measures the cut from its top (frameBreakDrive), and with
+ * nothing in it to draw. */
+[data-frame-break][data-frame-break-cuts="1"],
+[data-frame-break-word][data-frame-break-cuts="1"] {
+  --frame-break-upper: calc(var(--frame-break-baseline) - 1.5 * var(--frame-break-third));
+  --frame-break-lower: var(--frame-break-upper);
+  --frame-break-middle: 0px;
+}
+
+[data-frame-break-filters] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ── Behind the word ── */
+
+[data-frame-break] {
+  position: absolute;
+  inset: calc(var(--size-frame-break-reach-y) * -1) calc(var(--size-frame-break-reach-x) * -1);
+  /* UNDER THE WORD'S COPIES by order alone (both positioned, the copies
+   * after it), over the link's own words (transparent while it breaks). A
+   * negative z-index would slip under any ground behind the link that is
+   * not positioned. */
+  display: none;
+  pointer-events: none;
+}
+
+[data-frame-break][data-live] {
+  display: block;
+}
+
+/* A surface behind draws it (frameBreakCore drawnBehind): the layer is
+ * laid out to be measured, never seen. */
+[data-frame-break][data-live="surface"] {
+  visibility: hidden;
+}
+
+[data-frame-break-stratum] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  mask-image: var(--frame-break-across);
+  mask-composite: intersect;
+  --frame-break-across: linear-gradient(90deg, transparent, #000 var(--size-frame-break-feather), #000 calc(100% - var(--size-frame-break-feather)), transparent);
+}
+
+/* THE OUTER STRATA FADE AWAY FROM THE WORD: the only cuts seen are the two
+ * through it; the layer's own top and foot, cut straight, read as a box. */
+[data-frame-break-stratum="cap"] {
+  top: 0;
+  height: calc(var(--size-frame-break-reach-y) + var(--frame-break-upper));
+  mask-image: var(--frame-break-across), linear-gradient(180deg, transparent, #000 var(--size-frame-break-fade));
+}
+
+/* ("x": the middle stratum, named when it was the x-height's.) */
+[data-frame-break-stratum="x"] {
+  top: calc(var(--size-frame-break-reach-y) + var(--frame-break-upper));
+  height: var(--frame-break-middle);
+}
+
+[data-frame-break-stratum="foot"] {
+  top: calc(var(--size-frame-break-reach-y) + var(--frame-break-lower));
+  bottom: 0;
+  mask-image: var(--frame-break-across), linear-gradient(0deg, transparent, #000 var(--size-frame-break-fade));
+}
+
+/* Its soft double, over the bands, faded out to the layer's edge. */
+[data-frame-break-echo] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  mask-image: radial-gradient(closest-side, #000 40%, transparent);
+}
+
+/* ONE OF THE FRAME'S OTHER PIECES: made, placed and cut by
+ * ui/frameBreakShards, past the layer's own box. */
+[data-frame-break-shard] {
+  position: absolute;
+  display: none;
+}
+
+/* WHILE IT BREAKS, OVER WHAT COMES AFTER IT: a backdrop filter is handed
+ * only what is painted before it, and the next row's name and its rule are
+ * painted later (the services). */
+[data-frame-breaking] {
+  z-index: 1;
+}
+
+/* ── The word ── */
+
+/* Its copies stand exactly on the link's own words (the link's text starts
+ * at its top left: a line in its mask). */
+[data-frame-break-word] {
+  position: absolute;
+  inset: 0;
+  display: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+[data-frame-breaking] > [data-frame-break-word] {
+  display: block;
+}
+
+/* The link's own words, transparent while they break: still there to be
+ * read, still where the copies stand. */
+[data-frame-breaking] > :not([data-frame-break], [data-frame-break-word], [data-frame-break-filters]) {
+  opacity: 0;
+}
+
+/* A stratum of the word: clipped above and below, never across (a copy
+ * thrown sideways stays whole); the word inside it at its own place. */
+[data-frame-break-cut] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: visible clip;
+}
+
+/* NO LAYERS OF THEIR OWN: on one (will-change) a copy snapped to the whole
+ * pixel while the word it stands on kept its fraction, and the word hopped
+ * a quarter pixel as each break began (measured: 0.23 CSS px); and the
+ * layers bought nothing (2026-11-27, the hero at Auto: 119 fps either way). */
+[data-frame-break-cut] > span,
+[data-frame-break-mist] {
+  position: absolute;
+  left: 0;
+}
+
+/* Room above the capitals' accents, and below the descenders. */
+[data-frame-break-cut="cap"] {
+  top: calc(var(--frame-break-room) * -1);
+  height: calc(var(--frame-break-upper) + var(--frame-break-room));
+}
+
+[data-frame-break-cut="cap"] > span {
+  top: var(--frame-break-room);
+}
+
+[data-frame-break-cut="x"] {
+  top: var(--frame-break-upper);
+  height: var(--frame-break-middle);
+}
+
+[data-frame-break-cut="x"] > span {
+  top: calc(var(--frame-break-upper) * -1);
+}
+
+[data-frame-break-cut="foot"] {
+  top: var(--frame-break-lower);
+  height: calc(var(--frame-break-baseline) - var(--frame-break-lower) + var(--frame-break-room));
+}
+
+[data-frame-break-cut="foot"] > span {
+  top: calc(var(--frame-break-lower) * -1);
+}
+
+/* A large word's soft double (the curtain's mist double). */
+[data-frame-break-mist] {
+  top: 0;
+  opacity: 0;
+  filter: blur(var(--blur-frame-break-mist));
+}

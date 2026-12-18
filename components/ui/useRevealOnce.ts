@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
+import { wasSeen } from "./sight";
+
 /**
  * ─── useRevealOnce ───
  *
@@ -34,8 +36,8 @@ export function useRevealOnce<T extends Element>(
     if (!element || revealed) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
+      (entries) => {
+        if (wasSeen(entries)) {
           setRevealed(true);
           observer.disconnect();
         }

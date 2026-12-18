@@ -4,94 +4,64 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 import { PERSON, SITE, SITE_URL } from "@/components/site/content";
 import { OPEN_GRAPH } from "@/components/site/metadata";
+import PreloaderOpening from "@/components/preloader/PreloaderOpening";
+import PageTurn from "@/components/ui/PageTurn";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import { cx } from "@/components/ui/cx";
 
 /**
- * The curtain's face: Cormorant Garamond, in its semibold and semibold
- * italic (2026-10-23, the user: "use Cormorant Garamond semibold and
- * semibold italic … remove other unnecessary fonts"). Two static cuts of
- * the Latin set, ~23 KB each, from Google Fonts (SIL Open Font License).
- * PRELOADED: the preloader's words are the first thing drawn. Since
- * 2026-11-14 the titles are the medium italic (below).
+ * THE FACES, each the Latin set as woff2, each under the SIL Open Font
+ * License, each its own family so it is fetched only when a text asks
+ * for it (tokens.css names them in the voices):
+ *
+ *   Nyght Serif Light     the titles: the h1 and every section's h2
+ *                         (Maksym Kobuzan)
+ *   Carattere             the script word in a title (Google Fonts)
+ *   Newsreader            every other word, at the two weights the site
+ *                         uses, each a file with its optical-size axis
+ *                         (6–72) and no other weight in it: 350, the body
+ *                         (tokens.css --font-body-weight), and 500 (Medium),
+ *                         the eye tag's letters alone, asked for only once
+ *                         the curtain has lifted (ui/eye-tag.css). Google
+ *                         Fonts cuts whole hundreds only, so the 350 is cut
+ *                         here from its variable file, kept as the source
+ *                         (assets/sources/fonts/newsreader, AGENTS.md
+ *                         Typography); the 500 is Google's own
+ *   Cormorant Garamond    the curtain's words (semibold, semibold italic)
+ *                         (Google Fonts)
+ *
+ * ONLY THE CURTAIN'S FACE IS PRELOADED: it is the first thing drawn. Every
+ * other word stands under the curtain for at least 3.2 s, asked for at the
+ * first layout and in long before it lifts; a preload would race the
+ * hero's shores for the first second.
  */
 const cormorant = localFont({
   src: [
-    {
-      path: "../public/fonts/cormorant/CormorantGaramond-SemiBold.woff2",
-      weight: "600",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/cormorant/CormorantGaramond-SemiBoldItalic.woff2",
-      weight: "600",
-      style: "italic",
-    },
+    { path: "../public/fonts/cormorant/CormorantGaramond-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../public/fonts/cormorant/CormorantGaramond-SemiBoldItalic.woff2", weight: "600", style: "italic" },
   ],
   display: "swap",
   variable: "--font-cormorant-garamond",
 });
 
-/**
- * The titles' face (2026-11-14, the user: the h1 and the h2 "font
- * medium", then the h2 "a bit more" lighter): Cormorant Garamond italic in
- * two static cuts of the Latin set, ~23 KB each, from Google Fonts (SIL
- * Open Font License; the same source as the semibold cuts, byte for
- * byte) — medium for the title (h1), regular for the section title (h2).
- * A FAMILY OF ITS OWN SO IT IS NOT PRELOADED (next/font preloads a family
- * whole): the hero's headline comes 1.2 s after the curtain lifts and the
- * works' title is a scroll away; asked for by them at the first layout,
- * the cuts are in long before, where a preload would race the hero's
- * shores for the first second, as Newsreader would (below). Read through
- * tokens.css --font-title and each voice's weight.
- */
-const cormorantTitle = localFont({
-  src: [
-    {
-      path: "../public/fonts/cormorant/CormorantGaramond-MediumItalic.woff2",
-      weight: "500",
-      style: "italic",
-    },
-    {
-      path: "../public/fonts/cormorant/CormorantGaramond-Italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
-  ],
+const nyght = localFont({
+  src: [{ path: "../public/fonts/nyght-serif/NyghtSerif-Light.woff2", weight: "300", style: "normal" }],
   display: "swap",
   preload: false,
-  variable: "--font-cormorant-title",
+  variable: "--font-nyght-serif",
 });
 
-/**
- * The body's face (2026-10-29, the user: "newsreader for body text, keep
- * the existing one for titles"): Newsreader regular, the Latin set from
- * Google Fonts (SIL Open Font License), ~57 KB. ONE FILE WITH ITS OPTICAL
- * SIZE AXIS (6–72): the browser takes the cut drawn for the size it sets —
- * at the UI's 12 px a sturdier, more open letter than the text cut
- * shrunk. NOT PRELOADED: the first screen's words read it (the header, the
- * hero's copy), but under the curtain, which stands at least 3.2 s; asked
- * for by them at the first layout, it is in long before the curtain lifts,
- * where a preload would race the hero's shores for the first second.
- *
- * AND ITS MEDIUM (2026-11-18, the user: every word over the hero and in
- * the header "medium"): the same family's 500, its own file with the same
- * optical-size axis (Google Fonts, OFL, ~61 KB; the weight fixed at 500).
- * A face is fetched only when a text asks for it: the home page asks for
- * the medium alone, a work's page and the 404 the regular.
- */
+const carattere = localFont({
+  src: [{ path: "../public/fonts/carattere/Carattere-Regular.woff2", weight: "400", style: "normal" }],
+  display: "swap",
+  preload: false,
+  variable: "--font-carattere",
+});
+
 const newsreader = localFont({
   src: [
-    {
-      path: "../public/fonts/newsreader/Newsreader-Regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/newsreader/Newsreader-Medium.woff2",
-      weight: "500",
-      style: "normal",
-    },
+    { path: "../public/fonts/newsreader/Newsreader-350.woff2", weight: "350", style: "normal" },
+    { path: "../public/fonts/newsreader/Newsreader-Medium.woff2", weight: "500", style: "normal" },
   ],
   display: "swap",
   preload: false,
@@ -99,21 +69,10 @@ const newsreader = localFont({
 });
 
 /**
- * THE SITE AS SEARCH ENGINES AND SHARE CARDS SEE IT (2026-11-18, the
- * user: "do everything for this one page project to make seo"), from the
- * site's identity (components/site): every page's defaults, which a page
- * narrows (app/page.tsx: its canonical address and its structured data).
- *
- *   metadataBase   the one address, so every URL below may be relative
- *   title          the home page's whole; a page's own title gets the
- *                  site's name after it
- *   robots         indexed, and a large image preview allowed (Discover,
- *                  the share-like results), the snippet unlimited
- *   openGraph,     the share card: the hero's words; its image is
- *   twitter        app/opengraph-image.jpg (Next writes its tags); X reads
- *                  the Open Graph tags where its own are missing
- *   icons          app/favicon.ico, icon.png, apple-icon.png (Next writes
- *                  their tags; scripts/site-images.mjs makes them)
+ * THE SITE AS SEARCH ENGINES AND SHARE CARDS SEE IT, from the site's
+ * identity (components/site): every page's defaults, which a page narrows
+ * (app/page.tsx: its canonical address and its structured data). The share
+ * image and the icons are files beside this one (scripts/site-images.mjs).
  */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -136,17 +95,15 @@ export const metadata: Metadata = {
     title: SITE.share.title,
     description: SITE.share.description,
   },
-  /* No number, address or mail on the page is a phone's to turn into a
-     link of its own: the contact is a link already. */
+  /* The contact is a link already: no number or address is a phone's to
+     turn into one. */
   formatDetection: { telephone: false, address: false, email: false },
 };
 
 /**
- * THE PHONE'S OWN EDGES. `cover` lays the page under a notch and the home
- * indicator, so the scene runs to the glass and env(safe-area-inset-*) is
- * real: without it every one of those reads 0, and the margin (theme.css)
- * and the header, byline and dock that keep clear of them do nothing. The
- * browser's own bars take the page's black (tokens.css --color-night).
+ * `cover` lays the page under a notch and the home indicator, so
+ * env(safe-area-inset-*) is real (without it every one reads 0); the
+ * browser's own bars take the page's black.
  */
 export const viewport: Viewport = {
   themeColor: SITE.night,
@@ -159,9 +116,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang={SITE.language} className={cx(cormorant.variable, cormorantTitle.variable, newsreader.variable)}>
+    <html
+      lang={SITE.language}
+      className={cx(cormorant.variable, nyght.variable, carattere.variable, newsreader.variable)}
+    >
       <body className="min-h-dvh flex flex-col antialiased bg-night text-foreground">
-        <SmoothScroll>{children}</SmoothScroll>
+        {/* Where the home page opens: first, as the document is parsed
+            (preloader/opening.ts; nothing on any other page). */}
+        <PreloaderOpening />
+        {/* Pages turn without a reload (ui/turning.ts): the layout stays,
+            the page under it is swapped beneath its veil. */}
+        <SmoothScroll>
+          {children}
+          <PageTurn />
+        </SmoothScroll>
       </body>
     </html>
   );

@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 
 import FilmGrain from "@/components/ui/FilmGrain";
 import { WorkDetailSection } from "@/components/work-detail";
-import { nextWork, WORKS, workBySlug } from "@/components/works/content";
+import { nextWork, WORKS_WITH_PAGES, workBySlug } from "@/components/works/content";
 
 /**
- * A work's page, one for every work in components/works/content.ts, made
- * at the build (a static export: out/works/<slug>.html). Composition only.
+ * A work's page, one for every work in components/works/content.ts that
+ * has one (not a work still to come: `soon`), made at the build (a static
+ * export: out/works/<slug>.html). Composition only.
  *
  * ONLY THE WORKS LISTED: a slug the list does not have is the 404, never
  * a page made on request (a static export has no server to make one).
@@ -15,7 +16,7 @@ import { nextWork, WORKS, workBySlug } from "@/components/works/content";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return WORKS.map((work) => ({ slug: work.slug }));
+  return WORKS_WITH_PAGES.map((work) => ({ slug: work.slug }));
 }
 
 interface WorkPageProps {
@@ -25,10 +26,9 @@ interface WorkPageProps {
 export async function generateMetadata({ params }: WorkPageProps): Promise<Metadata> {
   const work = workBySlug((await params).slug);
   if (!work) return {};
-  /* NOT INDEXED YET (2026-11-18): the first published version is the home
-     page alone; the works' pages are placeholders, linked from nowhere.
-     Followed, so a crawler that finds one still reaches the home page. */
-  return { title: work.title, description: work.about ?? work.scope, robots: { index: false, follow: true } };
+  /* NOT INDEXED YET: the works' pages are placeholders. Followed, so a
+     crawler that finds one still reaches the home page. */
+  return { title: work.title, description: work.about ?? work.scope.join(" / "), robots: { index: false, follow: true } };
 }
 
 export default async function WorkPage({ params }: WorkPageProps) {

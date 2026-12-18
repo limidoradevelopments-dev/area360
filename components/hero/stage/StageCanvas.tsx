@@ -3,11 +3,14 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { ComponentType } from "react";
 
+import { addFrameBreakSurface, FRAME_BREAK_LAYER, frameBreakSurface, hoversFinely } from "@/components/ui/frameBreakCore";
 import { renderQuality, type QualityChoice, type QualityLevel } from "@/components/ui/renderQuality";
+import { isSeen } from "@/components/ui/sight";
 
 import { followDescent } from "../descent";
 import { DESCENT_FADE } from "../motion";
 import type { StageEngine, StageEngineOptions } from "./engine";
+import type { followTilt } from "./tilt";
 
 /**
  * ─── StageCanvas ───
@@ -152,9 +155,24 @@ function relayed(relay: Relay): Handlers {
   return { onFirstFrame: relay.onFirstFrame, onProgress: relay.onProgress, onLost: relay.onLost, onTier: relay.onTier };
 }
 
+/**
+ * The page stands past the scene as it starts — the curtain lifted onto a
+ * section below the hero (preloader/opening.ts) — its light already gone
+ * on the descent (DESCENT_FADE.to, as descent.ts measures it). Read once,
+ * from layout, as it starts: the scroll the curtain just made has not
+ * reached the descent's listener yet. The scene then starts in place.
+ */
+function standsPast(section: Element): boolean {
+  const box = section.getBoundingClientRect();
+  return -box.top >= DESCENT_FADE.to * Math.max(1, box.height);
+}
+
 export default function StageCanvas({ reducedMotion, started, onReady, onProgress, onUnavailable }: StageCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<StageEngine | null>(null);
+  /* Whether the scene is seen, re-read when reduced motion changes (the
+     phone's tilt follows it). */
+  const syncRef = useRef<(() => void) | null>(null);
   const [tuner, setTuner] = useState<Tuner | null>(null);
 
   const ready = useEffectEvent(() => onReady());
@@ -184,8 +202,18 @@ export default function StageCanvas({ reducedMotion, started, onReady, onProgres
     let descent = 0;
     let dark = false;
 
-    const syncVisibility = () =>
-      engine?.setVisible(onScreen && !dark && document.visibilityState === "visible");
+    /* The phone's tilt (stage/tilt.ts), once the engine is here. */
+    let tilt: ReturnType<typeof followTilt> | null = null;
+    /* The scene as the surface that draws a call to act's frame break. */
+    let stopBreaks: (() => void) | null = null;
+    const syncVisibility = () => {
+      const seen = onScreen && !dark && document.visibilityState === "visible";
+      engine?.setVisible(seen);
+      /* The sensor only while the scene is seen, and never under reduced
+         motion. */
+      tilt?.setActive(seen && !startsReduced());
+    };
+    syncRef.current = syncVisibility;
     /* Under reduced motion the camera stays where it stands; only the light
        goes (HeroSection). */
     const sendDescent = () => engine?.setDescent(startsReduced() ? 0 : descent);
@@ -242,7 +270,30 @@ export default function StageCanvas({ reducedMotion, started, onReady, onProgres
       }
       engineRef.current = engine;
       followQuality(engine);
-      if (startedNow()) engine.start();
+      /* THE PHONE'S TILT, asked for only where no pointer hovers (a
+         desktop never downloads it), once the engine is here. */
+      if (window.matchMedia("(hover: none)").matches) {
+        const live = engine;
+        import("./tilt").then(({ followTilt: follow }) => {
+          if (cancelled) return;
+          tilt = follow(live, frame);
+          syncVisibility();
+        }).catch(() => {
+          /* No tilt: the scene stands as it did. */
+        });
+      }
+      /* A CALL TO ACT OVER THE SCENE BREAKS THE FRAME (ui/FrameBreak):
+         the word is the page's to break, the scene behind it the scene's
+         own (break/), in every browser — its program made after the
+         arrival, only where a pointer hovers and a call to act stands
+         over the scene. Registered as the surface that draws it. */
+      if (hoversFinely() && section.querySelector(FRAME_BREAK_LAYER)) {
+        const live = engine;
+        live.breakFrom(() => frameBreakSurface.current);
+        live.prepareBreak();
+        stopBreaks = addFrameBreakSurface({ holds: (link) => section.contains(link), ready: () => live.canBreak });
+      }
+      if (startedNow()) engine.start(standsPast(section));
       sendDescent();
       syncVisibility();
 
@@ -279,6 +330,12 @@ export default function StageCanvas({ reducedMotion, started, onReady, onProgres
       engine?.pointerMove(event.clientX, event.clientY, event.pointerType);
     };
     const up = () => engine?.pointerUp();
+    /* LEAVING THE SECTION, NOT THE SCENE: the words over the scene (the
+       contact) are not in the scene's box, and a hand moving onto them
+       counted as leaving it — the camera swung back to the middle under a
+       hand that had only reached for the link, the whole frame moving
+       while the frame broke round it. Over its own words the hand is
+       still over the scene: the camera holds where it was. */
     const leave = () => engine?.pointerLeave();
     /* A long press on touch is warmth in the fog, not a request for a menu.
        A right click still gets its menu. */
@@ -297,7 +354,7 @@ export default function StageCanvas({ reducedMotion, started, onReady, onProgres
     frame.addEventListener("pointermove", move, { passive: true });
     frame.addEventListener("pointerup", up);
     frame.addEventListener("pointercancel", up);
-    frame.addEventListener("pointerleave", leave);
+    section.addEventListener("pointerleave", leave);
     frame.addEventListener("contextmenu", menu);
     window.addEventListener("scroll", activity, { passive: true });
     window.addEventListener("keydown", activity);
@@ -311,8 +368,8 @@ export default function StageCanvas({ reducedMotion, started, onReady, onProgres
 
     /* The scene is pinned and always "on screen": whether it is seen is
        the section's (it scrolls) and the descent's (it goes dark first). */
-    const intersection = new IntersectionObserver(([entry]) => {
-      onScreen = entry?.isIntersecting ?? true;
+    const intersection = new IntersectionObserver((entries) => {
+      onScreen = isSeen(entries);
       syncVisibility();
     });
     intersection.observe(section);
@@ -335,12 +392,15 @@ export default function StageCanvas({ reducedMotion, started, onReady, onProgres
       frame.removeEventListener("pointermove", move);
       frame.removeEventListener("pointerup", up);
       frame.removeEventListener("pointercancel", up);
-      frame.removeEventListener("pointerleave", leave);
+      section.removeEventListener("pointerleave", leave);
       frame.removeEventListener("contextmenu", menu);
       window.removeEventListener("scroll", activity);
       window.removeEventListener("keydown", activity);
       document.removeEventListener("visibilitychange", syncVisibility);
       stopDescent();
+      tilt?.stop();
+      stopBreaks?.();
+      syncRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
       window.clearTimeout(resizeTimer);
@@ -357,12 +417,14 @@ export default function StageCanvas({ reducedMotion, started, onReady, onProgres
 
   useEffect(() => {
     engineRef.current?.setReducedMotion(reducedMotion);
+    syncRef.current?.();
     /* Calm: the camera back where it stands; the next scroll says the rest. */
     if (reducedMotion) engineRef.current?.setDescent(0);
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (started) engineRef.current?.start();
+    const section = canvasRef.current?.closest("section");
+    if (started && section) engineRef.current?.start(standsPast(section));
   }, [started]);
 
   return (

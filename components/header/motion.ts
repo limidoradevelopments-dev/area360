@@ -6,32 +6,37 @@
  * main thread's busiest.
  */
 
-import { LINE_DROP, REVEAL_EASE_CSS, WIPE_EASE_CSS } from "@/components/ui/motion";
+import { LINE_DROP, REVEAL_EASE_CSS, SETTLE_EASE_CSS } from "@/components/ui/motion";
 import { STAGE_CUES } from "@/components/ui/stageCues";
 
 export const HEADER_ENTRANCE = {
-  ease: REVEAL_EASE_CSS,
-  /* The line comes DOWN into its mask from above it (the user,
-   * 2026-10-30: "top to bottom"; ui/motion.ts LINE_DROP). */
+  /* An arrival: it settles (ui/rhythm.ts SETTLE). */
+  ease: SETTLE_EASE_CSS,
+  /* Every line comes DOWN into its mask from above (ui/motion.ts LINE_DROP). */
   line: LINE_DROP,
-
-  /* THE CHROME WAITS FOR THE SHOT. Seconds after the curtain begins to lift
-   * (StageReveal): the stone first, the statement as the place settles,
-   * and near the end of the opening shot the frame's chrome
-   * (ui/stageCues.ts). The contact stands at the far right of the top row,
-   * so it comes as the end of the row's wavefront does (hero/copy/motion.ts
-   * `band`: its 0.24 s across the lists and the place, and a little more
-   * for the columns past them). */
-  at: STAGE_CUES.chrome.top + 0.3,
-
-  /* THE RULE UNDER IT is drawn in from the left with the house's wipe once
-   * the word is most of the way down: the line underlines what has
-   * arrived, never an empty place. */
-  rule: { after: 0.5, seconds: 0.9, ease: WIPE_EASE_CSS },
+  /* The first of the chrome, near the end of the hero's opening shot
+   * (ui/stageCues.ts). */
+  at: STAGE_CUES.chrome.top,
+  /* In reading order across the grid; tighter than a headline's 0.1, or
+   * its eleven small lines would still be arriving after the foot. */
+  stagger: 0.04,
 } as const;
 
-/** Reduced motion: no travel, a short fade (the scene's own, hero/motion.ts
- *  REDUCED). The rule fades in with the word. */
+/** Reduced motion: no travel, a short fade. */
 export const HEADER_REDUCED = {
   fadeSeconds: 0.4,
+} as const;
+
+/**
+ * THE PHONE'S MENU (SiteHeader). Open: the night comes in over the page
+ * and the words drop into place, the nav first; shut: it goes, faster —
+ * a dismissal should not hold the eye.
+ */
+export const MENU = {
+  open: { seconds: 0.35, ease: REVEAL_EASE_CSS },
+  close: { seconds: 0.2, ease: "cubic-bezier(0.4, 0, 1, 1)" },
+  /* The first word's drop after the night starts coming in, and the rest
+   * after it, down the menu. */
+  lineAt: 0.12,
+  stagger: 0.05,
 } as const;

@@ -14,7 +14,7 @@
  * every offset and blur scaled with it (4/9), its colours and strengths
  * as given, so it is the same bump, smaller. Its gradient's stops both
  * stood at 1, so it drew one colour, #101010: that colour is written. It
- * is the night's own bump: drawn for #111111, every ground it stands on.
+ * is the night's own bump: drawn for the night (#111111 then; #0A0A0A since 2026-11-29), every ground it stands on.
  *
  * A ROW OF WHOLE DOTS AT ANY WIDTH, WITH NO SCRIPT AND NO ELEMENT A DOT:
  * one background, a tile a dot and its gap wide (the dot centred in it),

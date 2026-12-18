@@ -4,8 +4,9 @@
  * Linear radiance in, display values out: exposure, the sRGB encode, the
  * print curve with its toe and shoulder, then — on the print, as filters
  * over a print are — the foot's burn and the burn toward the rim — the
- * paper it is printed on, the user's regrade of it, and grain.
- * The order is the order a real frame goes through them.
+ * paper it is printed on, the user's regrade of it with the evening's dusk
+ * paper, the twilight arch over the sky (stage/optics.ts FILM.evening), and
+ * grain. The order is the order a real frame goes through them.
  *
  * `undevelop` runs it backwards for the one thing that is ALREADY a print:
  * the backdrop photograph, which the scene pass reads (shaders/backdrop.ts).
@@ -72,8 +73,12 @@ uniform vec3 uVignette;
 /* the afternoon paper (stage/optics.ts FILM.paper): black, white, gamma */
 uniform vec3 uPaper;
 /* the user's regrade (stage/optics.ts FILM.regrade): the print value i/64
-   → theirs (engine.ts regradeTable) */
+   → theirs (engine.ts regradeTable), and the evening's dusk paper after it
+   (FILM.evening.curve), composed into the one table */
 uniform float uRegrade[65];
+/* the twilight arch's floor: the print's deep charcoal, under which it
+   darkens nothing (FILM.evening.arch.floor) */
+uniform float uArchFloor;
 /* grain amount, grain fps, time, grain size (CSS px) */
 uniform vec4 uGrain;
 
@@ -105,8 +110,9 @@ float regrade(float v) {
 /* \`px\` is this pixel in CSS px, so the grain has the same size on every
    screen: it belongs to the film, not to the display. \`flower\`: the
    flowers' (or the cloth's) own print value, and how much of this pixel takes it
-   (bloom/optics.ts BLOOM.print; stage/shaders/post.ts). */
-vec3 finish(vec3 c, vec2 uv, vec2 px, vec2 flower) {
+   (bloom/optics.ts BLOOM.print; stage/shaders/post.ts). \`dusk\`: the
+   twilight arch's stops over this pixel (post.ts archStops). */
+vec3 finish(vec3 c, vec2 uv, vec2 px, vec2 flower, float dusk) {
   float fromTop = 1.0 - uv.y;
   float below = max(fromTop - uFoot.x, 0.0);
   c *= exp2(-uFoot.y * below * below);
@@ -120,6 +126,10 @@ vec3 finish(vec3 c, vec2 uv, vec2 px, vec2 flower) {
      colors inside the photograph"): a silver print. The flowers' colours
      and their pollen's gold come out as their own greys. */
   c = vec3(dot(c, vec3(0.2126, 0.7152, 0.0722)));
+  /* THE TWILIGHT ARCH (stage/optics.ts FILM.evening.arch): the sky darker
+     the higher it stands, over the print's charcoal floor — a window over
+     the sky, after the regrade, whose flat top would swallow it before. */
+  c -= (1.0 - exp2(-dusk)) * max(c - uArchFloor, 0.0);
   /* The flowers' and the cloth's whites, dodged (the rain is laid on
      after, as drops: weather/rain.ts). */
   c = mix(c, vec3(flower.x), flower.y);

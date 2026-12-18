@@ -24,7 +24,7 @@ import { LINE_DROP, PRESS_EASE_CSS, REVEAL_EASE_CSS, WIPE_EASE_CSS } from "@/com
  * card entrance, ui/floatCards), a row at a time.
  */
 export const WORK_ENTRANCE = {
-  line: { ...LINE_DROP, easing: REVEAL_EASE_CSS },
+  line: LINE_DROP,
   /** Line to line down the panel: quicker than a paragraph's 0.08, the
    *  panel is many short lines and should read as one fall. */
   lineStagger: 0.05,
@@ -43,6 +43,15 @@ export const WORK_ENTRANCE = {
   cardStagger: 0.1,
   /** The first pictures wait for the panel's first lines. */
   firstCardAt: 0.2,
+  /**
+   * ARRIVED AT BY A PAGE TURN (ui/turning.ts: a card, the foot's way on, no
+   * reload), everything above waits this long: the night over the page is
+   * still lifting (its tide, 0.8 s, gathers slowly), and a line dropped at
+   * once would be half landed before it is seen. A hand note: the first
+   * lines are half in as the night is two-thirds gone. On a load there is
+   * no night to lift, and nothing waits.
+   */
+  turned: 0.25,
 } as const;
 
 /** Reduced motion (respectReducedMotion): lines, rules and pictures fade,

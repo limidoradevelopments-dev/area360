@@ -9,11 +9,34 @@
 #                   scripts that make the images (backdrop.json,
 #                   still.json, mist.json). Never change an image here
 #                   without re-running its script.
+#   /process/bloom/frames.webp, flow.webp, shape.webp
+#                   the process's flower, read with ?v=<content version>
+#                   (components/process/bloom/bloom.json, npm run
+#                   process-bloom). Its still is not: it keeps the default.
+#   /media/works/*  the works' pictures, every width of each, read with
+#                   ?v=<content version> (components/works/pictures.json,
+#                   npm run work-images). NEVER /works/*: the works' pages
+#                   are /works/<slug>, and their folder holds the payloads
+#                   Next reads to turn to them without a reload
+#                   (out/works/<slug>/__next.*.txt, not versioned): they
+#                   keep the default, as every page's do.
 #   /_next/static/* Next's hashed chunks, stylesheets and fonts.
 # Everything else (the HTML, /settings/, the favicon) keeps the host's
 # default, so a deploy is seen on the next visit.
 
 /hero/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/process/bloom/frames.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/process/bloom/flow.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/process/bloom/shape.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/works/*
   Cache-Control: public, max-age=31536000, immutable
 
 /_next/static/*

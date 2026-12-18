@@ -1,0 +1,494 @@
+/* ─── About · the about page (components/about) ───
+ *
+ * The user's 1920 frame (2026-12-17), drawn as a 1920 window draws the
+ * site (its nav's words are the support voice's 12px there: its px ÷ 1.2
+ * are the artboard's), landed on the systems:
+ *
+ *   THE FIRST SCREEN  the moth's surface (public/about/hero-bg.jpeg) a
+ *                     screen tall, falling to the night at its foot. On the
+ *                     left the moth at rest, in the middle of columns 1–6,
+ *                     a little under the screen's middle. On column 9, from
+ *                     the home hero's own line (39.75% of the height), the
+ *                     self-portrait a column wide, "I'm Kavi…" (the h1, the
+ *                     lead) a step under it, and two notes in the copy, on
+ *                     columns 9–10 and 11–12, on one first baseline; the
+ *                     year at the right margin, its capitals on the
+ *                     portrait's top. At the foot, on the foot's baseline,
+ *                     "Scroll down" at the margin and the portrait's caption
+ *                     on column 9. Every small word the support voice.
+ *   THE STATEMENT     one paragraph in the statement's voice across the
+ *                     margins, its first line from the axis (column 7): a
+ *                     hanging start. The sections' own gap under the first
+ *                     screen.
+ *   HOW I WORK        a ledger (ui/Ledger): a rule, the label at the margin,
+ *                     two paragraphs in the lead on columns 7–10, the label
+ *                     and the first line on one baseline.
+ *   THE QUESTIONS     a ledger whose rule is its first row's: the label on
+ *                     the first question's baseline, the list on columns
+ *                     7–12 (components/faq).
+ *
+ * The moth and the portrait are looked at: the print (--about-unit). The
+ * tablet keeps the picture: the right-hand block on the axis (its columns
+ * are too narrow at column 9), the moth no wider than columns 1–6. A phone
+ * stacks it: the moth above, the portrait and the year, the intro, the
+ * notes on two columns each, the foot. */
+:root {
+  --about-unit: var(--print);
+
+  /* ── The first screen ── */
+  --size-about-hero: 100svh;
+  /* The first line: the home hero's share of the height (copy.css
+   * --space-hero-baseline), here the portrait's top. */
+  --space-about-line: calc(var(--size-about-hero) * 0.3975);
+  /* The self-portrait, a column wide, a little taller than wide (the
+   * frame's ~133 × 154 at 1920). */
+  --size-about-portrait-aspect: 6 / 7;
+  --grid-about-portrait: 9 / span 1;
+  --grid-about-intro: 9 / -1;
+  --grid-about-note-left: 9 / span 2;
+  --grid-about-note-right: 11 / span 2;
+  --grid-about-caption: 9 / -1;
+
+  /* The portrait's foot to the intro's capitals (the works' picture to its
+   * name: micro 20); the intro's last baseline to the notes' capitals (the
+   * frame's ~49 of the artboard); a note's paragraphs apart (the frame's
+   * ~12); the least room over the foot. */
+  --space-about-portrait-drop: var(--spacing-micro-20);
+  --space-about-notes-drop: var(--spacing-rhythm-48);
+  --space-about-note-gap: var(--spacing-micro-12);
+  --space-about-foot-room: var(--spacing-rhythm-64);
+
+  /* THE MOTH: the mark's box, a little smaller than the frame draws it (the
+   * user: "make it a bit small"): 33 units across (634px at 1920), never
+   * wider than columns 1–6; its middle a little under the screen's (the
+   * frame's ~48% of the height). */
+  --size-about-moth: min(calc(var(--about-unit) * 33), calc(6 * var(--size-grid-pitch) - var(--spacing-gutter)));
+  --size-about-moth-aspect: 749 / 560;
+  --space-about-moth-middle: calc(var(--size-about-hero) * 0.47);
+  /* Its canvas past the box each way (moth/optics.ts MOTH_LOOK.margin). */
+  --size-about-moth-margin: 0.22;
+
+  /* The surface falls to the night over its last part, whatever the crop. */
+  --gradient-about-surface: linear-gradient(to bottom, transparent 62%, var(--color-night) 100%);
+
+  /* ── The voices ── */
+  --text-about-intro: var(--text-lead);
+  --leading-about-intro: var(--leading-lead);
+  --tracking-about-intro: var(--tracking-lead);
+  --color-about-intro: var(--color-lead);
+  --text-about-small: var(--text-support);
+  --leading-about-small: var(--leading-support);
+  --tracking-about-small: var(--tracking-support);
+  --color-about-small: var(--color-on-night-soft);
+
+  /* Heads (box top → capitals) and feet (last baseline → box foot), from
+   * Newsreader's metrics (tokens.css). */
+  --space-about-intro-cap: calc(var(--text-about-intro) * ((var(--leading-about-intro) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-about-intro-foot: calc(var(--text-about-intro) * (var(--font-newsreader-descent) + (var(--leading-about-intro) - var(--font-newsreader-box)) / 2));
+  --space-about-copy-cap: calc(var(--text-copy) * ((var(--leading-copy) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-about-small-cap: calc(var(--text-about-small) * ((var(--leading-about-small) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-about-small-foot: calc(var(--text-about-small) * (var(--font-newsreader-descent) + (var(--leading-about-small) - var(--font-newsreader-box)) / 2));
+
+  /* ── The statement ── its first line from the axis: column 7, six
+   * columns in (column 2 on a phone). Under the first screen, the sections'
+   * one gap: the foot's line is the screen's last thing. */
+  --about-statement-indent: 6;
+  --space-about-statement-top: calc(var(--space-section-end) - var(--space-edge-foot) + var(--space-section-top));
+  --space-about-statement-cap: calc(var(--text-statement) * ((var(--leading-statement) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-about-statement-foot: calc(var(--text-statement) * (var(--font-newsreader-descent) + (var(--leading-statement) - var(--font-newsreader-box)) / 2));
+
+  /* ── How I work ── its rule a step under the statement's last baseline
+   * (the frame's ~162), its paragraphs' capitals under the rule (the
+   * frame's ~43) on columns 7–10, a step apart. */
+  --space-about-work-top: var(--spacing-rhythm-160);
+  --space-about-work-drop: var(--spacing-rhythm-40);
+  --size-about-work: calc(4 * var(--size-grid-pitch) - var(--spacing-gutter));
+  --space-about-work-gap: var(--spacing-micro-16);
+
+  /* ── The questions ── their rule a step under how the work is done (the
+   * frame's ~90), the page's end the sections' own. */
+  --space-about-faq-top: var(--spacing-rhythm-96);
+}
+
+@media (max-width: 1279.98px) {
+  :root {
+    --grid-about-portrait: 7 / span 2;
+    --grid-about-intro: 7 / -1;
+    --grid-about-note-left: 7 / span 3;
+    --grid-about-note-right: 10 / span 3;
+    --grid-about-caption: 7 / -1;
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    /* The portrait two of four columns, the intro and the foot across,
+     * the notes two each (the frame's 2 + 2, the axis column 2). */
+    --grid-about-portrait: 1 / span 2;
+    --grid-about-intro: 1 / -1;
+    --grid-about-note-left: 1 / span 2;
+    --grid-about-note-right: 3 / span 2;
+    /* The caption against the right margin: at 320 it is wider than the
+     * last two columns. */
+    --grid-about-caption: 2 / -1;
+    --space-about-portrait-drop: var(--spacing-micro-16);
+    /* The moth across the page, under the header. */
+    --size-about-moth: calc(100cqi * 0.92);
+    --space-about-moth-top: var(--spacing-rhythm-128);
+    --space-about-moth-foot: var(--spacing-rhythm-96);
+    --about-statement-indent: 1;
+    --size-about-work: 100%;
+  }
+}
+
+/* ═══════════════════════════ THE FIRST SCREEN ═══════════════════════════ */
+
+[data-about-hero] {
+  position: relative;
+  container-type: inline-size;
+  min-height: var(--size-about-hero);
+  padding-inline: var(--spacing-margin);
+  overflow: clip;
+}
+
+/* THE SURFACE, behind everything: covering the screen, falling to the
+ * night. Its light comes up out of the night as the page arrives
+ * (AboutHeroSection): until then the night (no scripting: whole). */
+[data-about-surface] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-about-surface] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 40%;
+}
+
+[data-about-surface]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-about-surface);
+}
+
+/* ── THE MOTH ── the mark's box, in the middle of columns 1–6, a little
+ * under the screen's middle; its canvas over it and a margin round it. */
+[data-about-moth] {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--spacing-margin) + (6 * var(--size-grid-pitch) - var(--spacing-gutter) - var(--size-about-moth)) / 2);
+  top: calc(var(--space-about-moth-middle) - var(--size-about-moth) / (var(--size-about-moth-aspect)) / 2);
+  width: var(--size-about-moth);
+  aspect-ratio: var(--size-about-moth-aspect);
+  pointer-events: none;
+}
+
+[data-about-moth-canvas] {
+  position: absolute;
+  inset: calc(var(--size-about-moth) * var(--size-about-moth-margin) * -1);
+  width: calc(100% + 2 * var(--size-about-moth) * var(--size-about-moth-margin));
+  height: calc(100% + 2 * var(--size-about-moth) * var(--size-about-moth-margin));
+}
+
+/* The face its letters are drawn in: the copy's, unseen. */
+[data-about-moth-type] {
+  position: absolute;
+  visibility: hidden;
+  font-size: var(--text-copy);
+  line-height: var(--leading-copy);
+  letter-spacing: var(--tracking-copy);
+  font-variation-settings: var(--font-copy-variation);
+  font-variant-ligatures: var(--font-copy-ligatures);
+  white-space: nowrap;
+}
+
+/* NO MOTH TO DRAW (no WebGL2, a lost context, no scripting): the mark's own
+ * drawing in its box, at the copy's light, turned as the moth rests. */
+[data-about-moth-still] {
+  position: absolute;
+  inset: 12% 8%;
+  display: none;
+  color: var(--color-on-night-soft);
+  transform: rotate(-16deg);
+}
+
+[data-about-moth-still] svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-about-moth="still"] [data-about-moth-still] {
+  display: block;
+}
+
+[data-about-moth="still"] [data-about-moth-canvas] {
+  display: none;
+}
+
+/* ── THE WORDS ── on the grid, from the line down; the foot on its own
+ * baseline. */
+[data-about-hero-grid] {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  grid-template-rows: var(--space-about-line) auto auto auto minmax(var(--space-about-foot-room), 1fr) auto;
+  column-gap: var(--spacing-gutter);
+  min-height: var(--size-about-hero);
+}
+
+/* The portrait, a column wide; its picture a column's box, covering. */
+[data-about-portrait] {
+  grid-column: var(--grid-about-portrait);
+  grid-row: 2;
+  position: relative;
+  margin: 0;
+}
+
+[data-about-glass] {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--size-about-portrait-aspect);
+  background: var(--color-night);
+}
+
+[data-about-glass] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+
+/* The year at the right margin, its capitals on the portrait's top. */
+[data-about-year] {
+  grid-column: -2 / -1;
+  grid-row: 2;
+  justify-self: end;
+  align-self: start;
+  margin-top: calc(var(--space-about-small-cap) * -1);
+}
+
+[data-about-year],
+[data-about-scroll],
+[data-about-caption] {
+  color: var(--color-about-small);
+  font-size: var(--text-about-small);
+  line-height: var(--leading-about-small);
+  letter-spacing: var(--tracking-about-small);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* "I'm Kavi…", the page's h1: the lead, a step under the portrait; its
+ * lines authored, never wrapped. */
+[data-about-intro] {
+  grid-column: var(--grid-about-intro);
+  grid-row: 3;
+  justify-self: start;
+  margin-top: calc(var(--space-about-portrait-drop) - var(--space-about-intro-cap));
+  color: var(--color-about-intro);
+  font-size: var(--text-about-intro);
+  font-weight: inherit;
+  line-height: var(--leading-about-intro);
+  letter-spacing: var(--tracking-about-intro);
+  white-space: nowrap;
+}
+
+/* The notes: the copy, on one first baseline a step under the intro. */
+[data-about-note] {
+  grid-row: 4;
+  align-self: start;
+  margin-top: calc(var(--space-about-notes-drop) - var(--space-about-intro-foot) - var(--space-about-copy-cap));
+  color: var(--color-copy);
+  font-size: var(--text-copy);
+  line-height: var(--leading-copy);
+  letter-spacing: var(--tracking-copy);
+  font-variation-settings: var(--font-copy-variation);
+  font-variant-ligatures: var(--font-copy-ligatures);
+}
+
+[data-about-note="left"] {
+  grid-column: var(--grid-about-note-left);
+}
+
+[data-about-note="right"] {
+  grid-column: var(--grid-about-note-right);
+}
+
+[data-about-note] p {
+  margin: 0;
+}
+
+[data-about-note] p + p {
+  margin-top: var(--space-about-note-gap);
+}
+
+/* The moth's note is one paragraph in either band: never a gap over it. */
+[data-about-note] [data-about-band] {
+  margin-top: 0;
+}
+
+/* The moth's note says where the moth is: on the left here, above on a
+ * phone (each shown in its band; a reader hears the one shown). */
+[data-about-band="narrow"] {
+  display: none;
+}
+
+/* The foot, on the foot's baseline. */
+[data-about-scroll],
+[data-about-caption] {
+  grid-row: 6;
+  align-self: end;
+  margin-bottom: calc(var(--space-edge-foot) - var(--space-about-small-foot) + env(safe-area-inset-bottom, 0px));
+}
+
+[data-about-scroll] {
+  grid-column: 1 / span 4;
+}
+
+[data-about-caption] {
+  grid-column: var(--grid-about-caption);
+}
+
+@media (max-width: 767.98px) {
+  [data-about-hero] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The moth in the flow, above the words: under the header, across the
+   * page. Its canvas still reaches past it. */
+  [data-about-moth] {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: center;
+    margin-top: var(--space-about-moth-top);
+    margin-bottom: var(--space-about-moth-foot);
+  }
+
+  [data-about-hero-grid] {
+    flex: 1;
+    grid-template-rows: auto auto auto minmax(var(--space-about-foot-room), 1fr) auto;
+    min-height: 0;
+  }
+
+  [data-about-portrait],
+  [data-about-year] {
+    grid-row: 1;
+  }
+
+  [data-about-intro] {
+    grid-row: 2;
+  }
+
+  [data-about-note] {
+    grid-row: 3;
+  }
+
+  [data-about-scroll],
+  [data-about-caption] {
+    grid-row: 5;
+  }
+
+  [data-about-scroll] {
+    grid-column: 1 / span 2;
+  }
+
+  [data-about-caption] {
+    justify-self: end;
+  }
+
+  [data-about-band="wide"] {
+    display: none;
+  }
+
+  [data-about-band="narrow"] {
+    display: block;
+  }
+}
+
+/* Without scripting nothing runs the entrance: the surface stands whole. */
+@media (scripting: none) {
+  [data-about-surface] {
+    opacity: 1;
+  }
+
+  [data-about-moth] [data-about-moth-still] {
+    display: block;
+  }
+
+  [data-about-moth] [data-about-moth-canvas] {
+    display: none;
+  }
+}
+
+/* ═══════════════════════════ THE STATEMENT ══════════════════════════════ */
+
+[data-about-statement] {
+  container-type: inline-size;
+  padding-inline: var(--spacing-margin);
+  padding-top: calc(var(--space-about-statement-top) - var(--space-about-statement-cap));
+}
+
+/* A hanging start: its first line from the axis, the rest from the margin.
+ * Split into its lines for its entrance (ui/splitLines), only the first
+ * line's mask keeps the indent. */
+[data-about-statement-copy] {
+  margin: 0;
+  color: var(--color-statement);
+  font-size: var(--text-statement);
+  line-height: var(--leading-statement);
+  letter-spacing: var(--tracking-statement);
+  font-variant-ligatures: var(--font-copy-ligatures);
+  text-indent: calc(var(--size-grid-pitch) * var(--about-statement-indent));
+  text-wrap: pretty;
+}
+
+[data-about-statement-copy] [data-reveal-mask] ~ [data-reveal-mask] {
+  text-indent: 0;
+}
+
+/* ═══════════════════════════ HOW I WORK ═════════════════════════════════ */
+
+[data-ledger="work"] {
+  padding-top: calc(var(--space-about-work-top) - var(--space-about-statement-foot));
+  --ledger-drop: calc(var(--space-about-work-drop) - var(--space-about-intro-cap));
+  --ledger-body-cap: var(--space-about-intro-cap);
+}
+
+[data-about-work-copy] {
+  max-width: var(--size-about-work);
+  color: var(--color-lead);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  letter-spacing: var(--tracking-lead);
+}
+
+[data-about-work-copy] p {
+  margin: 0;
+}
+
+[data-about-work-copy] p + p {
+  margin-top: var(--space-about-work-gap);
+}
+
+/* ═══════════════════════════ THE QUESTIONS ══════════════════════════════ */
+
+/* Its rule is its first question's top: the question's own air under it
+ * (components/faq). */
+[data-ledger="faq"] {
+  padding-top: calc(var(--space-about-faq-top) - var(--space-about-intro-foot));
+  padding-bottom: var(--space-section-end);
+  --ledger-drop: 0px;
+  --ledger-body-cap: var(--space-faq-air);
+}

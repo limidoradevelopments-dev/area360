@@ -1,48 +1,27 @@
 /* ─── Shared tokens ───
  *
- * Tokens every feature may use. A feature's OWN tokens live in its own
- * stylesheet next to its code (components/<feature>/<feature>.css), so one
- * file holds everything that sizes it.
+ * Tokens every feature may use; a feature's own live in its own stylesheet.
+ * Plain :root (not @theme) on purpose: always emitted, and read through
+ * var() where the class scanner cannot see. A value two features use lives
+ * here once (AGENTS.md, Scaling System §5).
  *
- * Declared outside @theme on purpose: plain :root is always emitted, and
- * these are consumed through var() in inline styles and arbitrary values,
- * which the class scanner cannot see.
+ * THE PRINT AND THE READER (AGENTS.md, Scaling System §1). The page is one
+ * picture that scales with the screen; the words in it stay read. Every
+ * size is read by one of four scales, all clamping ONE LINE (--print-line:
+ * 1vw on a desktop, the 1600 artboard's px; the phone frame's own on a
+ * phone):
  *
- * NOTHING THAT IS SHARED IS WRITTEN TWICE: a value two features use lives
- * here once and both read it (AGENTS.md, "Reusable values").
- *
- * THE PRINT AND THE READER (2026-11-13, the user: "a high-end poster
- * type look", without the text shrinking; AGENTS.md, Scaling System). The
- * page is one picture that scales with the screen; the words in it stay
- * read. Every size is read by one of these:
- *
- *   THE PRINT (--print) — THE THINGS LOOKED AT: the titles in Cormorant,
- *   the marks, the drawings, the stars. 1vw from 1360 up; under it they
- *   hold at 0.85 (the user, 2026-11-13: the h1 and the star "a little bit
- *   more" on a tablet, where 0.72 left them small).
- *
- *   THE AIR (--print-space) — THE STRUCTURE'S SPACES: the macro steps and
- *   the rhythm (theme.css). 1vw from 1152 up; under it, 0.72: on a narrower
- *   screen the air tightens more than the things in it (the user, the same
- *   day: "scale down a bit more"; large things shrink faster).
- *
- *   THE WORDS (--print-words) — THE PASSAGES: the copy and the heading.
- *   On a desktop or tablet they are the print, so the title is exactly
- *   twice the copy at every width; on a phone they are the reader.
- *
- *   THE READER (rem, base.css) — WHAT IS PRESSED, AND THE SMALL WORDS: the
- *   UI, the small copy, the support (12 and 10 are the floor), the micro
- *   steps, the margin, the controls. Never under the visitor's own font
- *   size; one with the line from 1600 up (on a phone, from 390).
- *
- * All four clamp ONE LINE (--print-line): 1vw on a desktop, the 1600
- * artboard's px; the phone frame's own on a phone. A token says which it
- * reads with its unit; a feature points at a voice or a step, which already
- * says it. */
+ *   THE PRINT (--print)          the things looked at: the titles, the
+ *                                marks, the drawings. Floor 0.85.
+ *   THE AIR (--print-space)      the structure's spaces (theme.css macro
+ *                                and rhythm steps). Floor 0.72.
+ *   THE WORDS (--print-words)    the passages: the print on a desktop or
+ *                                tablet, the reader on a phone.
+ *   THE READER (rem, base.css)   what is pressed, and the small words.
+ *                                Never under the visitor's own size. */
 
-/* Registered as <length>s, so each is worked out once, on the root, and
- * every element inherits the px (a script reads them as px too:
- * ui/scale.ts). Their rem there is the root's: the reader. */
+/* Registered, so each is worked out once on the root and inherited as px
+ * (a script reads them too: ui/scale.ts). */
 @property --print {
   syntax: "<length>";
   inherits: true;
@@ -61,53 +40,42 @@
   --print-space: clamp(0.72rem, var(--print-line), 3.75rem);
   --print-words: var(--print);
 
-  /* The family, restated. The @theme copy (theme.css) is not emitted at
-   * runtime (nothing references the variable), so a hand-written rule using
-   * var(--font-cormorant) would resolve to nothing without this line. */
+  /* ── The faces (layout.tsx), restated for var(): the @theme copies are
+   * not emitted at runtime. ── */
   --font-cormorant: var(--font-cormorant-garamond);
   --font-newsreader: var(--font-newsreader-text);
+  /* THE BODY'S WEIGHT (2026-12-17, the user: "if it's already regular,
+   * lower the weight a bit"): Newsreader at 350, halfway from its Regular
+   * to its Light. Light type on the night spreads (the white halates into
+   * the black round it), so the 400 cut read heavier than it is drawn.
+   * ITS FILE IS CUT AT THIS WEIGHT AND NO OTHER (layout.tsx: visitors fetch
+   * no weight the site does not draw), so a new number here is a new cut
+   * from the variable source (AGENTS.md Typography). Every Newsreader word
+   * that is not the eye tag's letters takes this, never a 400 of its own:
+   * with faces at 350 and 500 only, a 400 is matched to the 500. */
+  --font-body-weight: 350;
 
   /* ── The dark system ──
-   * The black and the accent, restated from theme.css for var(). On the
-   * black, ONE WHITE at three strengths (the user's Figma, 2026-10-29): the
-   * thing itself, chosen or read; everything beside it; and the lines that
-   * divide and edge. No greys of their own: a grey is white held back. */
-  --color-night: #111111;
+   * The page's black and the one accent; on the black, ONE WHITE at three
+   * strengths — the thing itself, everything beside it, the lines — and
+   * 80% for words read over the hero's scene. No greys of their own. */
+  --color-night: #0A0A0A;
   --color-accent: #F2A500;
   --color-on-night: rgb(255 255 255);
+  --color-on-night-soft: rgb(255 255 255 / 0.8);
   --color-on-night-muted: rgb(255 255 255 / 0.5);
   --color-on-night-line: rgb(255 255 255 / 0.1);
-  /* And for words read over the hero's scene (the user's hero frame,
-   * 2026-10-30): every word but the headline at 80%. Over the fog's
-   * mid-greys the half white sinks out of reach; the headline keeps the
-   * whole white. */
-  --color-on-night-soft: rgb(255 255 255 / 0.8);
 
-  /* ── THE TYPE RHYTHM (2026-11-10, the user; AGENTS.md, Scaling System §8) ──
-   * EVERY SIZE OF TYPE IS A NOTE OF ONE CHORD: three notes to the octave,
-   * 12 × 2^(i/3) to the whole px (the typographic scale's own formula,
-   * Bringhurst's by way of Spencer Mortensen, with three notes where the
-   * classic scale has five). A tempered major third, ×1.26 a rung, and the
-   * same chord as the macro spaces: 32, 40, 48 | 64, 80, 96 | 128, 160.
-   * 12, 24, 48 and 96 are notes of both. Under 12, the two small sizes
-   * nearest the notes. Named by the value on the artboard.
-   *
-   * A NOTE IS A NUMBER (its px ÷ 16), not a length: the voice that sounds
-   * it says which scale reads it, × var(--print) for display and × 1rem for
-   * reading. The phone's band brings the notes down.
-   *
-   * AND ONE MARK UNDER THEM: 5, the chord's note an octave and a third
-   * under 12 (12 × 2^(−4/3) = 4.76, to the whole px) — not a voice to read
-   * by, a mark beside a title: the narrow eye tag on a phone (2026-11-13,
-   * the user's frame, "small while it can still be read"). Nothing else
-   * stands under the 8 the hero's phone byline takes.
-   *
-   * AND ONE HALF STEP: 21, halfway between 19 and 24 on the chord's own
-   * curve (12 × 2^(5/6) = 21.4, to the whole px) — only for the section
-   * title (2026-11-14, the user: the h2 smaller; 19 had been "too small"
-   * on 2026-11-11, and at 19 an h2 in Cormorant, which reads about a note
-   * under its number, would sit under the 19px h3 heading in Newsreader).
-   * Nothing else stands between two notes. */
+  /* ── THE TYPE CHORD (AGENTS.md, Scaling System §8) ──
+   * Every size of type is a note: 12 × 2^(i/3) to the whole px, three notes
+   * to the octave, the same chord as the macro spaces. A NOTE IS A NUMBER
+   * (its px ÷ 16); the voice that sounds it says which scale reads it. Off
+   * the chord: 5, for the works' eye tag on a phone, and HALF STEPS
+   * (12 × 2^((i + ½)/3)), each for one voice only — 34 the section title
+   * (21 on a phone), 43 the title and 54 its script word (2026-11-26, the user: the title
+   * "scale down subtle way a bit", less than a note). The phone block brings
+   * the notes down. (21 is kept for a voice to come; the section title is
+   * the half step 34 since 2026-11-29, 21 on a phone.) */
   --text-rhythm-5: 0.3125;
   --text-rhythm-8: 0.5;
   --text-rhythm-10: 0.625;
@@ -117,286 +85,365 @@
   --text-rhythm-21: 1.3125;
   --text-rhythm-24: 1.5;
   --text-rhythm-30: 1.875;
+  --text-rhythm-34: 2.125;
   --text-rhythm-38: 2.375;
+  --text-rhythm-43: 2.6875;
   --text-rhythm-48: 3;
+  --text-rhythm-54: 3.375;
   --text-rhythm-60: 3.75;
   --text-rhythm-76: 4.75;
   --text-rhythm-96: 6;
   --text-rhythm-120: 7.5;
+  /* Two and three notes over the top of the chord (12 × 2^4, 192, and
+   * 12 × 2^(13/3), 241.9): one word only, the watermark (below), 192 its
+   * tablet's. The phone draws none. */
+  --text-rhythm-192: 12;
+  --text-rhythm-242: 15.125;
+  /* HALF A NOTE, 2^(1/6): what a size is taken by to stand half a note over
+   * another, whichever note that is (the billboard's script). */
+  --text-rhythm-half-note: 1.1225;
 
-  /* ── The copy ── (the words)
-   * The body's reading voice: the hero's copy under its headline, and the
-   * paragraphs of every section after it (the user, 2026-10-30: the same as
-   * the hero's description, "same line height, same everything"). ONE
-   * SOURCE, so the two can never drift: Newsreader at 15px on a 20px line,
-   * 12 on 16 on a phone, one exact 4:3 at both (the user's 1.34, tried live
-   * in the browser, landed on the grid), −1%, at the soft white. */
-  --text-copy: calc(var(--text-rhythm-15) * var(--print-words));
-  --leading-copy: calc(20 / 15);
-  --tracking-copy: -0.01em;
-  --color-copy: var(--color-on-night-soft);
-  /* ITS LETTERS, ONE DRAWING AT EVERY WIDTH (2026-11-13, the user: "every
-   * text if uses same variable need to scale same"): Newsreader draws a
-   * smaller size wider (its optical axis), so left to the size, the copy
-   * at 13.5px was a different drawing from the copy at 18 — and the
-   * promise, held at 18 for its line breaks, drew differently from the
-   * hero's copy beside it. Every copy text is drawn at the frame's own
-   * optical size: the 1920 copy's 18 (the phone's: 12, below). AND NO
-   * COMMON LIGATURES: the promise's letters each leave their line on their
-   * own (promise/assembly.ts), which an fi drawn as one glyph could not,
-   * so no copy draws one. Every rule that sets a text in the copy voice
-   * sets these two with it. */
-  --font-copy-variation: "opsz" 18;
-  --font-copy-ligatures: no-common-ligatures;
+  /* ── THE VOICES ──
+   * Every size of type the site speaks in is one of these. A feature names
+   * its own token per part (--text-<feature>-<part>) and points it at a
+   * voice; it never writes the size again. Each voice is a note, a line (a
+   * multiple of 4) and a scale, and a text in a voice takes ALL of its
+   * tokens. */
 
-  /* ── The site's other voices ──
-   * EVERY SIZE OF TYPE THE SITE SPEAKS IN IS ONE OF THESE (2026-11-05, the
-   * user: "every reusable thing needs to reuse"): a feature names its own
-   * token for a part (--text-<feature>-<part>) and points it at a voice
-   * here; it never writes the size again. A size of its own is only for
-   * type no other part shares (the preloader's words).
-   *
-   * EACH VOICE IS A NOTE AND A LINE, the line a multiple of 4 as every
-   * space is, so a block of type always ends on the grid. CORMORANT IS THE
-   * PRINT: a title is part of the picture and scales with it. NEWSREADER'S
-   * PASSAGES ARE THE WORDS, the print on a desktop or tablet (the title
-   * twice the copy at every width), the reader on a phone; ITS SMALL VOICES
-   * ARE THE READER, and hold.
-   *
-   * THE TITLES' FACE, the title's and the section title's: Cormorant
-   * Garamond italic, its own family of two cuts (layout.tsx: not
-   * preloaded) — MEDIUM for the title, REGULAR for the section title
-   * (2026-11-14, the user: the h1 and the h2 "font medium", then the h2's
-   * weight "a bit more" down; both were semibold). A title names the
-   * family, its voice's weight and the italic; the preloader's words keep
-   * the semibold, a drawing fitted in it. The metrics below are the
-   * family's, the same at every weight (measured).
-   *
-   * THE TITLE (the print): the hero's headline, and the 404's — Cormorant
-   * medium italic at 30px on a 32px line (24 on 32 on a phone), at the
-   * frames' display tracking. */
-  --font-title: var(--font-cormorant-title), Georgia, serif;
-  --font-title-weight: 500;
-  --text-title: calc(var(--text-rhythm-30) * var(--print));
-  --leading-title: calc(32 / 30);
-  --tracking-display: -0.06em;
-  /* about −6%: the user's frames, for all display type */
-  --tracking-title: var(--tracking-display);
-  /* THE SECTION TITLE (the print): an h2, every section's heading under the
-   * page's h1 (the works' "Settling Is Easy …") — the title's face, at its
-   * regular weight, under it: 19, 21 and 30 for h3, h2 and h1, 15, 19 and
-   * 24 on a phone (2026-11-07, the user: "use a rhythmic different text
-   * size for h2"). 24 until 2026-11-14 (the user: "reduce this h2 font
-   * size"); on 2026-11-11 it went a note down to 19 and came back the same
-   * day ("title too small … increase the size a bit"), so it takes the
-   * chord's one half step, 21 (above). On a 24px line (×1.14, display
-   * type's tight leading; 24 on a phone too). Tracked −1% since 2026-11-11
-   * (the user: "letter spacing also bit loose"; it was −3%). */
-  --font-section-title-weight: 400;
-  --text-section-title: calc(var(--text-rhythm-21) * var(--print));
-  --leading-section-title: calc(24 / 21);
-  --tracking-section-title: -0.01em;
-  /* THE HEADING (the words): a heading in the body's face, under a
-   * section's title — a work's name on its own page (the user, 2026-11-06:
-   * "use variables, because we are gonna reuse those"), and every such name
-   * after it. (A works card names its work in the copy since 2026-11-12,
-   * the user: "need to be small, use body text".) Newsreader at its one
-   * weight, the whole white; the copy's tracking. 19px on a 24px line (15 on
-   * 20 on a phone). */
+  /* THE TITLE (the print): the page's h1 — the hero's headline, the phone
+   * menu's nav. Nyght Serif Light, 43 on a 52 line (27 on 36 on a phone),
+   * −2%, the whole white. */
+  --font-title: var(--font-nyght-serif), Georgia, serif;
+  --font-title-weight: 300;
+  --text-title: calc(var(--text-rhythm-43) * var(--print));
+  --leading-title: calc(52 / 43);
+  --tracking-title: -0.02em;
+  --color-title: var(--color-on-night);
+  /* THE SCRIPT (the print): one word in a title set in Carattere, a note
+   * above the title (54; 34 on a phone), on the title's baseline. It never
+   * sets the line's height: the title's line holds it. */
+  --font-script: var(--font-carattere), cursive;
+  --font-script-weight: 400;
+  --text-script: calc(var(--text-rhythm-54) * var(--print));
+
+  /* THE SECTION TITLE (the print): every section's h2 — the title's face,
+   * Nyght Serif Light (2026-11-28, the user's works frame: "use our main
+   * title font"; it was Cormorant italic, 21 on 24): 34 on 40 (21 on 28 on
+   * a phone), −2%, the whole white — the HALF STEP between 30 and 38 (the
+   * user, the next day, of 38: "decrease a little bit more … it's too
+   * much"), a note and a half under the title's 43. Its line ×1.18, the
+   * nearest multiple of 4 (42 a tie, to the tighter). */
+  --font-section-title: var(--font-nyght-serif), Georgia, serif;
+  --font-section-title-weight: 300;
+  --text-section-title: calc(var(--text-rhythm-34) * var(--print));
+  --leading-section-title: calc(40 / 34);
+  --tracking-section-title: -0.02em;
+  --color-section-title: var(--color-on-night);
+
+  /* THE MARQUEE (the print): the largest words on the page, a name billed
+   * as a poster bills it — the services' names, each a row of the list
+   * (2026-11-29, the user's "What I offer" frame: "make a bigger font size
+   * … name it match with our project"). The title's face, Nyght Serif
+   * Light, 96 on 104 (the frame's ~97; display tight, ×1.08 to the nearest
+   * multiple of 4), −2%, at the soft white (the frame's 215 over the
+   * night: a name this large read at the whole white glares). ON A PHONE
+   * 38 ON 44, four notes down, not the chord's two (60): its widest name,
+   * "Web Development", is ~7.6 of its ems and must hold on one line on the
+   * narrowest phone (at 60 it was 456 px on a 390 screen; at 38, 237 px at
+   * 320). The phone frame draws it ~36. */
+  --font-marquee: var(--font-nyght-serif), Georgia, serif;
+  --font-marquee-weight: 300;
+  --text-marquee: calc(var(--text-rhythm-96) * var(--print));
+  --leading-marquee: calc(104 / 96);
+  --tracking-marquee: -0.02em;
+  --color-marquee: var(--color-on-night-soft);
+
+  /* THE BILLBOARD (the print): the page's last words, the closing call
+   * (2026-12-04, the user's frame: 140 at a 1920 window, which is 117 of
+   * the artboard's — the chord's top note, 120, and 41 on a phone, 38). The
+   * title's face, Nyght Serif Light, 120 on 152 (the frame's ×1.265: the
+   * script's capital and the line above it want the room), −2%, at the soft
+   * white, as the marquee. ITS SCRIPT WORD half a note over it (the
+   * frame's ×1.13; the title's own is a whole note). UNDER 1280 A NOTE
+   * DOWN, 96 ON 120: its first line is ~8.6 of its ems and must hold on one
+   * line at 768 (703 of 720px); ON A PHONE 38 ON 48, four notes down, as
+   * the marquee: 328 of 358px at 390. */
+  --font-billboard: var(--font-nyght-serif), Georgia, serif;
+  --font-billboard-weight: 300;
+  --text-billboard: calc(var(--text-rhythm-120) * var(--print));
+  --text-billboard-script: calc(var(--text-billboard) * var(--text-rhythm-half-note));
+  --leading-billboard: calc(152 / 120);
+  --tracking-billboard: -0.02em;
+  --color-billboard: var(--color-on-night-soft);
+
+  /* THE WATERMARK (the print): one great word behind a picture, a whisper
+   * of light on the night — the process's "PROCESS" behind its flower
+   * (2026-12-11, the user's frame: ~236 of the artboard, 5 levels over its
+   * ground). The title's face, Nyght Serif Light, three notes over the
+   * chord's top (242), its line the word's own (one line), in capitals;
+   * the white at 2.5%, under the line white: it is seen, never read (the
+   * frame's +5 levels; the dark system's three strengths are for what is
+   * read and what divides). Never read by a reader either. */
+  --font-watermark: var(--font-nyght-serif), Georgia, serif;
+  --font-watermark-weight: 300;
+  --text-watermark: calc(var(--text-rhythm-242) * var(--print));
+  --leading-watermark: 1;
+  --tracking-watermark: 0;
+
+  /* THE CHAPTER (the words): a step's name in a sequence, in the body's
+   * face, over its paragraph — the process's "Discovery", "Design",
+   * "Execution" (2026-12-11, the user's frame: ~27 of the artboard, "a new
+   * variable … create a similar font size based on our system"). A note
+   * over the heading's 24, 30 on 36 (display tight, ×1.2; 24 on 28 on a
+   * phone, the chord's note down: the phone frame draws it ~25), the copy's tracking, at
+   * the soft white with the copy it heads (the frame draws the two in one
+   * tone, under the title's whole white). Newsreader's optical size its
+   * own: a name this large is drawn at its display cut. */
+  --text-chapter: calc(var(--text-rhythm-30) * var(--print-words));
+  --leading-chapter: calc(36 / 30);
+  --tracking-chapter: var(--tracking-copy);
+  --color-chapter: var(--color-on-night-soft);
+
+  /* THE STATEMENT (the words): a long passage said as one breath, in the
+   * body's face, the line its own (the about page's "I built this place
+   * around a flower…", 2026-12-17: the user's 38 at a 1920 window, the
+   * artboard's 31.7 — the chord's 30, the chapter's note). A passage, so
+   * reading type's line, 4:3 of its size: 30 on 40 (24 on 32 on a phone,
+   * the chord's note down), the copy's tracking, the soft white (the frame paints it at
+   * ~75% over the night). Newsreader's optical size its own: its display
+   * cut at this size. */
+  --text-statement: calc(var(--text-rhythm-30) * var(--print-words));
+  --leading-statement: calc(40 / 30);
+  --tracking-statement: var(--tracking-copy);
+  --color-statement: var(--color-on-night-soft);
+
+  /* THE LEAD (the words): a passage set a note over the copy, read before
+   * it — the about page's "I'm Kavi, a designer…" and how the work is done
+   * (2026-12-17: the user's 24 at a 1920 window, the artboard's 20: the
+   * chord's 19, the heading's note). 19 on 24 (15 on 20 on a phone), the copy's tracking,
+   * the soft white, as the copy under it. */
+  --text-lead: calc(var(--text-rhythm-19) * var(--print-words));
+  --leading-lead: calc(24 / 19);
+  --tracking-lead: var(--tracking-copy);
+  --color-lead: var(--color-on-night-soft);
+
+  /* THE HEADING (the words): a name in the body's face under a section's
+   * title (a work's, on its page). 19 on 24 (15 on 20 on a phone). */
   --text-heading: calc(var(--text-rhythm-19) * var(--print-words));
   --leading-heading: calc(24 / 19);
   --tracking-heading: var(--tracking-copy);
   --color-heading: var(--color-on-night);
-  /* THE SMALL COPY ("body small", the reader): reading text set a note
-   * under the copy, where it is a block of facts beside a picture rather
-   * than a passage to read — a work's details on its page (2026-11-11, the
-   * user: "detail page text size use body small"). Newsreader 12 on a 16px
-   * line, the copy's tracking: the UI's note, read rather than pressed. On a
-   * phone it is the copy itself (12 on 16 there too), so the two meet. */
+
+  /* THE LEDE (the words): the hero's manifesto — the copy, at the whole
+   * white (words over the scene read first). */
+  --text-lede: var(--text-copy);
+  --leading-lede: var(--leading-copy);
+  --tracking-lede: var(--tracking-copy);
+  --color-lede: var(--color-on-night);
+
+  /* THE COPY (the words): every passage after the hero (the promise, the
+   * works' names, the 404's link). 15 on 20 (12 on 16 on a phone), at its
+   * face's own spacing, the soft white. ITS LETTERS ARE ONE DRAWING AT EVERY WIDTH: Newsreader's
+   * optical size held at the frame's (18; 12 on a phone), and no common
+   * ligatures (the promise's letters each leave their line alone). Every
+   * rule that sets copy sets these two with it; the lede does too. */
+  --text-copy: calc(var(--text-rhythm-15) * var(--print-words));
+  --leading-copy: calc(20 / 15);
+  /* UNTRACKED (2026-12-17, the user: the body's tracking up "a subtle way
+   * a bit"): it was −1%, tightened for the 400 cut; at the body's 350 the
+   * strokes are thinner and the letters stood close, so it opens to
+   * Newsreader's own spacing at its optical size, ~0.15 px a letter at 15,
+   * ~0.18 at a 1920 window's 18. Every body voice reads it (the lede, the
+   * lead, the heading, the chapter, the statement, the small copy), and it
+   * moves the held measures' breaks (AGENTS.md §9): retune them with it. */
+  --tracking-copy: 0em;
+  --color-copy: var(--color-on-night-soft);
+  --font-copy-variation: "opsz" 18;
+  --font-copy-ligatures: no-common-ligatures;
+
+  /* THE SMALL COPY (the reader): a block of facts beside a picture (a
+   * work's details). 12 on 16. */
   --text-copy-small: calc(var(--text-rhythm-12) * 1rem);
   --leading-copy-small: calc(16 / 12);
   --tracking-copy-small: var(--tracking-copy);
-  /* THE UI (the reader): the words that are controls — the nav, the dock's
-   * choices. 12px on a 16px line. */
+
+  /* THE UI (the reader): the words of a control's panel — the dock's
+   * choices. 12 on 16. */
   --text-ui: calc(var(--text-rhythm-12) * 1rem);
   --leading-ui: calc(16 / 12);
-  /* THE SUPPORT (the reader): every supporting word (the user's size,
-   * 2026-10-30) — the clock, the hero's lists and notes, the dock's
-   * measure, the 404's strip. 10px on a 16px line, 8 on 12 on a phone (the
-   * phone block), the floor: nothing read is set under it. TRACKED −1%
-   * EVERYWHERE (2026-11-18, the user: "all supportive text letter spacing
-   * -1% … this change affect to existing site as well"): every rule that
-   * sets a text in this voice sets the tracking with it. */
+
+  /* THE SUPPORT (the reader): every small word — the header's nav, role
+   * and clock, the hero's year, the dock's sound and settings (in capitals),
+   * the dock's measure, the works' numerals, the 404's strip. 10 on 16, the
+   * floor. */
   --text-support: calc(var(--text-rhythm-10) * 1rem);
   --leading-support: 1.6;
-  --tracking-support: -0.01em;
+  /* A HAIR OPEN (2026-12-17, the user: the metadata's tracking "a bit more
+   * … very small way"): its capitals were set solid, and at 10 to 12 px a
+   * capital word reads cramped against the copy's open lowercase. 4% of
+   * the em (the same day, the user, of 3%: "increase a bit more"; their
+   * Figma's 2% is 0.02em, and they chose 4% over it), ~0.4 px a letter
+   * at 10, ~0.48 at a 1920 window's 12 —
+   * airier, never a spaced-out caption. Every rule in this voice sets it
+   * (the eye tag's letters keep their own, tracked as type: eye-tag.css). */
+  --tracking-support: 0.04em;
 
-  /* THE STATEMENT (the words): the hero's big text in the body's face
-   * (2026-11-18, the user's frames for the first published version: "all
-   * text use our body font", the big text "28px with 120% line height -2%
-   * letter spacing", "mobile size 22"). Landed on the chord: 24 on a 28px
-   * line (their 120% to the nearest 4px line), 28.8px at 1920 as their
-   * 28px frame is drawn there; it was 30, and stepped down a note the same
-   * day ("way too much"). ON A PHONE IT HOLDS 24 (the user: the nearest
-   * note to their 22), where the chord would take it to 19 (the phone
-   * block). The whole white. A passage, so the words: the print on a
-   * desktop and a tablet, the reader on a phone. */
-  --text-statement: calc(var(--text-rhythm-24) * var(--print-words));
-  --leading-statement: calc(28 / 24);
-  --tracking-statement: -0.02em;
-  --color-statement: var(--color-on-night);
+  /* The curtain's display tracking (preloader.css). */
+  --tracking-display: -0.06em;
 
-  /* NEWSREADER'S MEDIUM (layout.tsx: its 500 cut, with the optical-size
-   * axis): every word over the hero and in the header since 2026-11-18
-   * (the user: "all font weights are medium"). The body keeps the regular
-   * elsewhere (base.css). */
-  --font-medium-weight: 500;
-
-  /* ── Cormorant Garamond's metrics (em) ──
-   * Its ascent and descent, and the box they make: what a headline's first
-   * baseline and its last one's reach are worked out from (the hero's and
-   * the 404's), never written into a formula again. */
-  --font-cormorant-ascent: 0.924;
-  --font-cormorant-descent: 0.287;
-  --font-cormorant-box: 1.211;
-  /* Its capitals' height (measured in the browser, 2026-11-11: an H's ink
-   * over its size), for hanging two voices from one cap line — the works'
-   * eye tag beside its title. */
-  --font-cormorant-cap: 0.625;
-  /* And Newsreader's (measured in the browser, 2026-11-06: its line box at
-   * `normal` is exactly 1em), for the body face's baselines — a work's
-   * name and its scope under a card. */
+  /* ── THE FACES' METRICS (em) ──
+   * Ascent, descent, the box they make and the capitals' height: what a
+   * baseline or a cap line is laid from (a text's head, its first
+   * baseline below its box's top, is size × (ascent + (leading − box) / 2);
+   * its foot, below its last baseline, size × (descent + (leading − box) /
+   * 2); its cap line, size × the cap less). Measured in the browser. */
+  --font-nyght-ascent: 0.8;
+  --font-nyght-descent: 0.2;
+  --font-nyght-box: 1;
+  --font-nyght-cap: 0.712;
   --font-newsreader-ascent: 0.735;
   --font-newsreader-descent: 0.265;
   --font-newsreader-box: 1;
-  /* Its capitals' height at the small optical sizes it is set in (10 to
-   * 15px: the H's ink, measured as Cormorant's). */
+  /* At the small optical sizes it is set in (10 to 15px). */
   --font-newsreader-cap: 0.7;
-  /* How far above the middle of a 1em line its capitals' ink is centred
-   * (measured 2026-11-11 at 4× device pixels in headless Chrome, 12px
-   * capitals, ink rows above and below compared): what a capital is
-   * lowered by to sit in the middle of a box (the eye tag's tiles). */
+  /* Its x-height at the support voice's sizes (10–12px: 0.483 at 10, 0.468
+   * at 12, its optical axis): where a frame break cuts a word, as the
+   * curtain cuts its words (ui/frame-break.css). */
+  --font-newsreader-x: 0.47;
+  /* How far above a 1em line's middle its capitals' ink is centred: what
+   * a capital is lowered by to sit in the middle of a box (the eye tag). */
   --font-newsreader-cap-rise: 0.045;
 
-  /* ── The grid ──
-   * The page's columns: twelve, four on a phone (the user's 390 frame).
-   * The margin and the gutter between them are theme.css's. A count, not a
-   * length: it never scales. */
+  /* ── The grid ── twelve columns (four on a phone); the margin and the
+   * gutter are steps (theme.css reads these). */
   --grid-columns: 12;
-
-  /* ── The page's margin (theme.css --spacing-margin reads it) ── */
   --space-margin-step: var(--spacing-micro-24);
+  --space-gutter-step: var(--spacing-micro-12);
+  /* A column and the gutter after it, read off the section that is the
+   * query container (container-type: inline-size; 100cqi its content box,
+   * the columns' whole run): for what stands a column in from a grid line
+   * inside a box of its own (the works' third card, a question after its
+   * number). A length in cqi resolves where it is used. */
+  --size-grid-pitch: calc((100cqi + var(--spacing-gutter)) / var(--grid-columns));
 
-  /* ── The frame's edge ──
-   * How far the page's chrome stands from the top and the bottom of the
-   * screen: the header above, the dock and a phone's byline below. The
-   * master margin's 24px — but it does NOT narrow on a phone: the user's
-   * 390 frame brings its sides in to 16px and keeps its height above and
-   * below. */
+  /* ── The frame's edges ── where the chrome stands: the header's cap
+   * line below the top, the foot's baseline above the bottom (the hero's
+   * year, the dock). The top holds 24 at every size; the foot is the
+   * structure's (24 on a phone). */
   --space-edge-y: var(--spacing-micro-24);
+  --space-edge-foot: var(--spacing-rhythm-32);
+
+  /* ── The room between two sections ── one gap down the whole page
+   * (2026-12-04, the user: "maintain same gap like we used for works section
+   * and services section"): what the last thing of a section leaves under
+   * it, and what the next leaves over its first. 256 and 160, together 416;
+   * 96 and 96 on a phone. */
+  --space-section-end: var(--spacing-rhythm-256);
+  --space-section-top: var(--spacing-rhythm-160);
 
   /* ── The press area ── how far past a small target's own box its press
-   * reaches, so a word in a line of type is a thumb's size to press
-   * (WCAG 2.5.8's 24px and more), without moving what is drawn. */
+   * reaches (WCAG 2.5.8's 24px and more), without moving what is drawn. */
   --space-press-reach: var(--spacing-micro-12);
 
-  /* ── Structure ──
-   * Hairlines stay 1px at every viewport. A rule is a datum; one that
-   * thickens on a large display stops being a datum and becomes a divider. */
+  /* ── Datums ── they never scale: the hairline, the scale's first step
+   * drawn on the pixel (the dots' gap), the focus ring. */
   --size-rule: 1px;
-  /* THE SCALE'S FIRST STEP, AS A DATUM: 4px that never scales, for what is
-   * drawn on the pixel — the amber dots' gap, the focus ring's offset.
-   * Every other space is a step of the scale itself. */
   --space-datum: 4px;
-
-  /* ── Words over the scene: their edge ──
-   * A hairline of the night round every stroke (2026-11-18, the user: the
-   * words over the hero "not crisp", and then no overlay on the picture).
-   * Light strokes on the light, drifting, grainy fog met it with no edge
-   * (2.4:1); the scene could not be darkened. So the letters carry their
-   * own edge: a shadow one hairline wide at half the night, no offset —
-   * not a glow and not a drop shadow, invisible as an effect at reading
-   * distance, a defined edge at the glyph's own scale. A datum, like the
-   * hairline: it never scales. */
-  --shadow-text-on-scene: 0 0 var(--size-rule) color-mix(in srgb, var(--color-night) 50%, transparent);
-
-  /* ── Focus ──
-   * Every focusable thing on the night shows the same ring: a hairline of
-   * the muted white, a beat off the thing. A datum, like the rule: it never
-   * scales. */
   --size-focus-offset: var(--space-datum);
   --color-focus: var(--color-on-night-muted);
 
-  /* ── Shared curve ── */
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* ── THE BREATH, the site's one motion rhythm (ui/rhythm.ts is its
+   * source; AGENTS.md, Motion Rhythm) ── what CSS needs of it.
+   * THE TEMPO's notes, 1 s × 2^(i/3) (the R10 numbers): the hand's
+   * answers and the word's arrivals. The place and the breath are the
+   * scene's and its loops', written where they run. */
+  --tempo-160: 0.16s;
+  --tempo-200: 0.2s;
+  --tempo-250: 0.25s;
+  --tempo-320: 0.32s;
+  --tempo-400: 0.4s;
+  --tempo-500: 0.5s;
+  --tempo-630: 0.63s;
+  --tempo-800: 0.8s;
+  --tempo-1000: 1s;
+  --tempo-1250: 1.25s;
+  --tempo-1600: 1.6s;
+  /* THE CURVES: an answer to the hand starts at once; an arrival the page
+   * makes on its own gathers and lands long; the light comes and goes in a
+   * tide; an exit accelerates away; a strip that carries words wipes. */
+  --ease-answer: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-settle: cubic-bezier(0.32, 0.2, 0.12, 1);
+  --ease-tide: cubic-bezier(0.45, 0, 0.4, 1);
+  --ease-leave: cubic-bezier(0.55, 0, 0.75, 0.25);
+  --ease-wipe: cubic-bezier(0.78, 0, 0.3, 1);
+  /* A link's hairline drawn under it as the hand comes (the header's
+   * links, the contacts): a hover's answer, one pace everywhere. */
+  --duration-link-cue: var(--tempo-400);
+
+  /* ── THE VEIL ── how the promise rises over the hero's pinned scene: its
+   * ground clear at its top edge and whole half a screen down. (The works
+   * rose over the promise's held stage on it too, 2026-11-27, until the
+   * user asked for its top "full black" the next day: a solid sheet.) ON A
+   * SMOOTHSTEP, whose stops these are (16%, 50%, 84% at a quarter, a half,
+   * three quarters): a straight ramp shows a band where it stops.
+   * A share of the screen's height (svh), the one here: it is measured
+   * against the screen-tall thing it covers, which the print knows nothing
+   * of. Half a screen: the dark arrives as a band rising with the section,
+   * not as its edge. */
+  --size-veil: 50svh;
+  --gradient-veil: linear-gradient(
+    to bottom,
+    transparent 0,
+    color-mix(in srgb, var(--color-night) 16%, transparent) calc(var(--size-veil) * 0.25),
+    color-mix(in srgb, var(--color-night) 50%, transparent) calc(var(--size-veil) * 0.5),
+    color-mix(in srgb, var(--color-night) 84%, transparent) calc(var(--size-veil) * 0.75),
+    var(--color-night) var(--size-veil)
+  );
 
   /* ── The reveals' pre-entrance states (utilities.css) ──
-   * Where a line waits outside its mask (a share of its own height: the
-   * lines' entrance travels from it, ui/motion.ts LINE_ENTRANCE.fromYPercent
-   * and LINE_DROP), the room the mask gives its descenders, and where a card
-   * waits (ui/motion.ts CARD_ENTRANCE: the tween starts from the same). The
-   * stylesheet holds them so the server's first paint already has them. */
+   * Where a line waits outside its mask (ui/motion.ts LINE_ENTRANCE and
+   * LINE_DROP travel from it), the room the mask gives its descenders,
+   * and where a card waits (ui/motion.ts CARD_ENTRANCE). */
   --size-reveal-line-from: 110%;
   --space-reveal-descender: 0.08em;
   --space-reveal-card-from: var(--spacing-micro-24);
   --size-reveal-card-from: 0.98;
   --blur-reveal-card-from: 8px;
 
-  /* ── The film's grain over the page (utilities.css data-film-grain) ──
-   * Its tile, at its own size (one pixel a CSS px: a datum, the grain is
-   * the film's, never scaled), and its cycle: ten places at the film's 24
-   * a second (the hero's FILM.fps). */
+  /* ── The film's grain over the page (utilities.css) ── its tile at its
+   * own size, and ten places at the film's 24 a second. */
   --size-grain-tile: 256px;
   --duration-grain-cycle: calc(10s / 24);
 }
 
-/* ─── THE PHONE (2026-11-10, the user; AGENTS.md, Scaling System §7) ───
+/* ─── THE TABLET ─── the desktop's picture held and reflowed: nothing is
+ * written for it but the two voices its columns cannot hold (their heads,
+ * above): the billboard, and the watermark a note down (at the print's
+ * floor its 242 is ~894 px of a 768 window; 192, ~710, stands inside the
+ * margins at every tablet width). */
+@media (max-width: 1279.98px) {
+  :root {
+    --text-billboard: calc(var(--text-rhythm-96) * var(--print));
+    --leading-billboard: calc(120 / 96);
+    --text-watermark: calc(var(--text-rhythm-192) * var(--print));
+  }
+}
+
+/* ─── THE PHONE (AGENTS.md, Scaling System §7) ───
  *
- * A POSTER OF ITS OWN, from the user's 390 frame (2026-11-13, the user:
- * "add this poster scale thing for mobile as well", then "keep it
- * minimally scale up"). THE LINE is the frame's px, 16 at 390: under 390
- * it follows the phone's width; above, half as fast (×1.05 at 430, ×1.16
- * at 514), to the reader's ceiling of 1.2 (at 546; base.css); and never
- * more than the screen's height holds (a 560px tall frame: a phone on its
- * side keeps the 390 picture). From 390 up the print, the air, the words
- * and the reader are all the line: the phone is one picture, growing a
- * little. Under 390 the print and the air shrink with it (to 0.8), the
- * words and the reader hold the visitor's own size. Where the type grows
- * more slowly than the columns, a passage that must keep its shape holds
- * its measure in ems (promise.css).
- *
- * THE RHYTHM COMES DOWN TWO STEPS: a structural space falls two steps of
- * the ladder, never below 24, where the micro tier begins; the micro tier
- * does not move, being sized to the hand and the letter.
- *
- * WHY THIS LADDER: from 32 to 160 the macro steps climb by ×1.26 a rung on
- * average, the site's own major third (h3, h2, h1 at ×1.25). So a rung of
- * space is a rung of type: on a phone the type falls one rung and the space
- * two, every structural space landing near 0.62 of its origin. Large things
- * shrink faster than small ones (Refactoring UI); each step is a pair across
- * the screens, as Utopia's space pairs are, but on the user's own steps.
- *
- * THE TYPE FALLS ONE NOTE from 15 up (display from 38, two); 12 and under
- * are already the floor. The outer margin narrows so a phone's text column
- * is not lost to air: the user's 390 frame is four columns, 16px margins.
- *
- * THE LINE BOXES ARE ON THE 4PX GRID AT EVERY SIZE (as Material's type
- * sits on its 4dp baseline), so the voices whose note falls here take the
- * line of their new note. */
+ * A poster of its own, from the user's 390 frame. THE LINE is the frame's
+ * px: under 390 it follows the width; above, half as fast to the reader's
+ * ceiling of 1.2 (base.css); never more than the screen's height holds.
+ * THE TYPE FALLS ONE NOTE from 15 up (display from 38, two); THE RHYTHM
+ * TWO STEPS (never below 24); the micro tier does not move. The margin
+ * narrows to 16, the gutter to 8, the columns to four, and every line box
+ * stays on the 4px grid. */
 @media (max-width: 767.98px) {
   :root {
-    /* The width's line, the same at half the speed (8px + half of it),
-     * and the height's: the least of them. In px, not rem: the line is
-     * read both in the root's font size and in the print, whose rems are
-     * not the same. */
     --print-line: min(100vw * 16 / 390, 8px + 100vw * 8 / 390, 100svh * 16 / 560);
-    /* Never above the reader (its 1rem here is the root's, the line). */
     --print: clamp(0.8rem, var(--print-line), 1rem);
     --print-space: var(--print);
-    /* A phone's reading voices are already a note down: they are the
-     * reader, which follows the line up and holds under 390. */
     --print-words: 1rem;
-    /* The copy drawn at the phone frame's own optical size. */
     --font-copy-variation: "opsz" 12;
 
     --text-rhythm-15: 0.75;
@@ -404,17 +451,21 @@
     --text-rhythm-19: 0.9375;
     /* 15 */
     --text-rhythm-21: 1.1875;
-    /* 19: the half step comes down to the note under it, not a half step
-     * more — Cormorant never goes under 19 at 390 (§8: its x-height must
-     * clear the copy's), so the phone's h2 is as it was. */
+    /* 19 */
     --text-rhythm-24: 1.1875;
     /* 19 */
     --text-rhythm-30: 1.5;
     /* 24 */
+    --text-rhythm-34: 1.3125;
+    /* 21: the half step between the phone's 19 and 24 */
     --text-rhythm-38: 1.5;
     /* 24 */
+    --text-rhythm-43: 1.6875;
+    /* 27: the half step between the phone's 24 and 30 */
     --text-rhythm-48: 1.875;
     /* 30 */
+    --text-rhythm-54: 2.125;
+    /* 34: the half step between the phone's 30 and 38 */
     --text-rhythm-60: 2.375;
     /* 38 */
     --text-rhythm-76: 3;
@@ -434,20 +485,27 @@
     --spacing-rhythm-160: var(--spacing-macro-96);
     --spacing-rhythm-256: var(--spacing-macro-128);
 
+    /* A phone's sections close as its works do (2026-11-29, the user:
+     * "consistent"): a step under the rhythm's. */
+    --space-section-end: var(--spacing-rhythm-160);
+
     --space-margin-step: var(--spacing-micro-16);
+    --space-gutter-step: var(--spacing-micro-8);
     --grid-columns: 4;
-    /* The title at 24px on a 32px line, the section title 19 on 24, the
-     * heading 15 on 20, the statement 24 on 28. The copy's 4:3 is the same
-     * at its 12 on 16. */
-    --leading-title: calc(32 / 24);
-    --leading-section-title: calc(24 / 19);
+
+    --leading-title: calc(36 / 27);
+    --leading-section-title: calc(28 / 21);
+    /* The marquee four notes down (its head, above): 38 on 44. */
+    --text-marquee: calc(var(--text-rhythm-60) * var(--print));
+    --leading-marquee: calc(44 / 38);
+    /* The billboard, the same four. */
+    --text-billboard: calc(var(--text-rhythm-60) * var(--print));
+    --leading-billboard: calc(48 / 38);
     --leading-heading: calc(20 / 15);
-    /* The statement holds 24 on 28: the 30's phone note, not the 24's. */
-    --text-statement: calc(var(--text-rhythm-30) * var(--print-words));
-    /* THE SUPPORT AT 8 ON 12 (2026-11-18, the user: "mobile supportive
-     * text 8px -1%"): the chord's 8, the hero's phone byline's before it,
-     * on the nearest 4px line to its 4:3. The phone's one voice under 10. */
-    --text-support: calc(var(--text-rhythm-8) * 1rem);
-    --leading-support: 1.5;
+    --leading-lead: calc(20 / 15);
+    /* The statement a note down with the chord: 24 on 32. */
+    --leading-statement: calc(32 / 24);
+    /* The chapter a note down with the chord: 24 on 28. */
+    --leading-chapter: calc(28 / 24);
   }
 }

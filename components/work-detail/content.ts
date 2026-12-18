@@ -6,14 +6,16 @@
  * services, result and pictures).
  */
 
-/** The mark: home (a whole page load, as every way onto the home page is:
- *  its first screen is built for a fresh document). */
+/** The mark: home, at its top (a page turned without a reload:
+ *  ui/SiteLink; the home page stands a soft arrival, its curtain drawn
+ *  already gone). */
 export const WORK_HOME = {
   href: "/",
   label: "kavi, home",
 } as const;
 
-/** The way back, at the foot: to the works on the home page. */
+/** The way back, at the foot: to the works on the home page (a page turned
+ *  without a reload, put in at the works). */
 export const WORK_BACK = {
   href: "/#works",
   label: "Back home",

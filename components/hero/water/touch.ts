@@ -13,6 +13,7 @@
  */
 
 import { STONE } from "../stone/optics";
+import { turnXZ, unturnXZ } from "../stone/turn";
 import { GRAVITY, HAND_RIPPLES } from "./motion";
 
 const H = HAND_RIPPLES;
@@ -55,7 +56,13 @@ function reach(x: number, z: number): number {
  * is convex and piecewise straight, so its least is at an end or where the
  * line crosses an axis.
  */
-export function crossesPlan(ax: number, az: number, bx: number, bz: number): boolean {
+export function crossesPlan(ax: number, az: number, bx: number, bz: number, turn = 0): boolean {
+  /* On the stone at rest: the turn is linear, so the line stays straight
+     (stage/motion.ts TURN). */
+  if (turn !== 0) {
+    [ax, az] = unturnXZ(ax, az, turn, SCRATCH);
+    [bx, bz] = unturnXZ(bx, bz, turn, SCRATCH);
+  }
   const dx = bx - ax;
   const dz = bz - az;
   let least = Math.min(reach(ax, az), reach(bx, bz));
@@ -74,10 +81,30 @@ export function crossesPlan(ax: number, az: number, bx: number, bz: number): boo
    corner on each, and its outward normal. Front-left runs from (−A, 0) to
    (0, −B), front-right from (0, −B) to (A, 0). */
 const SIDE = Math.hypot(A, B);
-const FACES = [
-  { x: -A, z: 0, nx: -B / SIDE, nz: -A / SIDE },
-  { x: A, z: 0, nx: B / SIDE, nz: -A / SIDE },
-] as const;
+/* A scratch pair for the turn (stone/turn.ts): nothing allocated a touch. */
+const SCRATCH: [number, number] = [0, 0];
+
+/** The two front faces as the stone stands turned by `turn` (stage/motion.ts
+ *  TURN), into `faces`: each its outer corner and its outward normal, the
+ *  turned diamond's edges from its front corner to its side ones. */
+function frontFaces(turn: number, faces: { x: number; z: number; nx: number; nz: number }[]): void {
+  const [fx, fz] = turnXZ(0, -B, turn, SCRATCH);
+  for (let k = 0; k < 2; k += 1) {
+    const [cx, cz] = turnXZ(k === 0 ? -A : A, 0, turn, SCRATCH);
+    /* The edge's normal, the side away from the centre. */
+    let nx = fz - cz;
+    let nz = cx - fx;
+    if (nx * (cx + fx) + nz * (cz + fz) < 0) {
+      nx = -nx;
+      nz = -nz;
+    }
+    const l = Math.hypot(nx, nz) || 1;
+    faces[k].x = cx;
+    faces[k].z = cz;
+    faces[k].nx = nx / l;
+    faces[k].nz = nz / l;
+  }
+}
 
 export class HandRipples {
   /** The live ring trains, packed for the lake's programs: where each
@@ -100,6 +127,13 @@ export class HandRipples {
   private readonly born = new Float64Array(N).fill(-1e9);
   private readonly strength = new Float32Array(N);
   private next = 0;
+  /* The front faces as the stone stands now, and the turn they were laid
+     for (frontFaces): a touch's images are thrown back off these. */
+  private readonly faces = [
+    { x: -A, z: 0, nx: -B / SIDE, nz: -A / SIDE },
+    { x: A, z: 0, nx: B / SIDE, nz: -A / SIDE },
+  ];
+  private facesTurn = 0;
   /* The last touch: where the pointer was on the screen (CSS px) and
      when (ms, the page's clock), and the lake's time it fell at. */
   private lastX = Number.NaN;
@@ -129,6 +163,14 @@ export class HandRipples {
     this.lastMs = ms;
   }
 
+  /** The stone's turn this frame (stage/motion.ts TURN): the faces a touch's
+   *  images are thrown back off, laid again only when it changed. */
+  turnTo(turn: number): void {
+    if (turn === this.facesTurn) return;
+    this.facesTurn = turn;
+    frontFaces(turn, this.faces);
+  }
+
   /** The pointer left the water: the next touch starts a new trail. */
   lift(): void {
     this.lastX = Number.NaN;
@@ -146,7 +188,7 @@ export class HandRipples {
     const rx = x - CX;
     const rz = z - CZ;
     for (let f = 0; f < 2; f += 1) {
-      const face = FACES[f];
+      const face = this.faces[f];
       const out = (rx - face.x) * face.nx + (rz - face.z) * face.nz;
       const at = i * 4 + f * 2;
       if (out <= 0) {

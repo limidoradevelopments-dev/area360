@@ -1,30 +1,14 @@
 /* ─── Global resets & the reader ─── */
 
 html {
-  /* THE READER (AGENTS.md, Scaling System §1): what a rem is, so what every
-   * word read or pressed is sized by. It is the print's own line (tokens.css
-   * --print, 1vw) held at the visitor's font size: 16px up to 1600, then
-   * one with the print, 19.2px at 1920 (the look the user approved), 25.6
-   * at 2560.
-   *
-   * ITS FLOOR IS 1rem, NOT px: at the root, rem is the browser's own font
-   * size, so a visitor who set theirs to 20px keeps it (WCAG 1.4.4). Words
-   * never shrink with the screen; the print does that for everything else.
-   *
-   * ITS CEILING 3.75rem stops it at 60px (a 6000px window).
-   *
-   * ON A PHONE the line is the phone frame's (tokens.css --print-line), so
-   * from 390 up the reader grows with it, a little, to 1.2rem: the phone is
-   * one picture, words and all (below).
-   *
-   * 100vw IS THE PAGE'S WIDTH here: the scrollbar is hidden (below), so no
-   * script has to measure it. */
+  /* THE READER (AGENTS.md, Scaling System §1): what a rem is. The line
+   * held at the visitor's own font size (1rem at the root, never px: WCAG
+   * 1.4.4), one with the print from 1600 up, stopped at 60px. 100vw is the
+   * page's width: the scrollbar is hidden (below). */
   font-size: clamp(1rem, var(--print-line), 3.75rem);
-  /* THE WHOLE SITE IS ON THE NIGHT, the canvas too: a phone's overscroll
-   * shows ground, never a sheet of paper behind a black page. */
+  /* The whole site is on the night, the canvas too: an overscroll shows
+   * ground, never paper. */
   background-color: var(--color-night);
-  /* No grey flash over a word as it is pressed: every press has its own
-   * answer here (the whole white). */
   -webkit-tap-highlight-color: transparent;
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
@@ -32,9 +16,7 @@ html {
   -ms-overflow-style: none;
 }
 
-/* THE PHONE'S READER: the line (the 390 frame's px, tokens.css) from the
- * visitor's own size up to 1.2 of it (at 546): "keep it minimally scale
- * up" (the user, 2026-11-13; it was 1.5, at the line's full speed). */
+/* The phone's reader: the line, from the visitor's size up to 1.2 of it. */
 @media (max-width: 767.98px) {
   html {
     font-size: clamp(1rem, var(--print-line), 1.2rem);
@@ -46,15 +28,14 @@ body::-webkit-scrollbar {
   display: none;
 }
 
+/* Body text is Newsreader at the body's weight (tokens.css
+ * --font-body-weight); a title names its own face and weight (tokens.css:
+ * the voices). */
 body {
   background-color: var(--color-night);
   color: var(--color-foreground);
-  /* BODY TEXT IS NEWSREADER (2026-10-29, the user: "newsreader for body
-   * text, keep the existing one for titles"), at the one weight carried
-   * (layout.tsx): asked for another, the browser would synthesise it.
-   * Titles name their own face and weight (tokens.css --font-title). */
   font-family: var(--font-newsreader), Georgia, serif;
-  font-weight: 400;
+  font-weight: var(--font-body-weight);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

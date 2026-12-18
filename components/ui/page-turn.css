@@ -1,0 +1,22 @@
+/* ─── The page turn's veil (ui/PageTurn) ───
+ *
+ * A screen of the night drawn over the page as it leaves and lifted off the
+ * page that comes (ui/turning.ts moves it). Idle, out of the visibility
+ * tree and never taking the pointer; while it stands, it takes every press
+ * (the page under it is going). Under the film's grain (z-index 90), so the
+ * night it draws is the page's own, grain and all; over the header and the
+ * dock. */
+[data-page-veil] {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background: var(--color-night);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-page-veil="closed"] {
+  visibility: visible;
+  pointer-events: auto;
+}

@@ -1,7 +1,7 @@
 /**
  * ─── 404 · the page's entrance and its strip ───
  *
- * The page opens on the site's black (the curtain's #111111, the hero's
+ * The page opens on the site's black (the curtain's #0A0A0A, the hero's
  * ground), and the ruin comes up out of it as the hero's scene does; then
  * the words come DOWN into their masks, as every word over the hero does
  * (ui/motion.ts LINE_DROP), and the strip of "404 Error" fades in already
@@ -11,7 +11,7 @@
  * the page's one script-driven thing is the scene's frame loop.
  */
 
-import { LINE_DROP, REVEAL_EASE_CSS } from "@/components/ui/motion";
+import { LINE_DROP } from "@/components/ui/motion";
 
 export const ENTRANCE = {
   /**
@@ -28,7 +28,7 @@ export const ENTRANCE = {
   wait: 1.2,
 
   /** Every line drops into its mask, as over the hero. */
-  line: { ...LINE_DROP, easing: REVEAL_EASE_CSS },
+  line: LINE_DROP,
 
   /** The headline as the place settles (s after the scene begins), its
    *  link a beat after the headline's last line. */

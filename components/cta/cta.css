@@ -1,0 +1,368 @@
+/* ─── The closing call ───
+ *
+ * The page's last words over a portrait (the user's 1920 frame, its grid
+ * overlay and their phone frame, 2026-12-04), and the picture the footer
+ * ends on too (components/footer).
+ *
+ * THIS FRAME IS DRAWN AS A 1920 WINDOW DRAWS THE SITE (its nav's words are
+ * 12px, the support voice there), so its px ÷ 1.2 are the artboard's:
+ *
+ *   THE HEADLINE  140 → the billboard (120 on 152), centred; its first cap
+ *                 line 48 under the section's top (the frame's 48.3), and
+ *                 the room between any two sections over it (tokens.css).
+ *   THE CALL      its ring 96 under the last baseline (the frame's 92), the
+ *                 word the heading voice in capitals (19: its ~17.4), the
+ *                 ring in the word's ems as drawn.
+ *   THE PORTRAIT  the page's width across — 100 print units — so the words
+ *                 and the face keep their places to each other at every
+ *                 desktop width; its box in print units from the section's
+ *                 top, read off the flowers' eyes in the frame.
+ *   THE FOOTER    begins 75 units under the section's top: where the
+ *                 frame's mark and words hang, on the portrait's chest.
+ *
+ * IT IS WHAT LIES BEYOND THE PROCESS'S FLOWER (2026-12-11, the user: "go
+ * through this bud and appear the CTA, not the black dead space"; THE
+ * PASSAGE: process/bloom/motion.ts DIVE, portrait/motion.ts
+ * PORTRAIT_PASSAGE). The frame is drawn up a screen, UNDER the process's
+ * held stage's last screen (a z-index under the process's: the stage is
+ * drawn on nothing but its flower), and HELD STILL THERE on the scroll's own
+ * timeline, on the compositor: its top at the screen's top (or, shorter than
+ * the screen, where the page will end with it) through the screen of scroll
+ * before the stage is let go, so the camera goes into the flower's dark
+ * heart and comes on, out of that dark, into the call already standing in
+ * its place; let go, the two go on together. Its ground is the canvas's own; where
+ * nothing is drawn, the page's night. Where scroll timelines are missing it
+ * comes up under the flower with the page instead; without scripting, the
+ * room between two sections as anywhere else.
+ *
+ * A TABLET is the desktop's picture held, its headline a note down
+ * (tokens.css: the billboard), so the portrait comes down with it, and what
+ * the picture does not cover is the night: its sides go into it (portrait/
+ * optics.ts PORTRAIT_FADE). A PHONE, the phone frame: a portrait a little
+ * wider than the screen, the ring close over the flowers.
+ *
+ * Every space a step of the scale (theme.css), every size a voice or the
+ * print. */
+:root {
+  /* The portrait, and what stands by it: things looked at. */
+  --cta-unit: var(--print);
+  --color-cta-ground: var(--color-night);
+
+  /* ── The portrait ── */
+  --size-cta-portrait: calc(var(--cta-unit) * 100);
+  /* 1600px: the page's width from 1360 up */
+  /* The section's top to the picture's, and how far right of the page's
+   * middle it hangs (its face leans left of its own). */
+  --space-cta-portrait-top: calc(var(--cta-unit) * -28.4);
+  --space-cta-portrait-aside: calc(var(--size-cta-portrait) * 0.011);
+  /* How far its stage reaches over its own top: the room between two
+   * sections, so the portrait's head is never cut at a line. */
+  --size-cta-rise: var(--space-section-end);
+  /* How far the frame is drawn up under the section before: the process's
+   * held stage's last screen (svh, as the stage). */
+  --size-cta-under: 100svh;
+  /* The still that stands in for the scene (no WebGL2, no scripting): the
+   * study's spread as a blur, its edges into the black as the scene's
+   * (portrait/optics.ts PORTRAIT_FADE). */
+  --blur-cta-still: calc(var(--size-cta-portrait) * 0.008);
+  --gradient-cta-still-sides: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  --gradient-cta-still-ends: linear-gradient(180deg, transparent, #000 24%, #000 90%, transparent);
+
+  /* ── The headline: the billboard ── */
+  --font-cta-title: var(--font-billboard);
+  --font-cta-title-weight: var(--font-billboard-weight);
+  --text-cta-title: var(--text-billboard);
+  --text-cta-script: var(--text-billboard-script);
+  --leading-cta-title: var(--leading-billboard);
+  --tracking-cta-title: var(--tracking-billboard);
+  --color-cta-title: var(--color-billboard);
+  --space-cta-top: var(--spacing-rhythm-48);
+  /* Box top → the capitals' top; last baseline → box foot. */
+  --space-cta-title-cap: calc(var(--text-cta-title) * ((var(--leading-cta-title) - var(--font-nyght-box)) / 2 + var(--font-nyght-ascent) - var(--font-nyght-cap)));
+  --space-cta-title-foot: calc(var(--text-cta-title) * ((var(--leading-cta-title) - var(--font-nyght-box)) / 2 + var(--font-nyght-descent)));
+
+  /* ── The call ── the heading voice in capitals, the whole white (what is
+   * pressed, over a picture). */
+  --text-cta-book: var(--text-heading);
+  --leading-cta-book: var(--leading-heading);
+  --tracking-cta-book: var(--tracking-heading);
+  --color-cta-book: var(--color-heading);
+  --space-cta-book: var(--spacing-rhythm-96);
+  /* The ring, in the word's ems (the frame's 214 × 64 round a word of 137),
+   * and the place in its drawing the word's middle stands on: its ellipse's,
+   * a little up and left of the box's, which holds the tail too. */
+  --size-cta-ring-ems: 9.9;
+  --size-cta-ring: calc(var(--size-cta-ring-ems) * 1em);
+  --aspect-cta-ring: 1240 / 410;
+  --space-cta-ring-x: 49%;
+  --space-cta-ring-y: 44.5%;
+  /* The pen that draws it in, in the drawing's units: wider than the ink. */
+  --size-cta-pen: 64;
+
+  /* ── Where the footer begins ── */
+  --size-cta: calc(var(--cta-unit) * 75);
+  /* 1200px */
+}
+
+/* A tablet: the headline is a note down, and the picture with it. */
+@media (max-width: 1279.98px) {
+  :root {
+    --size-cta-portrait: calc(var(--cta-unit) * 80);
+    --space-cta-portrait-top: calc(var(--cta-unit) * -22.7);
+    --size-cta: calc(var(--cta-unit) * 60);
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    /* The phone frame's: a portrait 440px across on 390, from a little
+     * above the section's top, the footer from its neck. */
+    --size-cta-portrait: calc(var(--cta-unit) * 27.5);
+    --space-cta-portrait-top: calc(var(--cta-unit) * -0.5);
+    --size-cta: calc(var(--cta-unit) * 26);
+    /* The frame's 22 to the caps and 32 to the ring. */
+    --space-cta-top: var(--spacing-rhythm-32);
+    --space-cta-book: var(--spacing-macro-32);
+    /* The frame's word is ~8px: the copy's note, the smallest a main call
+     * is read and pressed at. */
+    --text-cta-book: var(--text-copy);
+    --leading-cta-book: var(--leading-copy);
+  }
+}
+
+/* ── The frame both parts stand in ── over the hero's pinned scene and
+ * under the process (THE PASSAGE, above): a screen up under its held stage,
+ * as far as the stage is tall. AT LEAST THAT TALL, ITS BODY AT ITS FOOT: on
+ * a phone the call and the footer are shorter than the screen (716 of 844
+ * at 390), and the page must end with the footer on the screen's foot and
+ * the stage let go there, never with the stage's last screen running on
+ * under the footer. Its ground is the canvas, or the page's night behind
+ * it. */
+[data-cta-frame] {
+  /* THE CALL IN THE MIDDLE OF THE SCREEN (2026-12-11, the user: coming out
+   * of the flower's dark into the portrait, "my CTA button and the title
+   * need to center … and then I can scroll"): THE ROOM BEFORE IT puts the
+   * headline's capitals to the ring's foot in the middle of the screen while
+   * the frame is held, and the portrait comes down with them, so the words
+   * and the face keep the frame's places. The headline's lines are the
+   * content's own count (CtaSection writes it here); the ring's box is its
+   * word's ems (above). Declared here, not on the root, where that count is
+   * known. Never less than none. */
+  --size-cta-call: calc(var(--cta-title-lines, 2) * var(--text-cta-title) * var(--leading-cta-title) - var(--space-cta-title-cap) + var(--space-cta-book) - var(--space-cta-title-foot) + var(--text-cta-book) * var(--size-cta-ring-ems) / (var(--aspect-cta-ring)));
+  --space-cta-before: max(0px, 50svh - var(--space-cta-top) - var(--size-cta-call) / 2);
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: var(--size-cta-under);
+  margin-top: calc(var(--size-cta-under) * -1);
+}
+
+/* The call and the footer, and the stage that draws under them. */
+[data-cta-body] {
+  position: relative;
+  padding-top: var(--space-cta-before);
+}
+
+/* HELD where it comes in: over the scroll that brings its top from the
+ * screen's foot to the screen's top (its view timeline's entry), moved up by
+ * exactly that much less what has been scrolled, so it stands still; past
+ * it, where it is. Where the screen grows past it (a phone's bar sliding
+ * away), the entry is its own height and it stands where the page ends with
+ * it. A transform: its timeline never measures its own motion. */
+@supports (animation-timeline: view()) {
+  [data-cta-frame] {
+    animation: cta-held linear;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+@keyframes cta-held {
+  from {
+    translate: 0 calc(min(100%, 100dvh) * -1);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* ── The stage ── the whole of the frame and the room above it. The canvas
+ * is this box; the portrait's box stands in it and the scene reads it. */
+[data-cta-stage] {
+  position: absolute;
+  inset: calc(var(--size-cta-rise) * -1) 0 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+[data-cta-canvas] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+/* Its first frame is drawn: the page's black, which the scene lights. */
+[data-cta-canvas][data-lit] {
+  opacity: 1;
+}
+
+[data-cta-portrait] {
+  position: absolute;
+  top: calc(var(--size-cta-rise) + var(--space-cta-before) + var(--space-cta-portrait-top));
+  left: calc(50% - var(--size-cta-portrait) / 2 + var(--space-cta-portrait-aside));
+  width: var(--size-cta-portrait);
+  aspect-ratio: 1024 / 1536;
+}
+
+/* The still: undisplayed, so never fetched, unless it stands in. */
+[data-cta-portrait] img {
+  display: none;
+  width: 100%;
+  height: 100%;
+  filter: blur(var(--blur-cta-still));
+  mask-image: var(--gradient-cta-still-sides), var(--gradient-cta-still-ends);
+  mask-composite: intersect;
+}
+
+[data-cta-stage="still"] [data-cta-portrait] img {
+  display: block;
+}
+
+/* ── The call ── in the middle of the page, as tall as the portrait asks. */
+[data-cta] {
+  /* A link to it ("Contact") lands with the call in the middle, as the
+   * passage does. */
+  scroll-margin-top: var(--space-cta-before);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: var(--size-cta);
+  padding-inline: var(--spacing-margin);
+  padding-top: calc(var(--space-cta-top) - var(--space-cta-title-cap));
+}
+
+[data-cta-title] {
+  color: var(--color-cta-title);
+  font-family: var(--font-cta-title);
+  font-weight: var(--font-cta-title-weight);
+  font-size: var(--text-cta-title);
+  line-height: var(--leading-cta-title);
+  letter-spacing: var(--tracking-cta-title);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Its masks clip only above and below: the script's last letter reaches
+ * past its advance. */
+[data-cta-title] [data-reveal-mask] {
+  overflow: visible clip;
+}
+
+/* The script word: on the headline's baseline, half a note larger, never
+ * setting the line's height; its letters join, so no tracking. */
+[data-cta-script] {
+  font-family: var(--font-script);
+  font-weight: var(--font-script-weight);
+  font-size: var(--text-cta-script);
+  line-height: 0;
+  letter-spacing: normal;
+}
+
+/* ── Book a call ── the link is the ring's box: its whole ellipse is
+ * pressed. The word in its middle, its capitals on the ring's. */
+[data-cta-book] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size-cta-ring);
+  aspect-ratio: var(--aspect-cta-ring);
+  margin-top: calc(var(--space-cta-book) - var(--space-cta-title-foot));
+  color: var(--color-cta-book);
+  font-size: var(--text-cta-book);
+  line-height: var(--leading-cta-book);
+  letter-spacing: var(--tracking-cta-book);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-cta-book]:focus-visible {
+  outline: var(--size-rule) solid var(--color-focus);
+  outline-offset: var(--size-focus-offset);
+}
+
+/* The word itself: what its frame break cuts. The ring breaks with it, so
+ * each stratum has the ring's room above and below. */
+[data-cta-book-word] {
+  --frame-break-room: 2em;
+  position: relative;
+  display: block;
+}
+
+/* Round the word's middle, wherever it is drawn: the link's own, and each
+ * copy its break throws. Measured in the word's line (1lh), which both
+ * share. */
+[data-cta-ring] {
+  position: absolute;
+  top: calc(0.5lh - 1em * var(--font-newsreader-cap-rise));
+  left: 50%;
+  width: var(--size-cta-ring);
+  aspect-ratio: var(--aspect-cta-ring);
+  transform: translate(calc(var(--space-cta-ring-x) * -1), calc(var(--space-cta-ring-y) * -1));
+  overflow: visible;
+}
+
+/* THE PEN: undrawn until its entrance (cta/entrance.ts). Round ends, so the
+ * ink's own ragged ones are never cut. */
+[data-cta-ring-pen] {
+  fill: none;
+  stroke: #fff;
+  stroke-width: var(--size-cta-pen);
+  stroke-linecap: butt;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
+
+/* Landed without its entrance: its chunk never came. */
+[data-cta-landed] [data-reveal-line] {
+  transform: none;
+}
+
+[data-cta-landed] [data-reveal-ink] > * {
+  opacity: 1;
+}
+
+[data-cta-landed] [data-cta-ring-pen] {
+  stroke-dashoffset: 0;
+}
+
+/* Without scripting nothing draws the ring or the portrait: the ring is
+ * drawn, the still stands in. */
+@media (scripting: none) {
+  :root {
+    --size-cta-under: 0px;
+  }
+
+  /* No passage: the gap the works and the services keep (2026-12-04, the
+   * user), outside the section, so the whole of it comes down as one
+   * picture, and "Contact" still scrolls onto the frame's own crop. */
+  [data-cta-frame] {
+    --space-cta-before: calc(var(--space-section-top) - var(--space-cta-top));
+    z-index: 1;
+    background: var(--color-cta-ground);
+    animation: none;
+  }
+
+  [data-cta-ring-pen] {
+    stroke-dashoffset: 0;
+  }
+
+  [data-cta-portrait] img {
+    display: block;
+  }
+}

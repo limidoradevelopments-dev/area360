@@ -41,7 +41,9 @@
 
 import { CAMERA_UNIFORMS, setCameraUniforms, type CameraFrame } from "../stage/camera";
 import { bindTexture, createProgram, deleteTarget, type Program } from "../stage/gl";
+import { setStoneTurn } from "../stage/uniforms";
 import { STONE } from "../stone/optics";
+import { turnXZ } from "../stone/turn";
 import { FLUTTER, POLLEN } from "./motion";
 import { BLOOM } from "./optics";
 import { CONTACT_CHUNKS, CONTACT_POINTS, HALO_FRAG, NOISE_SIZE, PLANT_FRAG, PLANT_VERT, RESOLVE_FRAG } from "./shaders/bloom";
@@ -101,7 +103,7 @@ const PLANT_UNIFORMS = [
   ...CAMERA_UNIFORMS,
   "uPose", "uRayRuffle", "uRidges", "uClothPleat",
   "uTargetRect", "uMirror", "uPoints", "uMote",
-  "uStonePlan", "uStoneSpan", "uStoneWeather",
+  "uStonePlan", "uPlantTurn", "uStoneSpan", "uStoneWeather",
   "uLit", "uBloomDome", "uLightSide", "uPetal", "uDisc", "uStem", "uCloth", "uPollen",
   "uBloomLight", "uBloomMore", "uRayLook", "uPlantMore", "uNoise",
 ];
@@ -109,7 +111,7 @@ const RESOLVE_UNIFORMS = [
   ...CAMERA_UNIFORMS,
   "uSource", "uFoot", "uBlur", "uMode", "uRectPx",
   "uRuns", "uChunks", "uChunkSpan", "uChunkCount", "uHeadShade", "uContactShade", "uClothShade",
-  "uStonePlan", "uStoneSpan", "uStoneWeather",
+  "uStonePlan", "uStoneTurn", "uStoneSpan", "uStoneWeather",
 ];
 
 /** A supersampled target: a colour texture and a depth buffer. */
@@ -192,7 +194,6 @@ export class BloomPass {
   private sceneW = 1;
   private sceneH = 1;
   private cssW = 1;
-  private cssH = 1;
   private outW = 1;
   private outH = 1;
   private fineOn = false;
@@ -397,15 +398,15 @@ export class BloomPass {
   /* ── Drawing ───────────────────────────────────────────────────────── */
 
   /**
-   * The scene's target (px), the frame (CSS px) and the screen (px); and
+   * The scene's target (px), the frame's width (CSS px) and the screen
+   * (px); and
    * whether the plant may be drawn at the screen's own pixels when they are
    * finer than the scene's (not on the slowest quality tier).
    */
-  resize(sceneW: number, sceneH: number, cssW: number, cssH: number, outW: number, outH: number, fine: boolean): void {
+  resize(sceneW: number, sceneH: number, cssW: number, outW: number, outH: number, fine: boolean): void {
     this.sceneW = sceneW;
     this.sceneH = sceneH;
     this.cssW = cssW;
-    this.cssH = cssH;
     this.outW = outW;
     this.outH = outH;
     this.fineOn = fine && outW > sceneW * 1.01;
@@ -534,6 +535,7 @@ export class BloomPass {
     bindTexture(gl, u.uPose, 0, this.poseTex);
     bindTexture(gl, u.uNoise, 1, this.noiseTex, gl.TEXTURE_3D);
     gl.uniform4f(u.uTargetRect, 0, 0, 1, 1);
+    setPlantTurn(gl, u, camera.turn);
     gl.uniform3fv(u.uLit, colors.lit);
     gl.uniform3fv(u.uPollen, colors.pollen);
     gl.enable(gl.BLEND);
@@ -854,6 +856,7 @@ export class BloomPass {
     gl.uniform1f(u.uMirror, mirrored);
     gl.uniform3f(u.uPoints, 0, BLOOM.pollen.radius, samplesPerCss);
     this.setStone(u);
+    setPlantTurn(gl, u, camera.turn);
     gl.uniform3fv(u.uLit, colors.lit);
     /* The dome, scaled as the stone's light is tuned (stage/StageTuner),
        against the top light it was fitted under (0.8: the stone's own was
@@ -920,6 +923,7 @@ export class BloomPass {
     gl.uniform2f(u.uMode, mode[0], mode[1]);
     gl.uniform4f(u.uRectPx, rectPx[0], rectPx[1], rectPx[2], rectPx[3]);
     this.setStone(u);
+    setStoneTurn(gl, u, camera.turn);
     if (mode[0] > 0.5) this.setContact(u);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -1083,9 +1087,25 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/* A scratch pair for the turn (stone/turn.ts): nothing allocated a point. */
+const TURNED: [number, number] = [0, 0];
+
+/** The flowers' turn as the stone stands (shaders/bloom.ts PLANT_VERT): (sin,
+ *  1 − cos), as stage/uniforms.ts setStoneTurn gives the stone's. */
+function setPlantTurn(gl: WebGL2RenderingContext, u: Record<string, WebGLUniformLocation | null>, turn: number): void {
+  gl.uniform2f(u.uPlantTurn, Math.sin(turn), 1 - Math.cos(turn));
+}
+
 /** A world point → the scene's target (px, y up) through this frame's
  *  camera, and its depth; false if behind it. */
 function projectPx(camera: CameraFrame, x: number, y: number, z: number, w: number, h: number, out: [number, number, number]): boolean {
+  /* A point of the flowers, as the stone stands turned (stage/motion.ts
+     TURN): every point projected here lies on it. */
+  if (camera.turn !== 0) {
+    turnXZ(x - STONE.center[0], z - STONE.center[1], camera.turn, TURNED);
+    x = STONE.center[0] + TURNED[0];
+    z = STONE.center[1] + TURNED[1];
+  }
   const r = camera.rotation;
   const p = camera.position;
   const vx = x - p[0];

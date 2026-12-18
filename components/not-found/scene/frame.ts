@@ -10,6 +10,14 @@
 
 import { focalPx, frameCenter } from "@/components/hero/stage/camera";
 
+/* How far the hero's frame could reach when this page was registered on it
+   (tan): the shores' photograph before the user's wide frame replaced it
+   (2026-11-28) reached 0.408 either side of the lens's axis, less the 0.014
+   the turn kept and the 0.01 of its fade. Its own field (scene/plate.ts) was
+   read off the user's 404 frame for that lens, so a wide screen closes in
+   on the ruin as it did, whatever the hero's photograph now reaches. */
+const REGISTERED_CLEAR = 0.40797 - 0.014 - 0.01;
+
 export interface LostFraming {
   /** The lens at rest (CSS px). */
   focal: number;
@@ -19,7 +27,7 @@ export interface LostFraming {
 
 /** The lens and the axis for a frame `width × height` (CSS px), into `out`. */
 export function lostFraming(width: number, height: number, out: LostFraming): LostFraming {
-  out.focal = focalPx(width, height);
+  out.focal = focalPx(width, height, REGISTERED_CLEAR);
   frameCenter(width, height, out.focal, out.center);
   return out;
 }

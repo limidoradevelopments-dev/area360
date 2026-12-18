@@ -1,224 +1,308 @@
 /* ─── The works ───
  *
- * The section after the reality promise (the user's 1920 frames and their
- * grid overlays, 2026-11-06, 2026-11-11 and 2026-11-12, and their phone
- * frame of 2026-11-12), on the page's black, in the page's own flow: the
- * promise's stage goes on up and this follows it, nothing laid over
- * anything (2026-11-02). The moth's last letters fade out above its top
- * edge (promise/assembly.ts, the bloom).
+ * The section after the reality promise, on the page's black (2026-11-28:
+ * the user's 1920 frame, its grid overlay and their phone frame — "the
+ * placements and the rhythm keep like this", the spacing landed on the
+ * site's own steps; it was a row of thirds and a row of two wide cards,
+ * 2026-11-12).
  *
- * READ OFF THE FRAMES — wireframes, the user said: their composition, set
- * in the site's own voices and on its own steps:
+ * IT COMES UP OVER THE PROMISE (2026-11-27, the user: as the moth
+ * explodes, "this work section comes top on it … like a cinematic shot").
+ * Drawn up a screen over the promise's end, above it, so its top rises
+ * from the screen's foot while the promise's stage is still held and its
+ * letters are flying (promise/assembly.ts: THE BURST); a solid sheet of
+ * the night (2026-11-28, the user: no gradient at its top). The letters
+ * thrown toward the eye fly on in front of it (the promise's air layer is
+ * over it); the stage goes behind it, and is let go once unseen.
  *
- *   THE TITLE. "Settling Is Easy / The Work Here Isn't Built For That"
- *   (2026-11-11), the section's h2, in the site's section-title voice
- *   (tokens.css: Cormorant regular italic, 21 on 24, 19 on 24 on a
- *   phone, at −1%), on the page's axis — column 7, where the hero's words
- *   and the promise's copy stand (2 on a phone) — its first baseline 128px
- *   under the section's top. No entrance (2026-11-12, the user).
+ * READ OFF THE FRAMES, LANDED ON THE SYSTEMS:
  *
- *   THE EYE TAG (ui/EyeTag): at the left margin beside the title, its
- *   lead's first cap line hung from the title's (the two voices' cap
- *   heights: tokens.css) — three columns wide on a wide screen; ON A PHONE
- *   (2026-11-12 and 13) in the first column, the title on the three after
- *   it, the tag narrow there (its two lines at 5px, its word a filled
- *   strip with the letters cut out: eye-tag.css).
+ *   THE HEAD. "A collection of things / once imagined." (2026-12-18),
+ *   the section's h2 in the section title's voice — the title's face,
+ *   Nyght Serif Light, 34 on 40 (tokens.css; the user: "use our main title
+ *   font", then a half step down, "it's too much") — on the page's axis,
+ *   column 7 (2 on a phone); its first baseline 48 under the section's
+ *   top (32 on a phone; the user, 2026-11-29, twice: less than the
+ *   frame's ~198).
+ *   Under 1280 its first line says itself in two
+ *   (content.ts). No entrance.
+ *   THE TAG at the left margin: "WORKS" cut out of one filled strip (the
+ *   eye tag, bare: ui/EyeTag), 16 tall (the frame's ~18; 12 on a phone),
+ *   ITS TOP ON THE TITLE'S FIRST CAP LINE (2026-11-29, the user: "align
+ *   with the title's top line"; its foot stood on it, the frame's place,
+ *   and read as a little higher than the title).
  *
- *   THE CARDS (2026-11-12). On the page's twelve columns, a row of three
- *   thirds — a tall picture, a square, a tall one — then a row of two wide
- *   ones at the two margins, the two columns between them empty; the
- *   pattern repeats (content.ts WORKS_PATTERN). Their shapes (2026-11-14,
- *   the user: taller than the frame's, the wide ones a little taller
- *   again): at 1920, the tall ones 612 × 857 (5:7), the square 612 × 724,
- *   the wide ones 770 × 924 (5:6). The
- *   title's last baseline to the first row's pictures 160px, a row's
- *   pictures to the next row's 256px. THE SQUARE SINKS: drawn level with
- *   its neighbours' tops, it comes down into line with their feet as the
- *   page scrolls (THE SINK, below). ON A PHONE every picture on the three
- *   columns after the first, one under another, all one tall shape (3:4),
- *   the square standing in line; the spacing a step tighter than the
- *   rhythm's, and between the cards a step tighter again (below).
+ *   THE CARDS: five places, repeating (THE PLACES, below), on the twelve
+ *   columns — a zig-zag down the page, each card beginning beside the one
+ *   before it ends, every place on the grid's lines: cols 1–3, 9–12, 2 to
+ *   the axis, 10–12, 1–4. Its picture's shape: 5:7 (a portrait) or 3:4 (a
+ *   print) — the frame's boxes, read to within 2% (C3's 0.766 lands on
+ *   3:4). How far each begins from the one before: the frame's distances
+ *   on the nearest steps (THE PLACES). ON A PHONE, ONE CARD, FIVE TIMES:
+ *   the four columns, a print (2026-12-04, the user).
  *
- *   THE WORDS. Under each picture, on its card's columns after the first,
- *   a caption: the work's name at the whole white and its scope under it
- *   at the half white, one voice, the small copy — spaced as the user's
- *   reference caption (2026-11-14, below). And in the card's first column,
- *   on the name's baseline, its numeral — ( I ), ( II ), ( III ) — a plate's number in
- *   the supporting voice at the soft white, centred in that column; on a
- *   phone at the margin, its capitals hung from the picture's top.
+ *   THE WORDS. Under each picture, at its left edge, a caption (2026-12-15,
+ *   the user's sketches): the work's name at the whole white, a note over
+ *   its scope (15 on 20, the reader); its number ("P001") in the card's
+ *   top corner, its capitals level with the name's. THE SCOPE A SERVICE A
+ *   LINE, the small copy at the half white, on the name's left edge, no
+ *   rule and no indent. ITS AIR TRIMMED TO THE LETTERS, as the user's Figma measures it:
+ *   the picture to the name's capitals 20, the name's baseline to the
+ *   list's capitals 20, its lines 16 baseline to baseline (micro steps, the
+ *   same at every size). The ( I ), ( II ) of 2026-11-11 are gone; the
+ *   number is the sketch's own.
  *
- *   IN BLACK AND WHITE (2026-11-07, the user: every work's picture "as
- *   black and white images no matter its real colour"): the site prints in
- *   silver, as the hero does — the picture drawn through a full greyscale,
- *   and the breath's frost over it the same (shaders/breath.ts).
+ *   IN BLACK AND WHITE (2026-11-07, the user): every card's picture drawn
+ *   through a full greyscale, and the current over it the same
+ *   (ui/current). The cards only: a work's own page shows its pictures in
+ *   their colours (2026-12-15, the user).
  *
- *   THE EMPTY CARD. No picture yet: the frame's grey, #303030 — white at
- *   13% over the black (the dark system: a grey is white held back).
+ *   THE EMPTY CARD. No picture yet: white at 13% over the black (the dark
+ *   system: a grey is white held back).
+ *
+ * THE FLOAT (2026-11-28, the user: "those all images has a parallax effect
+ * … top on this canvas"): no longer a picture moving under its frame —
+ * each whole card floats over the page at its own depth (THE FLOAT,
+ * below), on the compositor.
  *
  * Every space a step of the scale (theme.css). */
 :root {
   --color-works-ground: var(--color-night);
+  /* How far it is drawn up over the promise: a screen — the promise's pin
+   * is held a screen past where the works' top enters (promise.css
+   * --size-promise-pin), so by the time the stage is let go the works'
+   * top is at the screen's. A share of the screen's height (svh), as the
+   * pin is. */
+  --size-works-over: 100svh;
 
-  /* ── The title: the site's section-title voice (an h2) ── */
+  /* ── The title: the section title's voice (an h2) ── */
   --text-works-heading: var(--text-section-title);
   --leading-works-heading: var(--leading-section-title);
   --tracking-works-heading: var(--tracking-section-title);
   --font-works-heading-weight: var(--font-section-title-weight);
-  --color-works-heading: var(--color-on-night);
+  --color-works-heading: var(--color-section-title);
   /* The grid line it stands on: the page's axis. */
   --grid-works-axis: 7;
-  /* The section's top — the promise's end — to its baseline: 128px, the
-   * promise's own breathing space (its stars stand 128px from their dots:
-   * promise.css), so the two sections part on the page's one rhythm (the
-   * user, 2026-11-07: "increase the spacing between works and promise a
-   * bit"; the frame's was 71px). */
-  --space-works-heading-baseline: var(--spacing-rhythm-128);
-  /* Its last baseline to the first row's pictures (the user, 2026-11-11:
-   * "spacing increase between title and cards"). */
+  /* The section's top to its first baseline: 48, 58 at 1920 (32 on a phone; 2026-11-29,
+   * the user, twice: the top "has a too much gap", then "decrease … more";
+   * it was the frame's ~198 on its nearest step, 160, then 96, then 64). */
+  --space-works-heading-baseline: var(--spacing-rhythm-48);
+  /* Its last baseline to the first card's picture: 160, 192 at 1920
+   * (2026-11-29, the user: at 256, the frame's ~402 on the scale's largest
+   * step, "the title feels disconnected from the works"). The first card
+   * floats behind the page (−0.08) and comes up toward the title as it
+   * enters: ~74px at 1920, ~52 at a tablet, still clear. */
   --space-works-heading-gap: var(--spacing-rhythm-160);
-  /* Where its line box starts above its baseline, and ends below it:
-   * Cormorant Garamond's ascent and descent, each with half of what the
-   * leading adds to its box — here takes from it (tokens.css: its
-   * metrics; as the hero's headline, copy.css). */
-  --space-works-heading-head: calc(var(--text-works-heading) * (var(--font-cormorant-ascent) + (var(--leading-works-heading) - var(--font-cormorant-box)) / 2));
-  --space-works-heading-foot: calc(var(--text-works-heading) * (var(--font-cormorant-descent) + (var(--leading-works-heading) - var(--font-cormorant-box)) / 2));
+  /* Where its line box starts above its first baseline, ends below its
+   * last, and its capitals' top below the box's top: Nyght's metrics, each
+   * with half of what the leading adds to its box (tokens.css; as the
+   * hero's headline, copy.css). */
+  --space-works-heading-head: calc(var(--text-works-heading) * (var(--font-nyght-ascent) + (var(--leading-works-heading) - var(--font-nyght-box)) / 2));
+  --space-works-heading-foot: calc(var(--text-works-heading) * (var(--font-nyght-descent) + (var(--leading-works-heading) - var(--font-nyght-box)) / 2));
+  --space-works-heading-cap: calc(var(--text-works-heading) * ((var(--leading-works-heading) - var(--font-nyght-box)) / 2 + var(--font-nyght-ascent) - var(--font-nyght-cap)));
 
-  /* ── The eye tag ── three columns at the margin; its lead's first cap
-   * line hung from the title's: each voice's cap top below its line box's
-   * top, the title's less the tag's (tokens.css: the faces' metrics). The
-   * tag's type is the narrow tag's on a phone (below; eye-tag.css). */
+  /* ── The tag ── at the margin, its strip a size (it holds words: the
+   * reader's rem), each letter's share as wide as the strip is tall:
+   * 16px, "WORKS" 80 wide (the frame's ~82 × 18). Its top on the title's
+   * first cap line. Its area three columns: on a tablet the first is
+   * narrower than the strip. */
   --grid-works-tag: 1 / span 3;
-  --text-works-tag: var(--text-eye-tag);
-  --leading-works-tag: var(--leading-eye-tag);
-  --space-works-tag-hang: calc(var(--text-works-heading) * ((var(--leading-works-heading) - var(--font-cormorant-box)) / 2 + var(--font-cormorant-ascent) - var(--font-cormorant-cap)) - var(--text-works-tag) * ((var(--leading-works-tag) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --size-works-tag-strip: 1rem;
+  /* 16px */
 
-  /* ── The numerals: the supporting voice, at the soft white ── */
-  --text-works-numeral: var(--text-support);
-  --leading-works-numeral: var(--leading-support);
-  --color-works-numeral: var(--color-copy);
-  /* Its line box's top to its baseline, and to its capitals' top (to set
-   * it on the name's baseline; on a phone, to hang it from the picture). */
-  --space-works-numeral-head: calc(var(--text-works-numeral) * (var(--font-newsreader-ascent) + (var(--leading-works-numeral) - var(--font-newsreader-box)) / 2));
-  --space-works-numeral-cap: calc(var(--text-works-numeral) * ((var(--leading-works-numeral) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
-
-  /* ── The cards ── how many columns a third of the row takes, and a wide
-   * card (counts, not lengths); their pictures' shapes. The tall ones 5:7,
-   * the print's own portrait, the frame's 612 × 724 drawn up 18%; the
-   * square by the same share, which lands it on the frame's tall shape, so
-   * it keeps its place against its neighbours and its sink its proportion
-   * (no longer square, it keeps the frame's name for its place). The wide
-   * ones 5:6, ~8% taller than the tall ones at every width (the user,
-   * 2026-11-14: the bottom two "a bit more" than the row above; five
-   * columns against four is ~1.25× the width at any size, the gutters
-   * being small, so a shape holds the proportion). On a phone every card
-   * 3:4 (the phone frame's 274 × 348 drawn up 5%). */
-  --grid-works-third: 4;
-  --grid-works-wide: 5;
-  --size-works-tall-aspect: 5 / 7;
-  --size-works-square-aspect: 612 / 724;
-  --size-works-wide-aspect: 5 / 6;
-  --size-works-phone-aspect: 3 / 4;
+  /* ── The composition ── a column and the gutter after it, read off the
+   * section itself (it is the query container: 100cqi its content box,
+   * the columns' whole run) — for the one place that is not a whole span
+   * (the third card's reach to the axis). A length in cqi resolves where it
+   * is used, in the section. */
+  --size-works-pitch: var(--size-grid-pitch);
+  /* The pictures' shapes, the frame's boxes on the nearest of two: */
+  --size-works-portrait: 5 / 7;
+  --size-works-print: 3 / 4;
   --color-works-empty: color-mix(in srgb, var(--color-on-night) 13%, var(--color-night));
-  /* A row's pictures' foot to the next row's pictures' top (its words
-   * stand in that space). */
-  --space-works-row: var(--spacing-rhythm-256);
+  /* A work still to come, pressed (A WORK STILL TO COME, below): the night
+   * over its picture at half strength (the system's beside-it strength),
+   * and its stamp in the whole white — on the page the tag's strip is the
+   * half white, but over a picture a strip the picture shows through reads
+   * muddy, and this is the thing itself while it stands. */
+  --color-works-soon-veil: color-mix(in srgb, var(--color-night) 50%, transparent);
+  --color-works-soon-stamp: var(--color-on-night);
 
-  /* ── THE SINK ── how far the square stands above its place: its tall
-   * neighbours' height less its own. The three share a third of the row's
-   * width, so each height is the third's width over its shape, and the
-   * third is four of the section's columns and the three
-   * gutters between them — read off the section itself (it is the query
-   * container: 100cqi its content box, the columns' whole run). Exact at
-   * every width, by layout, with no script. Lengths in cqi resolve where
-   * they are used, inside the section. */
-  --size-works-third: calc((100cqi - (var(--grid-columns) - 1) * var(--spacing-gutter)) / var(--grid-columns) * var(--grid-works-third) + (var(--grid-works-third) - 1) * var(--spacing-gutter));
-  --size-works-sink: calc(var(--size-works-third) * (1 / (var(--size-works-tall-aspect)) - 1 / (var(--size-works-square-aspect))));
+  /* HOW FAR EACH CARD BEGINS FROM THE ONE BEFORE (THE PLACES): the frame's
+   * distances, each on its nearest step.
+   *   beside  the second below the first's top (the frame's 291): they
+   *           share a row, the second further down;
+   *   rise-*  how far a card begins ABOVE the previous picture's foot (the
+   *           frame's 78, 114, 53), beside it on the other side;
+   *   cycle   a sixth work's picture below the fifth's foot: the pattern
+   *           comes round on the same side, so it begins clear of it;
+   *   end     the last picture's foot to the section's end (the frame's
+   *           235). */
+  --space-works-beside: var(--spacing-rhythm-256);
+  --space-works-rise-3: var(--spacing-rhythm-80);
+  --space-works-rise-4: var(--spacing-rhythm-128);
+  --space-works-rise-5: var(--spacing-rhythm-48);
+  --space-works-cycle: var(--spacing-rhythm-256);
+  --space-works-end: var(--space-section-end);
 
-  /* ── The depth (the parallax) ── how far the picture behind the frame
-   * travels either way, a share of the frame's height: 14%, so across the
-   * screen it moves 28% of the frame against the page (it was 10% and
-   * linear: the user, 2026-11-07, "bit noticeable — now it feels like a
-   * normal linear one"). A NUMBER, not a length: the layer's inset and its
-   * travel are worked out from it (below), so the picture never shows its
-   * edge. And THE SETTLE: the picture comes in drawn this much larger and
-   * settles to its size as the frame rises past the screen's middle — a
-   * lens racking back as the work arrives. */
-  --works-depth-travel: 0.14;
-  --size-works-depth-zoom: 1.16;
-
-  /* ── The caption: the name and the scope in one voice, the small copy,
-   * told apart by their white ── */
+  /* ── The caption: the scope in the small copy at the half white, the name
+   * a note over it at the whole white ── */
   --text-works-caption: var(--text-copy-small);
   --leading-works-caption: var(--leading-copy-small);
   --tracking-works-caption: var(--tracking-copy-small);
+  /* THE NAME A NOTE UP (2026-12-15, the user's sketch: the title "increase a
+   * little bit"; read off it, the name's capitals 1.32 of the scope's): the
+   * chord's next note over the scope's 12, 15 — ×1.26, where the next, 19,
+   * is the heading voice's and ×1.58. ON THE READER, as the caption is, so
+   * the two keep that one ratio at every width (in the words, the copy's
+   * scale, the name would be 12.75 beside 12 from 1360 down); on the
+   * caption's line, 4:3 of its size: 15 on 20. On a phone the chord's 15
+   * falls a note to 12, as every reading note does (tokens.css), and the
+   * name is told by its white there. IN THE COPY'S LETTERS: from 1600 up it
+   * is the copy voice's size and line exactly, and a voice is one rendering
+   * everywhere (npm run check:scale), so it is drawn as the copy is — its
+   * optical size held, its tracking, no ligatures. */
+  --text-works-name: calc(var(--text-rhythm-15) * 1rem);
+  --leading-works-name: var(--leading-works-caption);
+  --tracking-works-name: var(--tracking-copy);
   --color-works-name: var(--color-on-night);
   --color-works-scope: var(--color-on-night-muted);
-  /* SPACED AS THE USER'S REFERENCE (2026-11-14, a caption under a picture,
-   * read off it in its own cap heights and set in ours): the picture's foot
-   * to the name's baseline 2.44 caps (20.5px), the name's baseline to the
-   * scope's 2.22 (18.7px) — on the steps, 20 and 20. The name close under
-   * its picture, the scope a clear line below it. Micro steps, the
-   * letter's: the same at every size. */
-  --space-works-name-drop: var(--spacing-micro-20);
-  --space-works-scope-pitch: var(--spacing-micro-20);
-  /* The caption's line box above its first baseline and below its last:
-   * Newsreader's metrics (tokens.css), as the title's are Cormorant's. */
+  /* THE NUMBER ("P001", the user's sketch): the support voice in capitals,
+   * as the services' "S. 001", at the half white — an index stands beside
+   * the name, it is not read first. It keeps a micro 16 from the name, so a
+   * long name on a narrow card wraps before it touches it. */
+  --text-works-number: var(--text-support);
+  --tracking-works-number: var(--tracking-support);
+  --color-works-number: var(--color-on-night-muted);
+  --space-works-number-gap: var(--spacing-micro-16);
+  /* THE CAPTION'S AIR (2026-12-15, the user's Figma: the picture to the
+   * title 20, the title to the list 20, the list's lines 12 apart, the
+   * title 16 and the list 12 — "the pattern", to land on the system). READ
+   * AS THE FRAME MEASURES THEM, TRIMMED TO THE LETTERS — cap height to
+   * baseline, as the header hangs its words (Figma's vertical trim): their
+   * sketch's gaps from the picture to the name's capitals, from the name's
+   * baseline to the list's capitals and from a line's baseline to the
+   * next's capitals stand exactly 20 : 20 : 12. On the steps:
+   *   gap     the picture's foot to the name's capitals: micro 20 (it was
+   *           20 to the name's BASELINE, the 2026-11-14 reference: ~9.5 of
+   *           air over the capitals, which crowded the picture);
+   *   list    the name's baseline to the list's capitals: micro 20, the
+   *           same air as over the name, so the name stands in the middle
+   *           of its two gaps;
+   *   pitch   a line's baseline to the next's: micro 16, the voice's own
+   *           line, set solid (2026-12-15, the user: the lines "bit
+   *           tighter"; it was micro 20, the frame's 12 between the
+   *           letters, ~8 now): a whole step, so every line of the list
+   *           stays on whole pixels;
+   *   edge    the list on the name's own left edge, no indent and no rule
+   *           (2026-12-15, the user's last sketch; a rule beside it and then
+   *           an indent of 12 were built and removed the same day): the
+   *           caption one column of words, told apart by size and white;
+   *   lines   the room every caption keeps (min-height), the works' own
+   *           count today: the composition's distances are measured through
+   *           the caption (THE PLACES), so one exact box keeps every card
+   *           where the frame put it. A longer list makes its box taller,
+   *           and the card after it simply begins that much lower. */
+  --space-works-name-gap: var(--spacing-micro-20);
+  --space-works-scope-gap: var(--spacing-micro-20);
+  --space-works-scope-pitch: var(--spacing-micro-16);
+  --space-works-scope-line: calc(var(--text-works-caption) * var(--leading-works-caption));
+  --works-scope-lines: 3;
+  /* The scope's line box above its first baseline and below its last, and
+   * the name's: Newsreader's metrics (tokens.css). */
   --space-works-caption-head: calc(var(--text-works-caption) * (var(--font-newsreader-ascent) + (var(--leading-works-caption) - var(--font-newsreader-box)) / 2));
   --space-works-caption-foot: calc(var(--text-works-caption) * (var(--font-newsreader-descent) + (var(--leading-works-caption) - var(--font-newsreader-box)) / 2));
+  --space-works-name-head: calc(var(--text-works-name) * (var(--font-newsreader-ascent) + (var(--leading-works-name) - var(--font-newsreader-box)) / 2));
+  --space-works-name-foot: calc(var(--text-works-name) * (var(--font-newsreader-descent) + (var(--leading-works-name) - var(--font-newsreader-box)) / 2));
+  /* The gaps carried to the baselines the page lays (each gap and the
+   * capitals' height under it): the picture's foot to the name's baseline
+   * (30.5 on the artboard), the name's baseline to the list's first (28.4). */
+  --space-works-name-drop: calc(var(--space-works-name-gap) + var(--text-works-name) * var(--font-newsreader-cap));
+  --space-works-scope-drop: calc(var(--space-works-scope-gap) + var(--text-works-caption) * var(--font-newsreader-cap));
+  /* The picture's foot to the caption's box's foot: what a card after it
+   * measures its distance through. */
+  --space-works-caption: calc(var(--space-works-name-drop) + var(--space-works-scope-drop) + (var(--works-scope-lines) - 1) * var(--space-works-scope-pitch) + var(--space-works-caption-foot));
 }
 
-/* Tablet and small laptop: nothing steps down here: the print holds the
- * 1280 picture and the frame's columns hold (at 768 a third is ~250px, its words on its last three columns:
- * the scope may wrap, and its row's words track takes it).
+/* Tablet (768–1279): nothing steps down here: the print holds the 1280
+ * picture and the twelve columns hold the composition; the title says its
+ * second line in two (WorksTitle).
  *
- * Phone (the user's phone frames, 2026-11-12 and 13): the axis on column 2
- * as the hero's and the promise's are; the tag in the first column, narrow
- * (eye-tag.css); the voices' own phone sizes (tokens.css; the caption is
- * the small copy, the same at every size).
+ * Phone (the user's phone frame, 2026-11-28): the axis on column 2 as the
+ * hero's and the promise's are; the tag in the first column, its strip
+ * 12px (60 wide: a phone's first column is 66 at 320); the title's three
+ * lines on the three after it.
  *
  * A STEP TIGHTER THAN THE RHYTHM (2026-11-13, the user: "make the mobile
- * spacing more tight", and not the frame's own spacing, drawn loosely): one
- * column of pictures is read as a list, not a spread, so each structural
- * space here takes the rhythm's next step down — three steps of the ladder
- * where the rhythm comes down two: the section's top to the title 64 (it
- * was 80), the title to the pictures 80 (96). Every one still a step of
- * the scale.
- *
- * AND BETWEEN THE CARDS A STEP TIGHTER AGAIN (2026-11-14, the user: "gap
- * closer between cards"): a picture's foot to the next 80. No closer: a
- * caption must stand nearer its own picture than the next — its capitals
- * ~12px under it, the next picture ~37px past its last line; at 64 that
- * would be ~21, and the words would read as either picture's. */
+ * spacing more tight"): one column of pictures is read as a list, not a
+ * spread, so each structural space here takes the rhythm's next step down
+ * — the section's top to the title 32, the title to the pictures 80, the
+ * section's end 96 — and between the cards the same air every time
+ * (2026-11-29, the user: "a bit more" and "consistent"): a caption's
+ * capitals ~12px under its picture, the next picture 48 under the
+ * caption's box, ~53px past its last line, as it stood when the scope was
+ * one line (picture to picture 96 then; measured from the words since the
+ * scope became a list, 2026-12-15, so a taller caption never closes the
+ * air after it). The cards share one depth there (THE FLOAT), so the float
+ * never changes a gap. */
 @media (max-width: 767.98px) {
   :root {
     --grid-works-axis: 2;
     --grid-works-tag: 1;
-    --text-works-tag: var(--text-eye-tag-narrow);
-    --leading-works-tag: var(--leading-eye-tag-narrow);
-    --space-works-heading-baseline: var(--spacing-rhythm-96);
+    --size-works-tag-strip: 0.75rem;
+    /* 12px */
+    --space-works-heading-baseline: var(--spacing-rhythm-48);
     --space-works-heading-gap: var(--spacing-rhythm-128);
-    --space-works-row: var(--spacing-rhythm-128);
+    /* The caption's box to the next picture: 48 at 390. */
+    --space-works-row: var(--spacing-rhythm-80);
+    /* THE COLUMN'S DRIFT ON A PHONE, a share of the screen's height either
+     * way (2026-11-29, the user: "maintain a consistent same gap between all
+     * cards … some cards overlapping the one on top while scrolling"):
+     * stacked one under another, cards at different depths close and open
+     * the room between them as they pass (the old ramp, −0.075 to +0.075,
+     * closed the first card onto the title). Now the column floats as one,
+     * on the section's timeline (THE FLOAT), every gap held. */
+    --work-depth-phone: 0.12;
   }
 }
 
-/* The section: the page's grid on the page's black. EVERY CARD TAKES TWO
- * ROWS of it, its picture and its words, and its own columns of it (a
- * subgrid both ways), so a row's pictures share one track, its words
- * another, and every word stands on the page's columns. The query
- * container THE SINK measures its third by. */
+/* The section: the page's grid on the page's black, a card a row (the
+ * first two share one: THE PLACES), and the query container the
+ * composition measures its columns by. */
 [data-works] {
   position: relative;
+  /* Over the promise's held stage (and under its air layer, whose thrown
+     letters fly in front of it: promise.css). */
+  z-index: 1;
+  margin-top: calc(var(--size-works-over) * -1);
   container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
   column-gap: var(--spacing-gutter);
   padding-inline: var(--spacing-margin);
   padding-top: calc(var(--space-works-heading-baseline) - var(--space-works-heading-head));
+  padding-bottom: calc(var(--space-works-end) - var(--space-works-caption));
+  /* A SOLID SHEET (2026-11-28, the user: its top "like a gradient … make it
+     full black"): it comes up over the promise's held stage with a hard edge. */
   background: var(--color-works-ground);
 }
 
+/* NOTHING HELD TO COME UP OVER: no scripting, or no WebGL2 (the promise
+ * holds no stage then: promise.css) — it follows in the page's flow, on
+ * its own ground. */
+:root:has([data-promise-assembly="none"]) [data-works] {
+  margin-top: 0;
+}
+
+@media (scripting: none) {
+  [data-works] {
+    margin-top: 0;
+  }
+}
+
 /* ── The head: the title on the axis, the tag at the margin, on the
- * section's columns (a subgrid). ── */
+ * section's columns (a subgrid). Its foot is the title's last line box:
+ * the tag, hung beside the title's first line, never reaches below it. ── */
 [data-works-head] {
   grid-column: 1 / -1;
   display: grid;
@@ -226,63 +310,167 @@
   align-items: start;
 }
 
-/* ── The title ── its foot is the gap to the first row's pictures,
- * baseline to their top: on the title, not the head, so the tag beside it
- * never pushes the cards down. */
 [data-works-title] {
   grid-column: var(--grid-works-axis) / -1;
   grid-row: 1;
-  margin-bottom: calc(var(--space-works-heading-gap) - var(--space-works-heading-foot));
   color: var(--color-works-heading);
-  font-family: var(--font-title);
+  font-family: var(--font-section-title);
   font-weight: var(--font-works-heading-weight);
-  font-style: italic;
   font-size: var(--text-works-heading);
   line-height: var(--leading-works-heading);
   letter-spacing: var(--tracking-works-heading);
 }
 
-/* Its lines as the frame breaks them. */
+/* Its lines as the frame breaks them: authored, never wrapped. */
 [data-works-title-line] {
   display: block;
+  white-space: nowrap;
 }
 
-/* ── The eye tag ── beside the title, its first cap line on the title's. */
+/* Under 1280 a line in parts says them one under another (content.ts). */
+@media (max-width: 1279.98px) {
+  [data-works-title-part] {
+    display: block;
+  }
+}
+
+/* ── The count ── (WorksCount, 2026-11-29, the user's frame: "(06)" on the
+ * 12th column, on the title's top line). In the title's own voice, so its
+ * first baseline is the title's (the same face, size and line, both at the
+ * head's top); against the right margin, the last column's end. Never
+ * wrapped. Its first line stays clear of the title's at every width (the
+ * title's first line is its shortest: ~6 of its ems from column 7). */
+[data-works-count] {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--color-works-heading);
+  font-family: var(--font-section-title);
+  font-weight: var(--font-works-heading-weight);
+  font-size: var(--text-works-heading);
+  line-height: var(--leading-works-heading);
+  letter-spacing: var(--tracking-works-heading);
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+
+/* ── The tag ── bare (the word alone), its strip the works' own height,
+ * its top on the title's first cap line: hung from it, as a title's first
+ * capitals hang. */
 [data-works-head] [data-eye-tag] {
+  --size-eye-tag-strip: var(--size-works-tag-strip);
   grid-column: var(--grid-works-tag);
   grid-row: 1;
-  margin-top: var(--space-works-tag-hang);
+  margin-top: var(--space-works-heading-cap);
 }
 
-/* ── A card ── a third of the row, or wide; two rows of the section, and
- * the room to the next row's pictures after it (its margin: the card's own
- * box is its picture and its words, the box THE SINK is measured by). A
- * card at the row's end stands against the right margin. */
+/* ── THE PLACES ── each card's columns, its picture's shape, where it
+ * begins and its depth, by its slot (content.ts slotOf). A card begins
+ * from the foot of the row before it — the previous card's caption box —
+ * so each distance here is the frame's, from the previous PICTURE's foot,
+ * less the caption under it:
+ *
+ *   1  cols 1–3, a portrait. The section's first: the title's gap under
+ *      the head. Again (a sixth work): `cycle` under the fifth's picture.
+ *   2  cols 9–12, a print, in the first's row, `beside` below its top.
+ *   3  col 2 TO THE AXIS, a print: its right edge on column 7's left, the
+ *      line the title stands on (the frame's: within a pixel) — five
+ *      columns and the gutter after them, taking the rest of its row so
+ *      the fourth begins a row of its own. `rise-3` above the second's
+ *      foot.
+ *   4  cols 10–12, a portrait, `rise-4` above the third's foot.
+ *   5  cols 1–4, a print, `rise-5` above the fourth's foot.
+ *
+ * Every card stands still in the grid as THE FLOAT's timeline; its link —
+ * picture and words — is what floats and rises. `--work-eye` is where across
+ * it the eye is as it rises: toward the page's edge for a card at the margin,
+ * so being nearer it grows into the page and is never cut by the screen. */
 [data-work] {
-  grid-column: span var(--grid-works-third);
-  grid-row: span 2;
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-template-rows: subgrid;
-  margin-bottom: calc(var(--space-works-row) - var(--space-works-name-drop) - var(--space-works-scope-pitch) - var(--space-works-caption-foot));
+  --work-lead: calc(var(--space-works-cycle) - var(--space-works-caption));
+  grid-column: var(--work-columns);
+  align-self: start;
+  margin-top: var(--work-top);
+  view-timeline: --work-float block;
 }
 
-[data-work="wide"] {
-  grid-column: span var(--grid-works-wide);
+/* The section's first two begin from its head. */
+[data-work]:nth-of-type(-n + 2) {
+  --work-lead: calc(var(--space-works-heading-gap) - var(--space-works-heading-foot));
 }
 
-[data-work][data-work-end] {
-  grid-column-end: -1;
+[data-work-slot="1"] {
+  --work-columns: 1 / span 3;
+  --work-aspect: var(--size-works-portrait);
+  --work-top: var(--work-lead);
+  --work-depth: -0.08;
+  --work-eye: 30%;
 }
 
-/* The link is the whole card, on its columns and rows. No hover style: the
- * breath answers the hand. */
+[data-work-slot="2"] {
+  --work-columns: 9 / -1;
+  --work-aspect: var(--size-works-print);
+  --work-top: calc(var(--work-lead) + var(--space-works-beside));
+  --work-depth: 0.11;
+  --work-eye: 70%;
+}
+
+[data-work-slot="3"] {
+  --work-columns: 2 / -1;
+  --work-aspect: var(--size-works-print);
+  --work-top: calc((var(--space-works-rise-3) + var(--space-works-caption)) * -1);
+  --work-depth: 0.2;
+  --work-eye: 50%;
+  justify-self: start;
+  width: calc(var(--size-works-pitch) * 5);
+}
+
+[data-work-slot="4"] {
+  --work-columns: 10 / -1;
+  --work-aspect: var(--size-works-portrait);
+  --work-top: calc((var(--space-works-rise-4) + var(--space-works-caption)) * -1);
+  --work-depth: -0.08;
+  --work-eye: 70%;
+}
+
+[data-work-slot="5"] {
+  --work-columns: 1 / span 4;
+  --work-aspect: var(--size-works-print);
+  --work-top: calc((var(--space-works-rise-5) + var(--space-works-caption)) * -1);
+  --work-depth: 0.11;
+  --work-eye: 30%;
+}
+
+/* Phone: ONE CARD, REPEATED (2026-12-04, the user: one card "covers the
+ * whole 4 columns … other cards also match to this card width and height").
+ * Every work takes what the third took: the four columns, a print (3:4), at
+ * one depth, seen from the middle, `row` under the caption before it — a
+ * wall of equal prints, where five sizes stepping left and right by half a
+ * column (the user's phone frame, 2026-11-28) read as a grid missed. After
+ * the slots above and as specific as they are, so it answers for all five. */
+@media (max-width: 767.98px) {
+  [data-work] {
+    --work-columns: 1 / -1;
+    --work-aspect: var(--size-works-print);
+    --work-top: var(--space-works-row);
+    --work-depth: var(--work-depth-phone);
+    --work-eye: 50%;
+    justify-self: stretch;
+    width: auto;
+  }
+
+  /* The first begins from the head. */
+  [data-work]:first-of-type {
+    --work-top: var(--work-lead);
+  }
+}
+
+/* The link is the whole card. No hover style: the current answers the hand
+ * (ui/current), its canvas laid in here (positioned), outside the frame's
+ * clip: THE FRAME IS TAKEN WITH ITS PICTURE (2026-11-29, the user: "treat
+ * this as a full frame image … the edges, the boxes also need to react"). */
 [data-work-link] {
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-template-rows: subgrid;
+  position: relative;
+  display: block;
   color: inherit;
   text-decoration: none;
 }
@@ -292,207 +480,379 @@
   outline-offset: var(--size-focus-offset);
 }
 
-/* ── The picture's frame ── the glass: it clips what is behind it, and the
- * breath's canvas is laid in it. Drawn by its shape across the card; the
- * square at its row's foot (where THE SINK brings it). It is the
- * parallax's timeline: how far through the screen it is. */
+/* ── A WORK STILL TO COME ── (content.ts `soon`; 2026-12-18, the user: a
+ * quick version deployed first, its page later). The card is the same box
+ * (its data-work-link a block, not a link: it floats and rises as the
+ * others do), and ONE PRESS over the whole of it, picture and words, as a
+ * link is over another card (WorkSoonPress): pressed, "COMING SOON" is
+ * stamped over the picture (WorkSoonNote; its motion works/motion.ts SOON).
+ *
+ * BOTH OVER THE CURRENT'S CANVAS, which is laid last in the card with no
+ * z-index (ui/current): the stamp at 1, so the water's copy of the picture
+ * is never drawn over it; the press at 2, over everything, taking the
+ * pointer (the hand still reaches the section that reads it). */
+[data-work-soon-press] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+[data-work-soon-press]:focus-visible {
+  outline: var(--size-rule) solid var(--color-focus);
+  outline-offset: var(--size-focus-offset);
+}
+
+/* The note covers the picture, the stamp in its middle. It waits out of
+ * the visibility tree (a layer at nothing takes no room in it) and stands
+ * while it is shown; its veil clear and its stamp undrawn from the left
+ * (the press draws it in), as the house's wipe waits. */
+[data-work-soon-note] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-work-soon-note="shown"] {
+  visibility: visible;
+}
+
+[data-work-soon-veil] {
+  position: absolute;
+  inset: 0;
+  background: var(--color-works-soon-veil);
+  opacity: 0;
+}
+
+/* The stamp: the "WORKS" tag's strip and letters (eye-tag.css, bare), its
+ * strip the works' own height, in the whole white. */
+[data-work-soon-stamp] {
+  --size-eye-tag-strip: var(--size-works-tag-strip);
+  --color-eye-tag-strip: var(--color-works-soon-stamp);
+  position: relative;
+  clip-path: inset(0 100% 0 0);
+}
+
+/* ITS LETTERS IN THE TAG'S CUT ONLY ONCE SHOWN: hidden, they are still laid
+ * out, and in the Medium cut they would ask for its file (60 KB) with the
+ * page's first layout, in the middle of the hero's load (eye-tag.css: the
+ * "WORKS" tag asks once the curtain has lifted, long before a card can be
+ * pressed, so the file is here by then). */
+[data-work-soon-note="shown"] [data-eye-tag-letter] {
+  font-weight: var(--font-eye-tag-weight);
+  font-variation-settings: var(--font-eye-tag-variation);
+}
+
+/* ── The picture's frame ── it clips its picture, as the grid shapes it. */
 [data-work-media] {
-  grid-column: 1 / -1;
-  grid-row: 1;
   position: relative;
   overflow: hidden;
-  aspect-ratio: var(--size-works-tall-aspect);
+  aspect-ratio: var(--work-aspect);
   background: var(--color-works-empty);
-  view-timeline: --work-depth block;
-}
-
-[data-work="square"] [data-work-media] {
-  align-self: end;
-  aspect-ratio: var(--size-works-square-aspect);
-}
-
-[data-work="wide"] [data-work-media] {
-  aspect-ratio: var(--size-works-wide-aspect);
-}
-
-/* ── THE DEPTH ── the picture behind the glass, taller than the frame by
- * the travel above and below (an inset's percentage is of the frame's
- * height). */
-[data-work-depth] {
-  position: absolute;
-  inset: calc(var(--works-depth-travel) * -100%) 0;
 }
 
 [data-work-image] {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   filter: grayscale(1);
+  /* ITS OWN SOFT COPY UNDER IT (npm run work-images: ~32 px, blurred, inline
+     in the page), covering the box as the picture does, so the card holds
+     the picture's light while its file comes and is decoded — never the
+     empty grey that pops. Painted under the picture, hidden once it is
+     drawn; greyed with it. */
+  background-image: var(--work-placeholder, none);
+  background-position: center;
+  background-size: cover;
 }
 
-/* MOVED BY THE SCROLL ON THE COMPOSITOR: two scroll-driven animations on
- * the frame's view timeline, no script, as smooth as the scroll itself
- * (Lenis smooths the wheel):
- *
- *   THE DRIFT (translate): from the travel up as the frame comes in at the
- *   screen's foot to the travel down as it leaves at its top, so the
- *   picture goes up the screen slower than the page — it is further away.
- *   EASED IN AND OUT, not linear: slow where the frame comes and goes at
- *   the screen's edges, fastest as it crosses the middle, where it is
- *   looked at — the depth is seen there, not spent where no one looks.
- *
- *   THE SETTLE (scale): drawn larger as it comes in, settled to its size
- *   by the time the frame is a little past the screen's middle, on the
- *   site's press curve (ui/motion.ts: an ease-out gentler than the
- *   reveal's, whose settle was over before the frame was a third up the
- *   screen).
- *
- * Separate properties (translate and scale), so each keeps its own curve
- * and range; the scale only ever covers more, so no edge shows. The travel
- * a share of the layer's own height (a translate's percentage is), which
- * is the frame's and twice the travel. Where the browser has no scroll
- * timelines, the picture simply stands.
- *
- * THE SINK (2026-11-12, the user's frame: the middle card, "while
- * scrolling down, scroll down and align to the other two cards' bottom
- * edge … smoothly"). The square stands at its row's foot (above); it is
- * DRAWN up level with its tall neighbours' tops — numeral, picture and
- * words together, the link moved — and as its row comes up the screen it
- * comes down to its place, lagging the page as a further thing does, and
- * lands in line as the row reaches the screen's middle, where the eye is.
- * On its card's view timeline (the card stands still in the grid: the
- * link moves, so the timeline never measures its own motion), from the
- * card's top at the screen's foot to its middle at the screen's middle;
- * on the drift's curve, in and out, so it leaves its neighbours' tops
- * softly and lands softly. Scrolled back, it rises again. No timelines,
- * or reduced motion: it stands in line. */
-@supports (animation-timeline: view()) {
-  [data-work-depth] {
-    animation:
-      works-drift cubic-bezier(0.45, 0, 0.55, 1) both,
-      works-settle cubic-bezier(0.33, 1, 0.68, 1) both;
-    animation-timeline: --work-depth, --work-depth;
-    animation-range: cover, entry 0% cover 55%;
-  }
-
-  [data-work="square"] {
-    view-timeline: --work-sink block;
-  }
-
-  [data-work="square"] [data-work-link] {
-    animation: works-sink cubic-bezier(0.45, 0, 0.55, 1) both;
-    animation-timeline: --work-sink;
-    animation-range: cover 0% cover 50%;
-  }
-
-  [data-works][data-works-calm] [data-work-depth],
-  [data-works][data-works-calm] [data-work-link] {
-    animation: none;
-  }
-}
-
-@keyframes works-drift {
-  from {
-    translate: 0 calc(var(--works-depth-travel) / (1 + 2 * var(--works-depth-travel)) * -100%);
-  }
-
-  to {
-    translate: 0 calc(var(--works-depth-travel) / (1 + 2 * var(--works-depth-travel)) * 100%);
-  }
-}
-
-@keyframes works-settle {
-  from {
-    scale: var(--size-works-depth-zoom);
-  }
-
-  to {
-    scale: 1;
-  }
-}
-
-@keyframes works-sink {
-  from {
-    translate: 0 calc(var(--size-works-sink) * -1);
-  }
-
-  to {
-    translate: 0 0;
-  }
-}
-
-/* The breath's canvas (breath.ts), over the picture, and what it leaves
- * fading on a card the hand has left: never taking the pointer. */
-[data-works-breath] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* ── The numeral ── in the card's first column, on the name's baseline,
- * centred in the column. */
-[data-work-numeral] {
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: center;
-  align-self: start;
-  margin-top: calc(var(--space-works-name-drop) - var(--space-works-numeral-head));
-  color: var(--color-works-numeral);
-  font-size: var(--text-works-numeral);
-  line-height: var(--leading-works-numeral);
-  letter-spacing: var(--tracking-support);
-  white-space: nowrap;
-}
-
-/* ── The caption ── on the card's columns after the first, its voice set
- * once for both lines: the name's baseline at its drop under the picture,
- * the scope's a pitch under it (one line box, and the room the pitch
- * leaves over it). */
+/* ── The caption ── under the picture: the name's capitals a gap under
+ * it (its baseline the gap and the capitals' height), at the left edge, and the number at the right edge,
+ * its capitals' top on the name's; the scope under them, the card's width.
+ * The box never shorter than the room the composition measures through it
+ * (--space-works-caption: its top is the picture's foot, so the two are
+ * one length), and that room left at the foot, never shared out between
+ * the rows. */
 [data-work-caption] {
-  grid-column: 2 / -1;
-  grid-row: 2;
-  padding-top: calc(var(--space-works-name-drop) - var(--space-works-caption-head));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  align-content: start;
+  column-gap: var(--space-works-number-gap);
+  min-height: var(--space-works-caption);
+  padding-top: calc(var(--space-works-name-drop) - var(--space-works-name-head));
   font-size: var(--text-works-caption);
   line-height: var(--leading-works-caption);
   letter-spacing: var(--tracking-works-caption);
 }
 
 [data-work-title] {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: var(--text-works-name);
+  line-height: var(--leading-works-name);
+  /* Its own tracking in its own ems (the caption's resolves at 12 and is
+     inherited as a length), and the copy's letters. */
+  letter-spacing: var(--tracking-works-name);
+  font-variation-settings: var(--font-copy-variation);
+  font-variant-ligatures: var(--font-copy-ligatures);
   color: var(--color-works-name);
 }
 
+/* The number: the support voice, IN THE CARD'S TOP CORNER — its capitals'
+ * top on the name's (2026-12-15, the user's sketch: "P01" hung level with
+ * the name's head, not sat on its baseline). The grid lays it on the
+ * name's baseline (two sizes of one face: Chrome rounds each one's ascent,
+ * so from the metrics alone they could stand a pixel apart), and it is
+ * lifted by the difference of their capitals' heights, which no rounding
+ * touches. Its line box its own size (one line, so nothing of its line is
+ * seen), so it never makes the name's row taller, and the lift is a
+ * relative offset, which moves nothing else. */
+[data-work-number] {
+  position: relative;
+  inset-block-start: calc((var(--text-works-name) - var(--text-works-number)) * var(--font-newsreader-cap) * -1);
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--text-works-number);
+  line-height: 1;
+  letter-spacing: var(--tracking-works-number);
+  color: var(--color-works-number);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The scope: its first baseline a drop under the name's (the name's line
+ * box under its baseline, the scope's over its own, and the room the drop
+ * leaves between), each line a pitch under the last, on the name's left
+ * edge. */
 [data-work-scope] {
-  margin-top: calc(var(--space-works-scope-pitch) - var(--text-works-caption) * var(--leading-works-caption));
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: start;
+  margin-top: calc(var(--space-works-scope-drop) - var(--space-works-name-foot) - var(--space-works-caption-head));
   color: var(--color-works-scope);
 }
 
-/* Phone (the user's phone frame, 2026-11-12): every card the four
- * columns, its picture and words on the three after the first, in the
- * phone's one shape; its numeral in the first, at the margin, its
- * capitals' top on the picture's. One card a row: the square has no row
- * to sink into, and stands. */
-@media (max-width: 767.98px) {
-  [data-work],
-  [data-work="wide"] {
-    grid-column: 1 / -1;
+[data-work-scope] > li + li {
+  margin-top: calc(var(--space-works-scope-pitch) - var(--space-works-scope-line));
+}
+
+/* EXACTLY, WHERE THE BROWSER CAN TRIM A LINE TO ITS CAPITALS (Chrome 133,
+ * Safari 18.2; the eye tag's way): the name's box is its capitals, top to
+ * baseline, and so is the list's from its first capitals to its last
+ * baseline, so the two gaps ARE the steps, as the frame draws them (Figma's
+ * vertical trim). Laid from the metrics above instead, Chrome's rounding of
+ * each face's ascent and its floored half-leading set them 19.5 and 20.7
+ * at 1600 for a 20 and a 20. The number is trimmed too, and its box's top
+ * is its capitals', so it stands at the row's top beside the name's: level
+ * exactly, with no lift worked out from a cap height (the font's own
+ * capitals are 0.67 of its em, the lift's metric 0.7). The box keeps its
+ * height (min-height): only where the letters stand moves. */
+@supports (text-box: trim-both cap alphabetic) {
+  [data-work-caption] {
+    padding-top: var(--space-works-name-gap);
   }
 
-  [data-work] [data-work-media] {
-    grid-column: 2 / -1;
-    aspect-ratio: var(--size-works-phone-aspect);
+  [data-work-title],
+  [data-work-number],
+  [data-work-scope] {
+    text-box: trim-both cap alphabetic;
   }
 
-  [data-work-numeral] {
-    grid-row: 1;
-    justify-self: start;
+  [data-work-number] {
     align-self: start;
-    margin-top: calc(var(--space-works-numeral-cap) * -1);
+    inset-block-start: 0;
   }
 
-  [data-work="square"] [data-work-link] {
+  [data-work-scope] {
+    margin-top: var(--space-works-scope-gap);
+  }
+}
+
+/* ── THE FLOAT ── (2026-11-28, the user: every card "has a parallax effect
+ * … top on this canvas"). The page — its ground, the title, the tag — is
+ * the canvas; each card floats over it at its own depth and goes up the
+ * screen at its own pace: a nearer card faster than the page, a further
+ * one slower, as things at different distances pass a moving eye. It
+ * replaced THE DEPTH (a picture moving under its frame, 2026-11-07) and
+ * THE SINK (a square drawn down into its row, 2026-11-12).
+ *
+ * A TRUE PARALLAX, AT A CONSTANT RATE: a layer at a depth moves at a
+ * constant share of the page's speed, so the move is linear in the scroll
+ * (eased, it would speed up and slow down as no distant thing does). On
+ * the card's view timeline over its whole cover — the scroll from its top
+ * at the screen's foot to its foot at the screen's top, the screen's
+ * height and its own — the link goes from `depth` × half of that below its
+ * place to as far above it: `depth` of the page's speed added, exactly
+ * (50svh + 50%: a translate's percentage is the link's own height, which
+ * is the card's). Through the screen's middle it stands where the grid
+ * lays it.
+ *
+ * THE DEPTHS (THE PLACES): by size, the largest nearest — the third
+ * (+0.2) — the prints between (+0.11), the small portraits furthest
+ * (−0.08: behind the page, slower than it); a quarter deeper than the
+ * first build's +0.16 / +0.08 / −0.06 (2026-11-29, the user: "a little bit
+ * more, a subtle way"). Chosen so a card never closes on the one under it
+ * on the same side by more than the room between them: of the pairs that
+ * share a side, the lower is the nearer or the room is wide (the third
+ * over the fifth closes ~100px of ~310 at 1600, ~42 of ~67 at 768: why
+ * the prints went to +0.11, not +0.1). On a phone, where every card is
+ * under the one before it, the column floats as one on the section's
+ * timeline (works-column, --work-depth-phone): every gap held, the
+ * first card going away from the title as it comes in.
+ *
+ * On the compositor, no script; the card stands still in the grid (its
+ * timeline never measures its own motion). No scroll timelines, or reduced
+ * motion: every card stands where the grid lays it.
+ *
+ * THE RISE (2026-12-04, the user, with a capture of a page whose pictures
+ * come up out of the foot of the screen larger and leaning, and lie flat as
+ * they climb: "while it comes bottom of this screen, it has a like smooth
+ * effect, like it's coming … don't exactly copy … matching with our entire
+ * environment"). Over its float, each card COMES UP TO THE PAGE FROM NEARER
+ * THE EYE: at the screen's foot it is larger, its foot leaning toward the
+ * eye, and a little further down than its place; as it climbs it goes back,
+ * lies down on the page and is simply there. The eye is the one the page is
+ * seen with: what is near it passes faster (the capture's 1.5 of the page's
+ * speed at the foot, 1.34 once up; here 1.47 and a card's own depth).
+ *   A FLAT SHEET, NOT A BENT ONE: measured on the capture, its pictures'
+ * sides stay straight and their flare answers to how far they have risen,
+ * so it is a tilt — the compositor's own work, on a phone too.
+ *   WHOLE ALL THE WAY (2026-12-04, the user: "it feels coming … in front of
+ * this screen … just only use it, but don't make that opacity low down
+ * thing"): it came up out of the dark at first, its light held back by 0.6
+ * at the screen's foot, and that read as a fade over the one thing they
+ * liked. Its place and its tilt alone bring it.
+ *   `way` the climb it takes, `room` how far below its place it starts,
+ * `near` how much nearer the eye, `lean` its tilt, `eye` how far the eye
+ * is: screens' heights in hundredths (svh) and degrees, plain numbers because
+ * the script reads them too. THE EYE IS NEVER NEARER THAN `across` OF THE SCREEN'S WIDTH
+ * (vw; the same distance at 16:9, and on a 390 phone): from the height alone,
+ * a screen wider than it is tall drew its cards, which are sized by its
+ * width, flared past its edges (a phone on its side, by 200px). It eases out as a square (1 − (1 − t)²: the
+ * bezier is that curve exactly), so it slows to the page's own pace and has
+ * no end to see. IT BEGINS WHERE THE CARD IS FIRST SEEN, which its float and
+ * the room move: the top of it at the screen's foot once the page has gone
+ * (depth × half its cover + room) ÷ (1 + depth) — half its cover is 50% of
+ * the range.
+ *   ON A PHONE no room: the column's gaps hold (THE FLOAT); it comes nearer
+ * and leans less, a card there being as wide as the screen.
+ *
+ * FOLLOWED, ON A DESKTOP (2026-12-01, the Motion Rhythm: works/float.ts):
+ * locked to the scroll, a card started and stopped with the page, as a
+ * printed sheet; the hero's camera follows the scroll at a crane's weight.
+ * There, once its script has come, each link is laid where this would lay
+ * it and FOLLOWS that place at the camera's rate: lagging a little while
+ * the page moves, drifting on, lying down and settling when it stops. Where
+ * scroll timelines are missing it brings the float and the rise with it. */
+[data-works] {
+  --work-rise-way: 60;
+  --work-rise-room: 14;
+  --work-rise-near: 7;
+  --work-rise-lean: 13;
+  --work-rise-eye: 160;
+  --work-rise-across: 90;
+}
+
+[data-work-link] {
+  /* It leans about its top edge, which is what is seen first; from where the
+     eye is across it (THE PLACES). */
+  transform-origin: var(--work-eye) 0;
+}
+
+[data-works][data-works-float="follow"] [data-work-link] {
+  animation: none;
+  will-change: translate, transform;
+}
+
+@supports (animation-timeline: view()) {
+  [data-work-link] {
+    --work-rise-from: calc((var(--work-depth) * 50% + var(--work-rise-room) * 1svh) / (1 + var(--work-depth)));
+    animation:
+      works-float linear both,
+      works-rise cubic-bezier(0.3333, 0.6667, 0.6667, 1) both;
+    animation-timeline: --work-float, --work-float;
+    animation-range:
+      cover,
+      cover var(--work-rise-from) cover calc(var(--work-rise-from) + var(--work-rise-way) * 1svh);
+  }
+
+  /* ON A PHONE, THE COLUMN FLOATS AS ONE: every card on the SECTION's
+     timeline, not its own — on its own, each card's offset is counted from
+     its own centre, so even at one depth two neighbours shifted against
+     each other (measured: gaps of 94–123px for a set 96). On one timeline
+     each card has the same offset at every moment, and every gap holds to
+     the pixel. A gentle drift: the column a share of the screen's height
+     (--work-depth-phone) below its place as the section comes in, as far
+     above as it leaves — under its title while the title is seen. */
+  @media (max-width: 767.98px) {
+    [data-works] {
+      --work-rise-room: 0;
+      --work-rise-near: 6;
+      --work-rise-lean: 12;
+      --work-rise-across: 350;
+    }
+
+    [data-work-link] {
+      /* The column's own drift as a card comes in: its middle. */
+      --work-rise-from: 8svh;
+      animation-name: works-column, works-rise;
+      animation-timeline: --works-column, --work-float;
+    }
+  }
+
+  [data-works][data-works-calm] [data-work-link] {
     animation: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  [data-works] {
+    view-timeline: --works-column block;
+  }
+}
+
+@keyframes works-column {
+  from {
+    translate: 0 calc(var(--work-depth-phone) * 100svh);
+  }
+
+  to {
+    translate: 0 calc(var(--work-depth-phone) * -100svh);
+  }
+}
+
+@keyframes works-float {
+  from {
+    translate: 0 calc(var(--work-depth) * (50svh + 50%));
+  }
+
+  to {
+    translate: 0 calc(var(--work-depth) * (50svh + 50%) * -1);
+  }
+}
+
+@keyframes works-rise {
+  from {
+    transform: perspective(max(var(--work-rise-eye) * 1svh, var(--work-rise-across) * 1vw)) translate3d(0, calc(var(--work-rise-room) * 1svh), calc(var(--work-rise-near) * 1svh)) rotateX(calc(var(--work-rise-lean) * 1deg));
+  }
+
+  to {
+    transform: perspective(max(var(--work-rise-eye) * 1svh, var(--work-rise-across) * 1vw)) translate3d(0, 0, 0) rotateX(0deg);
   }
 }

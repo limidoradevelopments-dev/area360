@@ -1,0 +1,579 @@
+/* ─── The process ───
+ *
+ * After the services, on the page's black (2026-12-11: the user's 1920
+ * frame, its grid overlay and their 390 phone frame — "make those
+ * everything tight … you have an idea how this system is working").
+ *
+ * ONE SCREEN, HELD. The section is a stage a screen tall, sticky while the
+ * visitor scrolls through its three steps (THE PIN, below), then held a
+ * little longer while the camera goes through the flower into the closing
+ * call, which lies under its last screen (cta.css), and let go.
+ *
+ * DRAWN ON NOTHING: the section has no ground of its own (a ground would
+ * lie over the closing call under it); the flower's canvas is the stage's,
+ * and where it is not drawn, its layer's night (below). It TAKES THE HAND
+ * ONLY THROUGH THE STAGE, and the stage only while it is the flower's
+ * (processMotion): through the flower the call under it is pressed.
+ *
+ * READ OFF THE FRAMES, LANDED ON THE SYSTEMS (the frame's px ÷ 1.2: a
+ * 1920 window draws the artboard at 1.2×):
+ *
+ *   THE TOP LINE. Everything at the top hangs from one line, 40 under the
+ *   stage's top (the frame's ~42): the tag's top, the step's verb's capitals
+ *   and the first number's.
+ *   THE HEAD at the left margin: "THE PROCESS" cut out of a strip (the eye
+ *   tag, bare), 16 tall (the frame's ~15; 12 on a phone), and under it the
+ *   statement in the section title's voice (34 on 40, the frame's ~32 on
+ *   40), its capitals 24 under the strip (the frame's 24.0).
+ *   THE VERB on column 9 ("UNDERSTAND"), the support voice in capitals, the
+ *   whole white; THE NUMBERS at the right margin ("01 02 03"), the support
+ *   voice, the current whole and the others at the half white (the frame's
+ *   0.43), a line apart and a micro step (16 + 4: the frame's 19.6).
+ *   THE WORDS at the foot, on column 9: the step's name in THE CHAPTER
+ *   (tokens.css, a new voice: Newsreader 30 on 36, the frame's ~27), and
+ *   32 under its baseline the paragraph's capitals (the frame's 32.8), in
+ *   the copy's voice, its measure held in its own ems (the frame's breaks);
+ *   its last baseline 96 over the stage's foot (the frame's 102).
+ *   IN THE MIDDLE, on the page's axis: THE FLOWER (bloom/: the user's
+ *   footage of a cosmos opening as the steps go by, drawn over the whole
+ *   stage under the words), in front of "PROCESS" in THE WATERMARK
+ *   (tokens.css, a new voice: Nyght 242, the frame's ~228, white at 2.5%),
+ *   its capitals centred on the screen. The frame's bud: its head (the
+ *   sepals' span) ~302 wide at 1920, its tip a third down the screen.
+ *
+ *   A PHONE (the 390 frame): four columns; the head at the top; under it,
+ *   the verb at the margin and the numbers at the right margin, 64 under
+ *   the title's last baseline; the flower in the middle; the name and the
+ *   paragraph across the four columns at the foot, the paragraph's last
+ *   baseline 48 over it. No watermark: the phone frame draws none.
+ *
+ * Every space a step of the scale, every size a voice. */
+:root {
+  /* The flower is a thing looked at: the print. */
+  --process-unit: var(--print);
+  --color-process-ground: var(--color-night);
+
+  /* ── THE PIN ── how long the stage is held, a share of the screen's
+   * height (svh): the scroll the three steps share, a screen each — the
+   * room the flower will open over. The pin's own measure, as the
+   * promise's is (promise.css --size-promise-pin). */
+  --size-process-pin: 300svh;
+  /* THE DIVE, after the steps: the camera going into the open flower and
+   * the light going, before the stage is let go onto the closing call
+   * (bloom/motion.ts DIVE). A screen and a fifth: the capture's push and
+   * fall to black took ~2.2 s of its 6.5; a dive scrolled at a reading
+   * pace. */
+  --size-process-dive: 120svh;
+
+  /* ── THE FLOWER'S FRAMING (bloom/engine.ts reads both boxes) ── the head
+   * of the bud (its sepals' span) and of the open flower, each centred on
+   * the page's axis at a share of the stage's height; the camera draws back
+   * between them as the flower opens. The bud the frame's (16, its tip a
+   * third down); the open flower as large as the stage lets it stand
+   * between the title and the words (34). Each held by the screen's height
+   * too (svh): a short window keeps the flower between them. */
+  --size-process-bud: min(calc(var(--process-unit) * 16), 28svh);
+  /* 256px */
+  --size-process-open: min(calc(var(--process-unit) * 34), 60svh, 92%);
+  /* 544px */
+  --space-process-bud-at: 43%;
+  --space-process-open-at: 45%;
+
+  /* ── The stage's edges ── */
+  /* Its top to the top line (the tag's top, the verb's and the numbers'
+   * capitals): the frame's ~42. */
+  --space-process-top: var(--spacing-rhythm-40);
+  /* The paragraph's last baseline to its foot: the frame's 102. */
+  --space-process-foot: var(--spacing-rhythm-96);
+  /* THE GAP BETWEEN TWO SECTIONS (tokens.css): the room the section keeps
+   * before its stage, so its tag stands the section's top under the
+   * services' end. AFTER IT NONE: the closing call lies under its last held
+   * screen and the dive goes through the flower into it (cta.css). Without
+   * scripting (no pin, no dive), the gap as anywhere else. */
+  --space-process-before: calc(var(--space-section-top) - var(--space-process-top));
+  --space-process-after: 0px;
+
+  /* ── The head ── at the margin, to the verb's column. */
+  --grid-process-head: 1 / 9;
+  --size-process-tag-strip: 1rem;
+  /* 16px, as the works' */
+  /* The strip's foot to the title's capitals. */
+  --space-process-tag-title: var(--spacing-micro-24);
+  --text-process-title: var(--text-section-title);
+  --leading-process-title: var(--leading-section-title);
+  --tracking-process-title: var(--tracking-section-title);
+  --color-process-title: var(--color-section-title);
+  /* Box top → its capitals; last baseline → box foot (Nyght's metrics). */
+  --space-process-title-cap: calc(var(--text-process-title) * ((var(--leading-process-title) - var(--font-nyght-box)) / 2 + var(--font-nyght-ascent) - var(--font-nyght-cap)));
+  --space-process-title-foot: calc(var(--text-process-title) * ((var(--leading-process-title) - var(--font-nyght-box)) / 2 + var(--font-nyght-descent)));
+
+  /* ── The verb and the numbers: the support voice ── hung from the top
+   * line: on a desktop it is the stage's (0 under the head's top); on a
+   * phone a row of their own, under the title. */
+  --grid-process-verb: 9 / -2;
+  --space-process-hang: 0px;
+  --text-process-small: var(--text-support);
+  --leading-process-small: var(--leading-support);
+  --tracking-process-small: var(--tracking-support);
+  --color-process-verb: var(--color-on-night);
+  --color-process-number: var(--color-on-night-muted);
+  --color-process-number-current: var(--color-on-night);
+  /* A line apart and a micro step: the frame's 19.6. */
+  --space-process-number-gap: var(--spacing-micro-4);
+  --space-process-small-cap: calc(var(--text-process-small) * ((var(--leading-process-small) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+
+  /* ── The words: the chapter over the copy ── */
+  --grid-process-words: 9 / -1;
+  --text-process-name: var(--text-chapter);
+  --leading-process-name: var(--leading-chapter);
+  --tracking-process-name: var(--tracking-chapter);
+  --color-process-name: var(--color-chapter);
+  --space-process-name-foot: calc(var(--text-process-name) * ((var(--leading-process-name) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-descent)));
+  /* The name's baseline to the paragraph's capitals: the frame's 32.8 (and
+   * the phone frame's ~36): a distance the phone does not step down. */
+  --space-process-name-copy: var(--spacing-macro-32);
+  --text-process-copy: var(--text-copy);
+  --leading-process-copy: var(--leading-copy);
+  --tracking-process-copy: var(--tracking-copy);
+  --color-process-copy: var(--color-copy);
+  /* ITS MEASURE IN ITS OWN EMS (AGENTS.md §9): the frame's breaks from 768
+   * to 2560 — "… brand, ambitions / and the people … helps me / establish
+   * … giving your / ideas a visual form." — read in the copy's letters,
+   * which give them from 19.34 to 19.67 ems at the body's 350, untracked
+   * (2026-12-17; 18.9 to 19.4 at 400 and −1%): the middle.
+   * Every step four lines there (the third's last two words held
+   * together: text-wrap pretty). Past columns 9–10, into 11 and 12, kept
+   * empty. */
+  --size-process-measure-ems: 19.5;
+  --space-process-copy-cap: calc(var(--text-process-copy) * ((var(--leading-process-copy) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-process-copy-foot: calc(var(--text-process-copy) * ((var(--leading-process-copy) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-descent)));
+
+  /* ── The watermark ── its capitals' middle on the screen's: a line box
+   * of one em holds them a little above its own middle (Nyght's ascent and
+   * cap height), lowered by that. */
+  --space-process-watermark-drop: calc(var(--text-watermark) * (0.5 - var(--font-nyght-ascent) + var(--font-nyght-cap) / 2));
+  /* LAID OVER THE FLOWER BY ITS LIGHT (mix-blend-mode lighten): the voice's
+   * 2.5% of white over the night as the one grey it makes there, so it
+   * shows where the stage is darker than it and the flower, brighter,
+   * stands in front of it — the frame's bud over its C. */
+  --color-process-watermark: color-mix(in srgb, var(--color-on-night) 2.5%, var(--color-night));
+}
+
+/* ON A TABLET THE STEP STANDS A COLUMN EARLIER (AGENTS.md §3: a block's
+ * span, through its grid tokens): the passage holds the desktop's breaks
+ * at 19.25 of its ems, ~245 px at the print's floor, and columns 9–12 are
+ * ~232 at 768 — so the verb, the name and the copy stand on column 8
+ * together, the numbers where they were. */
+@media (max-width: 1279.98px) {
+  :root {
+    --grid-process-verb: 8 / -2;
+    --grid-process-words: 8 / -1;
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --grid-process-head: 1 / -1;
+    --grid-process-verb: 1 / 3;
+    --grid-process-words: 1 / -1;
+    --size-process-tag-strip: 0.75rem;
+    /* 12px, as the works' */
+    /* The phone frame's ~72 from the top, on a frame ~1009 tall: a phone's
+     * screen is two thirds of it, the frame's room with it. */
+    --space-process-top: var(--spacing-macro-48);
+    /* The title's last baseline to the verb's capitals (the frame's ~137,
+     * on its tall frame): the rhythm's 96, 64 on a phone. */
+    --space-process-hang: calc(var(--spacing-rhythm-96) - var(--space-process-title-foot));
+    /* The frame's ~53 under the paragraph's last baseline. */
+    --space-process-foot: var(--spacing-rhythm-80);
+    /* THE PHONE FRAME'S BREAKS, every step three lines: "… ambitions and
+     * the / people … establish a clear / direction … a visual form." (from
+     * 25.5 to 26.5 ems). 312px: the four columns hold it from a 344 phone
+     * up; under that it wraps in them (held in the wide band alone:
+     * data-measure="wide"). At the body's 350 untracked (2026-12-17) the
+     * window is 25.94 to 26.76: the middle, 316px, held from a 348 phone. */
+    --size-process-measure-ems: 26.35;
+    /* THE PHONE FRAME'S FLOWER: the bud's head ~0.63 of the width, its tip
+     * ~41% down; open, the width's 92%. Held by the height on a phone
+     * turned on its side. */
+    --size-process-bud: min(63%, 36svh);
+    --size-process-open: min(92%, 52svh);
+    --space-process-bud-at: 51%;
+    --space-process-open-at: 48%;
+  }
+}
+
+/* ── The section: a room before the stage, the pin, a room after ── */
+[data-process] {
+  position: relative;
+  /* Over the hero's pinned scene, as every section after it, and over the
+   * closing call drawn up under its last screen (cta.css). */
+  z-index: 1;
+  padding-top: var(--space-process-before);
+  padding-bottom: var(--space-process-after);
+  pointer-events: none;
+}
+
+/* THE PIN: the stage, held for the pin's length. */
+[data-process-pin] {
+  position: relative;
+  height: calc(100svh + var(--size-process-pin) + var(--size-process-dive));
+}
+
+/* The dive's room, the pin's last stretch: measured (pin.ts), never seen. */
+[data-process-dive] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--size-process-dive);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* THE STAGE: a screen, the page's grid on it — four rows: the top line's
+ * (the head; on a desktop the verb and the numbers too), the phone's row of
+ * the verb and the numbers, the flower's room, the words. */
+[data-process-stage] {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  column-gap: var(--spacing-gutter);
+  height: 100svh;
+  padding-inline: var(--spacing-margin);
+  padding-top: var(--space-process-top);
+  padding-bottom: calc(var(--space-process-foot) - var(--space-process-copy-foot) + env(safe-area-inset-bottom, 0px));
+  /* The great word past a tablet's edges, the flower past the stage's foot:
+   * cut by the screen, never scrolling the page sideways. */
+  overflow: clip;
+}
+
+/* ── The head ── */
+[data-process-head] {
+  position: relative;
+  z-index: 2;
+  grid-row: 1;
+  grid-column: var(--grid-process-head);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+[data-process-head] [data-eye-tag] {
+  --size-eye-tag-strip: var(--size-process-tag-strip);
+}
+
+[data-process-title] {
+  margin-top: calc(var(--space-process-tag-title) - var(--space-process-title-cap));
+  color: var(--color-process-title);
+  font-family: var(--font-section-title);
+  font-weight: var(--font-section-title-weight);
+  font-size: var(--text-process-title);
+  line-height: var(--leading-process-title);
+  letter-spacing: var(--tracking-process-title);
+}
+
+/* Its lines as each frame breaks them: authored, never wrapped; one break
+ * shown (the phone's under 768). */
+[data-process-title-lines] {
+  display: block;
+  white-space: nowrap;
+}
+
+[data-process-title-lines="narrow"] {
+  display: none;
+}
+
+/* ── The watermark ── behind everything, centred on the screen. */
+[data-process-watermark] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% calc(-50% + var(--space-process-watermark-drop));
+  color: var(--color-process-watermark);
+  mix-blend-mode: lighten;
+  font-family: var(--font-watermark);
+  font-weight: var(--font-watermark-weight);
+  font-size: var(--text-watermark);
+  line-height: var(--leading-watermark);
+  letter-spacing: var(--tracking-watermark);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Until the stage arrives it is unlit (processMotion brings it up). */
+[data-process-watermark]:not([data-shown]) {
+  opacity: 0;
+}
+
+/* ── The flower ── the whole stage, under the great word (laid over it by
+ * its light) and the words: the scene's canvas is the stage's ground. */
+[data-process-bloom] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--color-process-ground);
+  pointer-events: none;
+}
+
+/* Drawn: the canvas is the ground, clear as the dive's last light goes. */
+[data-process-bloom]:has(> [data-process-canvas][data-lit]) {
+  background: none;
+}
+
+/* The boxes the camera frames it by: no height, centred on the axis. */
+[data-process-flower] {
+  position: absolute;
+  height: 0;
+  visibility: hidden;
+}
+
+[data-process-flower="bud"] {
+  top: var(--space-process-bud-at);
+  left: calc(50% - var(--size-process-bud) / 2);
+  width: var(--size-process-bud);
+}
+
+[data-process-flower="open"] {
+  top: var(--space-process-open-at);
+  left: calc(50% - var(--size-process-open) / 2);
+  width: var(--size-process-open);
+}
+
+[data-process-canvas] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+/* Its first frame is drawn: the page's black, which the scene lights. */
+[data-process-canvas][data-lit] {
+  opacity: 1;
+}
+
+/* THE STILL: the open flower, where there is no scene; undisplayed, so never
+ * fetched, unless it stands in. In the open flower's box: the whole frame of
+ * the footage on the night, laid so its head (bloom.json: 0.9363 of the
+ * frame's width, its middle 0.5225 across and 0.4644 down) fills the box
+ * (a margin's % is of the box's width). */
+[data-process-still] {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 100% / 0.9363 * 0.5225);
+  display: none;
+  width: calc(100% / 0.9363);
+  height: auto;
+  max-width: none;
+  margin-top: calc(-100% / 0.9363 * 956 / 534 * 0.4644);
+  visibility: visible;
+}
+
+[data-process-bloom="still"] [data-process-still] {
+  display: block;
+}
+
+/* ── The numbers ── at the right margin, hung from the top line. */
+[data-process-index] {
+  position: relative;
+  z-index: 2;
+  grid-row: 1;
+  grid-column: -2 / -1;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-process-number-gap);
+  margin-top: calc(var(--space-process-hang) - var(--space-process-small-cap));
+  font-size: var(--text-process-small);
+  line-height: var(--leading-process-small);
+  letter-spacing: var(--tracking-process-small);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: right;
+}
+
+[data-process-number] {
+  color: var(--color-process-number);
+  transition: color var(--tempo-400) var(--ease-tide);
+}
+
+[data-process-number][data-process-at] {
+  color: var(--color-process-number-current);
+}
+
+/* A number goes to its step (ProcessIndex): a link's cue and press area
+ * (ui/link-cue.css), its column's gap the reach between two. The step
+ * shown is where the visitor is: no cue under it. */
+[data-process-go] {
+  --space-link-cue-gap: var(--space-process-number-gap);
+  margin-left: auto;
+  cursor: pointer;
+}
+
+[data-process-number][data-process-at] [data-process-go] {
+  cursor: default;
+}
+
+[data-process-number][data-process-at] [data-process-go]::before {
+  transform: scaleX(0);
+}
+
+/* A finger opens the column to a 24px pitch (WCAG 2.5.8), as the nav's. */
+@media (pointer: coarse) {
+  :root {
+    --space-process-number-gap: var(--spacing-micro-8);
+  }
+}
+
+/* ── The steps ── every step over the whole stage, on its grid (both
+ * axes a subgrid), one over another: only the shown step's lines stand in
+ * their masks (processMotion). */
+[data-process-steps],
+[data-process-step] {
+  grid-row: 1 / -1;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+}
+
+[data-process-steps] {
+  position: relative;
+  z-index: 2;
+  /* The stage reads the hand through the words' empty room. */
+  pointer-events: none;
+}
+
+[data-process-step] > * {
+  pointer-events: auto;
+}
+
+/* The verb: on column 9, hung from the top line. */
+[data-process-verb] {
+  grid-row: 1;
+  grid-column: var(--grid-process-verb);
+  align-self: start;
+  margin-top: calc(var(--space-process-hang) - var(--space-process-small-cap));
+  color: var(--color-process-verb);
+  font-size: var(--text-process-small);
+  line-height: var(--leading-process-small);
+  letter-spacing: var(--tracking-process-small);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The words: at the foot, on column 9. */
+[data-process-words] {
+  grid-row: 4;
+  grid-column: var(--grid-process-words);
+  align-self: end;
+}
+
+[data-process-name] {
+  color: var(--color-process-name);
+  font-size: var(--text-process-name);
+  line-height: var(--leading-process-name);
+  letter-spacing: var(--tracking-process-name);
+  white-space: nowrap;
+}
+
+[data-process-copy] {
+  width: calc(var(--text-process-copy) * var(--size-process-measure-ems));
+  max-width: 100%;
+  margin-top: calc(var(--space-process-name-copy) - var(--space-process-name-foot) - var(--space-process-copy-cap));
+  color: var(--color-process-copy);
+  font-size: var(--text-process-copy);
+  line-height: var(--leading-process-copy);
+  letter-spacing: var(--tracking-process-copy);
+  font-variation-settings: var(--font-copy-variation);
+  font-variant-ligatures: var(--font-copy-ligatures);
+  text-wrap: pretty;
+}
+
+/* Split for its changes (ui/splitLines): a line is the words the browser
+ * set on it and must not wrap again; its mask clips only above and below. */
+[data-process-copy] [data-reveal-mask] {
+  overflow: visible clip;
+}
+
+[data-process-copy] [data-reveal-line] {
+  white-space: nowrap;
+}
+
+/* ── A phone ── the verb and the numbers a row of their own under the
+ * head; the other break of the title; no watermark. */
+@media (max-width: 767.98px) {
+  [data-process-title-lines="wide"] {
+    display: none;
+  }
+
+  [data-process-title-lines="narrow"] {
+    display: block;
+  }
+
+  [data-process-verb],
+  [data-process-index] {
+    grid-row: 2;
+  }
+
+  [data-process-watermark] {
+    display: none;
+  }
+}
+
+/* Without scripting nothing holds the stage or changes the step: the
+ * stage is a screen in the page's flow, every step one under another at
+ * its foot, and no number says where the visitor is. */
+@media (scripting: none) {
+  :root {
+    --space-process-after: calc(var(--space-section-end) - var(--space-process-foot));
+  }
+
+  [data-process] {
+    pointer-events: auto;
+  }
+
+  [data-process-pin] {
+    height: auto;
+  }
+
+  [data-process-stage] {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  [data-process-watermark]:not([data-shown]) {
+    opacity: 1;
+  }
+
+  [data-process-still] {
+    display: block;
+  }
+
+  [data-process-index] {
+    display: none;
+  }
+
+  [data-process-steps] {
+    grid-row: 4;
+    grid-column: var(--grid-process-words);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-rhythm-64);
+  }
+
+  [data-process-step] {
+    display: block;
+  }
+
+  [data-process-verb] {
+    margin: 0 0 var(--spacing-micro-12);
+  }
+}

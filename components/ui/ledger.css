@@ -1,0 +1,91 @@
+/* ─── The ledger (ui/Ledger) ───
+ *
+ * A labelled block on the night: a hairline across the margins, the label
+ * at the margin and its body on the axis, on ONE FIRST BASELINE (the
+ * user's frame: "make the grid alignment perfectly and base text
+ * alignment"). The grid aligns them — the browser's own rounding of each
+ * face, exact to the pixel (AGENTS.md, Typography: two faces' baselines are
+ * the grid's to align, never worked out). On a phone the label over its
+ * body.
+ *
+ * It is the query container its body measures columns by
+ * (--size-grid-pitch: a question a column after its number). */
+:root {
+  --text-ledger-label: var(--text-support);
+  --leading-ledger-label: var(--leading-support);
+  --tracking-ledger-label: var(--tracking-support);
+  --color-ledger-label: var(--color-on-night-soft);
+  --color-ledger-rule: var(--color-on-night-line);
+
+  /* The label at the margin, the body on the axis to the right margin. */
+  --grid-ledger-label: 1 / 7;
+  --grid-ledger-body: 7 / -1;
+
+  /* A PHONE'S LABEL over its body: the rule to its capitals, and its
+   * baseline to the body's first capitals (the body's own cap offset is
+   * the instance's: --ledger-body-cap). */
+  --space-ledger-phone-drop: var(--spacing-rhythm-40);
+  --space-ledger-label-drop: var(--spacing-rhythm-32);
+  --space-ledger-label-cap: calc(var(--text-ledger-label) * ((var(--leading-ledger-label) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-ledger-label-foot: calc(var(--text-ledger-label) * (var(--font-newsreader-descent) + (var(--leading-ledger-label) - var(--font-newsreader-box)) / 2));
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --grid-ledger-label: 1 / -1;
+    --grid-ledger-body: 1 / -1;
+  }
+}
+
+[data-ledger] {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--spacing-gutter);
+  align-items: baseline;
+  padding-inline: var(--spacing-margin);
+}
+
+/* A rule that divides the page: margin to margin, drawn out from its
+ * centre. Its foot is the instance's drop to the body's first line box. */
+[data-ledger-rule] {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: start;
+  display: block;
+  height: var(--size-rule);
+  margin-bottom: var(--ledger-drop, 0px);
+  background: var(--color-ledger-rule);
+}
+
+[data-ledger-label] {
+  grid-row: 2;
+  grid-column: var(--grid-ledger-label);
+  justify-self: start;
+  color: var(--color-ledger-label);
+  font-size: var(--text-ledger-label);
+  line-height: var(--leading-ledger-label);
+  letter-spacing: var(--tracking-ledger-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-ledger-body] {
+  grid-row: 2;
+  grid-column: var(--grid-ledger-body);
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  [data-ledger-rule] {
+    margin-bottom: calc(var(--space-ledger-phone-drop) - var(--space-ledger-label-cap));
+  }
+
+  [data-ledger-label] {
+    margin-bottom: calc(var(--space-ledger-label-drop) - var(--space-ledger-label-foot) - var(--ledger-body-cap, 0px));
+  }
+
+  [data-ledger-body] {
+    grid-row: 3;
+  }
+}

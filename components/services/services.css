@@ -1,0 +1,504 @@
+/* ─── The services ───
+ *
+ * What I offer, after the works, on the page's black (2026-11-29: the
+ * user's 1920 frame, its grid overlay and their phone frame — "just like a
+ * wireframe … based on this visual optical spacing rhythm … maintain the
+ * spacing based on that system").
+ *
+ * READ OFF THE FRAMES, LANDED ON THE SYSTEMS:
+ *
+ *   THE HEAD. "WHAT I OFFER" cut out of one filled strip at the margin
+ *   (the eye tag, bare: ui/EyeTag), the section's h2, 16 tall as the works'
+ *   (the frame's ~18), a micro 16 over the list's first rule (the frame's
+ *   ~18: the tag sits on the list as a tab on a folder).
+ *
+ *   THE ROWS. Each a service's name in THE MARQUEE (tokens.css: Nyght Serif
+ *   Light 96 on 104, the frame's ~97; 38 on 44 on a phone), in the middle
+ *   of the page, its capitals 48 under the rule above and its baseline 48
+ *   over the rule below (the frame's ~50 both ways: the name optically in
+ *   the middle of its row; 24 on a phone, the phone frame's ~25 — a step
+ *   under the rhythm's 32, as the frame asks). Hairlines in the line
+ *   white, margin to margin (on a phone, edge to edge: the phone frame's).
+ *
+ *   THE PANEL (the open row): EVERYTHING ON THE PAGE'S MIDDLE, at every
+ *   size — the seal (9.5 print units) under the name, the paragraph under
+ *   the seal in the copy's voice (the user: "use our body text"), its lines
+ *   centred, holding its measure in its own ems; "GET IN TOUCH", the hero's
+ *   contact (the support voice in capitals, the whole white), at the right
+ *   margin on the paragraph's last baseline, the service's number facing it
+ *   at the left; the panel's foot 96 over the rule.
+ *
+ *   A PHONE: the same spine, the contact on it too, under the paragraph (32
+ *   under its last baseline), the rule 48 under the contact (2026-12-04, the
+ *   user: "center everything, the icon and the description and then the
+ *   CTA"). Until then the seal was the first column (83px at 390) and the
+ *   words filled columns 2–4.
+ *
+ * THE HAND ON A ROW (a mouse, a pen): the name's frame breaks once (ui/
+ * FrameBreak, `repeat` off). Its rule stays as it is drawn: a shrink to 74%
+ * under the hand was removed on 2026-12-01 at the user's word.
+ *
+ * Every space a step of the scale (theme.css), every size a voice or the
+ * print. */
+:root {
+  /* The seal is a thing looked at: the print. */
+  --services-unit: var(--print);
+  --color-services-ground: var(--color-night);
+
+  /* ── The head ── */
+  /* The section's top to its tag: on top of the works' own end (256), a
+   * clear pause between the two (2026-11-29, the user: "add more space in
+   * between the work section and the services section", phone and desktop
+   * alike; it was 32). 160 on the artboard, 96 on a phone: since, the gap
+   * between any two sections (tokens.css). */
+  --space-services-top: var(--space-section-top);
+  --grid-services-tag: 1 / span 3;
+  --size-services-tag-strip: 1rem;
+  /* 16px, as the works' */
+  --space-services-tag-rule: var(--spacing-micro-16);
+
+  /* ── The names: the marquee ── */
+  --font-services-name: var(--font-marquee);
+  --font-services-name-weight: var(--font-marquee-weight);
+  --text-services-name: var(--text-marquee);
+  --leading-services-name: var(--leading-marquee);
+  --tracking-services-name: var(--tracking-marquee);
+  --color-services-name: var(--color-marquee);
+  /* A rule to the name's capitals, and its baseline to the rule: the row's
+   * air, the name in the middle of it. */
+  --space-services-air: var(--spacing-rhythm-48);
+  /* The name's line box above its capitals and below its baseline:
+   * Nyght's metrics (tokens.css). */
+  --space-services-name-cap: calc(var(--text-services-name) * ((var(--leading-services-name) - var(--font-nyght-box)) / 2 + var(--font-nyght-ascent) - var(--font-nyght-cap)));
+  --space-services-name-foot: calc(var(--text-services-name) * ((var(--leading-services-name) - var(--font-nyght-box)) / 2 + var(--font-nyght-descent)));
+
+  /* ── The rules ── hairlines at 40% of the white (2026-11-29, the user:
+   * first "70% of our pure white", then "too bright … the next down one",
+   * the dark system's half white; 2026-12-18, "lower down … a little bit
+   * more": a step under the half, still well over the line white's 10%,
+   * which they first moved off): the list's rows drawn out under its names.
+   * Its own strength, so no other half-white word or rule moves with it. */
+  --color-services-rule: rgb(255 255 255 / 0.4);
+
+  /* ── The panel ── ONE UNDER ANOTHER ON THE PAGE'S MIDDLE (2026-11-29, the
+   * user's capture: "center the image … center the text"; on a phone since
+   * 2026-12-04): the line between columns 6 and 7, 2 and 3 on a phone. */
+  /* The name's baseline to the seal's top (the capture's ~49). */
+  --space-services-panel-drop: var(--spacing-rhythm-48);
+  /* The panel's last baseline (the paragraph's, with the contact on it;
+   * the contact's on a phone) to the rule. */
+  --space-services-panel-foot: var(--spacing-rhythm-96);
+  /* What lies under that baseline in the panel's box: the paragraph's line
+   * (a phone's contact takes its own off: none). */
+  --space-services-panel-last-foot: var(--space-services-copy-foot);
+  /* The service's number: the support voice in capitals, as the contact
+   * it faces across the row, at the soft white (it stands beside). */
+  --text-services-number: var(--text-support);
+  --leading-services-number: var(--leading-support);
+  --tracking-services-number: var(--tracking-support);
+  --color-services-number: var(--color-on-night-soft);
+  /* The seal's foot to the paragraph's cap line (the capture's ~40). */
+  --space-services-seal-copy: var(--spacing-rhythm-40);
+
+  /* The paragraph: the copy's voice, whole (tokens.css). ITS MEASURE IS
+   * HELD IN ITS OWN EMS (AGENTS.md §9: the promise's way), so it breaks
+   * alike from 768 to 2560: the frame's — its first line "I design
+   * websites that balance visual expression with". At the body's 350,
+   * untracked (2026-12-17), every paragraph breaks as the frame from 20.99
+   * to 21.45 ems at 1920: the middle. */
+  --text-services-copy: var(--text-copy);
+  --leading-services-copy: var(--leading-copy);
+  --tracking-services-copy: var(--tracking-copy);
+  --color-services-copy: var(--color-copy);
+  --size-services-measure-ems: 21.2;
+  --space-services-copy-cap: calc(var(--text-services-copy) * ((var(--leading-services-copy) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-services-copy-foot: calc(var(--text-services-copy) * ((var(--leading-services-copy) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-descent)));
+
+  /* The contact: the hero's (copy.css), the support voice in capitals at
+   * the whole white. */
+  --text-services-contact: var(--text-support);
+  --leading-services-contact: var(--leading-support);
+  --tracking-services-contact: var(--tracking-support);
+  --color-services-contact: var(--color-on-night);
+  --space-services-contact-cap: calc(var(--text-services-contact) * ((var(--leading-services-contact) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-ascent) - var(--font-newsreader-cap)));
+  --space-services-contact-foot: calc(var(--text-services-contact) * ((var(--leading-services-contact) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-descent)));
+
+  /* ── The seal (ServiceSeal, SealFilters) ── a square slab of the hero's
+   * stone, 9.5 print units (152px: the frame's 128, made ~19% larger at the
+   * user's word, 2026-11-29 — "it currently feels secondary … an important
+   * part of your custom art direction"). */
+  --size-services-seal: calc(var(--services-unit) * 9.5);
+  /* 152px */
+  /* THE STONE'S OWN TONE, under its granite: the frame's box (#171717 over
+   * the night), the monolith's shaded face at dusk. ITS GRANITE is one
+   * image every seal draws (public/services/stone.svg, npm run
+   * services-granite: the hero shader's grain, relief, soft flecks and a
+   * few pale crystals). THE STONE HAS NO SHAPE OF ITS OWN (2026-11-29, the
+   * user, twice: a hard square read as "an inserted image", and a square
+   * faded at its edges as "a faded textured thumbnail … still reads like a
+   * square"): it shows only where the carving has worn it — round the
+   * sigil's own lines, its edge broken by noise into patches and specks
+   * (SealFilters' dissolve) — and where it is gone the grooves are cut
+   * into the page's own night, the same material. */
+  --color-services-stone: #1c1c1c;
+  /* The carving's lines as the wear draws them before they are spread: how
+   * wide, in the sigil's units. */
+  --size-services-wear-line: 7;
+  /* The groove's width at the face, in the sigil's own units (its files
+   * draw a 1.15 hairline: cut at that, a groove has no room for a lit wall
+   * and a shaded one). */
+  --size-services-groove: 2.6;
+  /* The light passing along the carving's lower walls as a panel opens
+   * (motion.ts SERVICES_SHEEN), its band across the slab. */
+  --size-services-sheen-line: 0.9;
+  --color-services-sheen: rgb(255 255 255 / 0.75);
+  --gradient-services-sheen: linear-gradient(115deg, transparent 33%, #000 50%, transparent 67%);
+
+  /* The section's end: the space every section closes with. */
+  --space-services-end: var(--space-section-end);
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --grid-services-tag: 1 / -1;
+    --size-services-tag-strip: 0.75rem;
+    /* 12px, as the works' */
+    /* The phone frame's ~25 round each name: a step under the rhythm's 32. */
+    --space-services-air: var(--spacing-rhythm-32);
+    /* The phone frame's ~44 under the contact: a step under the rhythm's 64. */
+    --space-services-panel-foot: var(--spacing-rhythm-80);
+    /* The contact's is the last line there, its own foot taken off. */
+    --space-services-panel-last-foot: 0px;
+    /* The paragraph's last baseline to the contact's capitals (the phone
+     * frame's ~31). */
+    --space-services-copy-contact: var(--spacing-macro-32);
+    /* EVERY PARAGRAPH FOUR FULL LINES: read off all five, from 23.25 of its
+     * ems to 23.75 (the phone's letters are wider for their size, at their
+     * own optical one: the desktop's 21 left a word alone on a fifth line).
+     * 282px at 390, and inside a 320 phone's margins. At the body's 350,
+     * untracked (2026-12-17), the same breaks hold from 23.32 to 23.86
+     * ems: the middle (283px at 390, still inside a 320's margins). */
+    --size-services-measure-ems: 23.6;
+    /* THE SEAL, THE DESKTOP'S SIZE (9.5 of the phone's print: 152px at 390,
+     * 125 at 320; it was the first column, 83) AND A PHONE'S PRINT OF IT
+     * (ServiceSeal, SealFilters; 2026-12-04, the user: "that stone surface
+     * … is almost invisible … make it real, just like our desktop"): the
+     * stone's tone lifted to the hero's monolith's in the afternoon, the
+     * groove a little wider. */
+    --color-services-stone: #323232;
+    --size-services-groove: 3;
+  }
+}
+
+/* ── The section: the page's grid on the page's black ── */
+[data-services] {
+  position: relative;
+  /* Over the hero's pinned scene, as the works is. */
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--spacing-gutter);
+  padding-inline: var(--spacing-margin);
+  padding-top: var(--space-services-top);
+  padding-bottom: var(--space-services-end);
+  background: var(--color-services-ground);
+}
+
+[data-services-head],
+[data-services-list],
+[data-services-item],
+[data-services-panel],
+[data-services-panel-inner] {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+[data-services-head] [data-eye-tag] {
+  --size-eye-tag-strip: var(--size-services-tag-strip);
+  grid-column: var(--grid-services-tag);
+}
+
+[data-services-list] {
+  list-style: none;
+}
+
+/* ── The rules ── the list's top, and each row's foot. */
+[data-services-rule] {
+  grid-column: 1 / -1;
+  display: block;
+  height: var(--size-rule);
+  background: var(--color-services-rule);
+  /* ITS OWN LAYER, ALWAYS (2026-11-29, the user: the rows' rules read
+   * thicker and softer than the first, and crisp while hovered): the rows
+   * stand at fractions of a pixel (the print's sizes), and a hairline
+   * painted there is smeared over two rows of the screen; on a layer of its
+   * own it is drawn on whole pixels, one crisp line. Six strips a pixel
+   * tall: no memory to speak of. KEPT WHEN THE HOVER'S SHRINK WENT
+   * (2026-12-01), which first gave it this layer: the crispness was the
+   * layer's, not the hover's. */
+  will-change: scale;
+}
+
+[data-services-rule-top] {
+  margin-top: var(--space-services-tag-rule);
+}
+
+/* ── A name: the press the row wide, the name in its middle ── */
+[data-services-name] {
+  grid-column: 1 / -1;
+}
+
+[data-services-toggle] {
+  display: block;
+  width: 100%;
+  padding-top: calc(var(--space-services-air) - var(--space-services-name-cap));
+  padding-bottom: calc(var(--space-services-air) - var(--space-services-name-foot));
+  color: var(--color-services-name);
+  font-family: var(--font-services-name);
+  font-weight: var(--font-services-name-weight);
+  font-size: var(--text-services-name);
+  line-height: var(--leading-services-name);
+  letter-spacing: var(--tracking-services-name);
+  text-align: center;
+  cursor: pointer;
+}
+
+/* The name itself: what its frame break cuts (its copies stand on it, from
+ * its top left), in Nyght's metrics. Never wrapped. */
+[data-services-word] {
+  --frame-break-ascent: var(--font-nyght-ascent);
+  --frame-break-box: var(--font-nyght-box);
+  --frame-break-cap: var(--font-nyght-cap);
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+[data-services-toggle]:focus-visible {
+  outline: none;
+}
+
+[data-services-toggle]:focus-visible [data-services-word] {
+  outline: var(--size-rule) solid var(--color-focus);
+  outline-offset: var(--size-focus-offset);
+}
+
+/* ── The panel ── its height opened and shut by servicesMotion; shut and
+ * still, nothing (hidden from a reader too). Clipped while it moves, so
+ * nothing shows past its edge; open and still, the contact's break may
+ * reach past it. */
+[data-services-panel] {
+  overflow: clip;
+}
+
+[data-services-item][data-open] > [data-services-panel]:not([data-moving]) {
+  overflow: visible;
+}
+
+[data-services-item]:not([data-open]) > [data-services-panel]:not([data-moving]) {
+  height: 0;
+  visibility: hidden;
+}
+
+/* Its parts one under another (the head of this file). The name's foot
+ * leaves the row's air under its baseline: the panel adds what the drop
+ * asks beyond it. */
+[data-services-panel-inner] {
+  align-items: start;
+  padding-top: calc(var(--space-services-panel-drop) - var(--space-services-air));
+  padding-bottom: calc(var(--space-services-panel-foot) - var(--space-services-panel-last-foot));
+}
+
+/* ── The seal ── a square of the print in the middle of the page. */
+[data-services-seal] {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  display: block;
+  width: var(--size-services-seal);
+  aspect-ratio: 1;
+}
+
+/* Its stone runs past its box where the wear takes it: never cut square. */
+[data-services-seal] > svg {
+  overflow: visible;
+}
+
+/* ONE PRINT IS DRAWN (ServiceSeal): the page's; a phone's under 768. */
+[data-services-stone="phone"] {
+  display: none;
+}
+
+[data-services-face] {
+  fill: var(--color-services-stone);
+}
+
+/* The wear's lines: white in the mask, wide, before they are spread. */
+[data-services-wear] {
+  fill: none;
+  stroke: #fff;
+  stroke-width: var(--size-services-wear-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-services-seal] > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The carving: the sigil's strokes, as a groove (SealFilters cuts it). Its
+ * colour is the groove's floor, should the filter not draw. */
+[data-services-carving] {
+  fill: none;
+  stroke: var(--color-night);
+  stroke-width: var(--size-services-groove);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The light along the carving: unlit at rest, its band beyond the slab's
+ * upper left (servicesMotion carries it across). */
+[data-services-sheen] {
+  mask-image: var(--gradient-services-sheen);
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  mask-position: 100% 0;
+  pointer-events: none;
+}
+
+[data-services-sheen] > g {
+  fill: none;
+  stroke: var(--color-services-sheen);
+  stroke-width: var(--size-services-sheen-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The filters' box: no size, never undisplayed (SealFilters). */
+[data-services-filters] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ── The paragraph ── under the seal, CENTRED on the page (2026-11-29, the
+ * user's capture: "center the text"), its lines centred, in the copy's
+ * voice whole, its measure in its own ems (never wider than the page, for a
+ * visitor's own larger type on a phone). */
+[data-services-copy] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+  width: calc(var(--text-services-copy) * var(--size-services-measure-ems));
+  max-width: 100%;
+  margin-top: calc(var(--space-services-seal-copy) - var(--space-services-copy-cap));
+  text-align: center;
+  color: var(--color-services-copy);
+  font-size: var(--text-services-copy);
+  line-height: var(--leading-services-copy);
+  letter-spacing: var(--tracking-services-copy);
+  font-variation-settings: var(--font-copy-variation);
+  font-variant-ligatures: var(--font-copy-ligatures);
+}
+
+/* Split for its entrance (ui/splitLines): a line is the words the browser
+ * set on it and must not wrap again; its mask clips only above and below. */
+[data-services-copy] [data-reveal-mask] {
+  overflow: visible clip;
+}
+
+[data-services-copy] [data-reveal-line] {
+  white-space: nowrap;
+}
+
+/* ── The number ── "S. 001" at the left margin, column 1's start, on the
+ * paragraph's last baseline (the user's capture), as the contact faces it
+ * from column 12's end. */
+[data-services-number] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+  align-self: end;
+  margin-bottom: calc(var(--space-services-copy-foot) - var(--text-services-number) * ((var(--leading-services-number) - var(--font-newsreader-box)) / 2 + var(--font-newsreader-descent)));
+  color: var(--color-services-number);
+  font-size: var(--text-services-number);
+  line-height: var(--leading-services-number);
+  letter-spacing: var(--tracking-services-number);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── The contact ── the hero's: the support voice in capitals at the whole
+ * white, IN BRACKETS AND WITH NO HAIRLINE (2026-12-01, the user: a call to
+ * act's brackets say it is pressed, its break answers the hand; ui/
+ * Brackets), its press area wider than the word; AT THE RIGHT MARGIN,
+ * COLUMN 12'S END, ON THE PARAGRAPH'S LAST BASELINE (2026-11-29, the user: not on the seal's start line): in
+ * the paragraph's row, its foot set so its baseline is the paragraph's. */
+[data-services-contact] {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: end;
+  align-self: end;
+  margin-bottom: calc(var(--space-services-copy-foot) - var(--space-services-contact-foot));
+  color: var(--color-services-contact);
+  font-size: var(--text-services-contact);
+  line-height: var(--leading-services-contact);
+  letter-spacing: var(--tracking-services-contact);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-services-contact]::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-press-reach) * -1);
+}
+
+[data-services-contact]:focus-visible {
+  outline: var(--size-rule) solid var(--color-focus);
+  outline-offset: var(--size-focus-offset);
+}
+
+/* ── A phone ── one spine: the contact under the paragraph, in the middle;
+ * the rules from edge to edge. */
+@media (max-width: 767.98px) {
+  [data-services-rule] {
+    margin-inline: calc(var(--spacing-margin) * -1);
+  }
+
+  [data-services-stone="wide"] {
+    display: none;
+  }
+
+  [data-services-stone="phone"] {
+    display: block;
+  }
+
+  [data-services-number] {
+    display: none;
+  }
+
+  [data-services-contact] {
+    grid-row: 3;
+    justify-self: center;
+    align-self: start;
+    margin-top: calc(var(--space-services-copy-contact) - var(--space-services-copy-foot) - var(--space-services-contact-cap));
+    margin-bottom: calc(var(--space-services-contact-foot) * -1);
+  }
+}
+
+/* Without scripting nothing opens or shuts: every service is open. */
+@media (scripting: none) {
+  [data-services-item]:not([data-open]) > [data-services-panel]:not([data-moving]) {
+    height: auto;
+    visibility: visible;
+  }
+}

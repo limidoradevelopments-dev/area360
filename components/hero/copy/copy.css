@@ -1,417 +1,213 @@
 /* ─── Hero · the words ───
  *
- * The words over the scene (the user's 1920 frame and their 390 phone
- * frame, 2026-11-18, for the first published version), on the hero's
- * twelve columns — four on a phone. ALL IN THE BODY'S FACE, AT ITS MEDIUM
- * (the user: "all text use our body font", "all font weights are
- * medium"): the statement (tokens.css) the whole white, every other word
- * the supporting voice in capitals at the soft white (80%), as the mark.
+ * Over the scene, on the page's grid (the user's 1920 frame and their 390
+ * phone frame, 2026-11-26).
  *
- * READ OFF THE FRAMES, every size the frame's px ÷ 16 (AGENTS.md), every
- * space landed on its step:
+ *   ONE FIRST BASELINE   the headline (column 1), the manifesto (column 7)
+ *                        and the contact (column 11) share their first
+ *                        baseline, at a share of the frame's height (the
+ *                        frame's 39.75%), as the scene frames the stone:
+ *                        the grid aligns them on it (the browser's own
+ *                        rounding of each face, exact to the pixel), and
+ *                        the headline's head lifts the row onto the line.
+ *   THE FOOT             the copyright at the margin, its baseline on the
+ *                        foot's edge, with the dock's sound and settings.
+ *   A PHONE              four columns: the headline from the margin, its
+ *                        first baseline at 24% of the height, the
+ *                        manifesto a step under it; the contact moves to
+ *                        the header.
  *
- *   THE TOP ROW. Everything hangs from the frame's top edge (tokens.css
- *   --space-edge-y): the statement on columns 1–5, "Specialized" on 6,
- *   "Social" on 8, the place and its clock on 9, the header's contact at
- *   the right margin. Their capitals' tops meet within a pixel (the
- *   statement's line and the support's share Newsreader's metrics).
- *
- *   THE STATEMENT. The headline and the words under it, 12 apart (the
- *   frame's 12.7 between their line boxes), written once as phrases, each
- *   its own mask: the 1920 frame's breaks from 1280 up, the 390 frame's
- *   under it (content.ts).
- *
- *   THE LISTS. A label, 8, then its items 4 apart (the frame's 19px pitch:
- *   the support's 16px line and a step); each item's words 24 in from its
- *   numeral (the frame's 22–24), so the words stand on one edge whatever
- *   the numeral. On a phone the frame closes the items up (8 on a 12px
- *   line, no gap) and brings the words in to 20.
- *
- *   THE PLACE. Two lines, 8, the clock's hairline box: a line of the
- *   support at 16px tall, its two hairlines counted in.
- *
- *   THE FOOT. The mark (64px across, the frame's ~60) at the left margin,
- *   the byline right-aligned at the right one, both on the frame's bottom
- *   edge (the same 24 as the top).
- *
- * A TABLET (768–1279) keeps the desktop's top row only for the statement
- * (in the phone frame's breaks: the wide ones would run into the lists)
- * and lays the lists and the place in a row under it, a snippet's space
- * down; A PHONE (the user's frame) stacks them, the lists side by side,
- * the place under them, each a snippet's space apart — the user's 64
- * (the rhythm's 96, two steps down there), and on a tablet the same token's
- * own size.
- *
- * NEVER TAKES THE POINTER but at its links: the scene reads the hand
- * through it. */
+ * The headline is the title voice with its one script word (tokens.css),
+ * the manifesto the lede; the contact the support voice in capitals, as
+ * the top bar's words are, and the copyright the same at the soft white.
+ * Never takes the pointer but at the contact. */
 :root {
-  /* What the mark reads: it is part of the picture. */
-  --hero-copy-unit: var(--print);
+  --text-hero-title: var(--text-title);
+  --leading-hero-title: var(--leading-title);
+  --tracking-hero-title: var(--tracking-title);
+  --text-hero-script: var(--text-script);
+  --text-hero-lede: var(--text-lede);
+  --leading-hero-lede: var(--leading-lede);
+  --tracking-hero-lede: var(--tracking-lede);
+  --text-hero-contact: var(--text-support);
+  --leading-hero-contact: var(--leading-support);
+  --tracking-hero-contact: var(--tracking-support);
+  --text-hero-foot: var(--text-support);
+  --leading-hero-foot: var(--leading-support);
+  --tracking-hero-foot: var(--tracking-support);
 
-  /* ── The statement (tokens.css: its voice) ── */
-  --text-hero-statement: var(--text-statement);
-  --leading-hero-statement: var(--leading-statement);
-  --tracking-hero-statement: var(--tracking-statement);
-  --color-hero-statement: var(--color-statement);
-  /* The headline's line box to the words under it. */
-  --space-hero-statement-gap: var(--spacing-micro-12);
+  /* The first baselines' line, a share of the frame's height. */
+  --space-hero-baseline: 39.75%;
+  /* Heads (box top → first baseline) and feet (last baseline → box foot),
+   * from each face's metrics (tokens.css). */
+  --space-hero-title-head: calc(var(--text-hero-title) * (var(--font-nyght-ascent) + (var(--leading-hero-title) - var(--font-nyght-box)) / 2));
+  --space-hero-title-foot: calc(var(--text-hero-title) * (var(--font-nyght-descent) + (var(--leading-hero-title) - var(--font-nyght-box)) / 2));
+  --space-hero-lede-head: calc(var(--text-hero-lede) * (var(--font-newsreader-ascent) + (var(--leading-hero-lede) - var(--font-newsreader-box)) / 2));
+  --space-hero-foot-foot: calc(var(--text-hero-foot) * (var(--font-newsreader-descent) + (var(--leading-hero-foot) - var(--font-newsreader-box)) / 2));
+  /* The room a headline's mask gives above its line: the script's capital
+   * rises past the line's box. */
+  --space-hero-title-reach: 0.1em;
 
-  /* ── Every other word: the supporting voice (tokens.css) ── */
-  --text-hero-small: var(--text-support);
-  --leading-hero-small: var(--leading-support);
-  --tracking-hero-small: var(--tracking-support);
-  --color-hero-small: var(--color-on-night-soft);
-  /* A link under the hand, or focused. */
-  --color-hero-link-on: var(--color-on-night);
-
-  /* ── The lists ── */
-  --space-hero-list-label: var(--spacing-micro-8);
-  --space-hero-list-gap: var(--spacing-micro-4);
-  /* The numeral's column: where an item's words start. */
-  --space-hero-numeral: var(--spacing-micro-24);
-
-  /* ── The place and its clock ── */
-  --space-hero-clock-gap: var(--spacing-micro-8);
-  --space-hero-clock-pad: var(--spacing-micro-4);
-  --size-hero-clock: var(--spacing-micro-16);
-
-  /* ── The snippets apart, where they stack (a tablet, a phone) ── */
-  --space-hero-snippet: var(--spacing-rhythm-96);
-
-  /* ── The foot ── */
-  --size-hero-mark: calc(var(--hero-copy-unit) * 4);
-  /* 64px */
-
-  /* ── The scrim: a graduated filter over the sky behind the words ──
-   * MEASURED (2026-11-18, the user: the words "sometimes … not crisp …
-   * blurry"): the glyphs are drawn sharp, but over the fog (~130–160 of
-   * 255, drifting) the 80% white words stood at 2.4:1 and the statement
-   * at 2.95–3.1:1, thin light strokes on light moving grain — read as
-   * blur, and worse as a bright patch of fog drifts behind. WCAG asks 4.5:1
-   * of anything this size, measured against the lightest of the picture
-   * (W3C F83). So, as a photographer darkens a sky with a graduated
-   * neutral-density filter: the page's black over the rows the words stand
-   * on, eased out below them over `fade`, never over the stone. ULTRA
-   * SUBTLE (the user, the same day: at 40%, Material's scrim, it "breaks
-   * this image webgl atmosphere"): 12%, faded over a longer run, a sky a
-   * shade deeper and no band to see; the words' own edge (tokens.css
-   * --shadow-text-on-scene, set on the layer) does the rest of the work,
-   * on the letters instead of on the picture. */
-  --color-hero-scrim: color-mix(in srgb, var(--color-night) 12%, transparent);
-  --size-hero-scrim-fade: var(--spacing-rhythm-256);
+  --color-hero-title: var(--color-title);
+  --color-hero-lede: var(--color-lede);
+  --color-hero-foot: var(--color-on-night-soft);
 }
 
-/* Phone: the user's 390 frame. The items closed up, their words nearer the
- * numerals, the links as closely as the list beside them (the user,
- * 2026-11-18: "same gap"). */
 @media (max-width: 767.98px) {
   :root {
-    --space-hero-list-gap: 0px;
-    --space-hero-numeral: var(--spacing-micro-20);
+    --space-hero-baseline: 24%;
+    /* The headline's last baseline to the manifesto's first. */
+    --space-hero-lede-drop: var(--spacing-macro-48);
   }
 }
 
-/* The layer: over the stage, IN THE SECTION'S FLOW and a screen tall at
- * least (so the section is: HeroSection), on the hero's grid. Three rows —
- * the top row, the room between, the foot. Taller than a screen only where
- * the words need it (a phone on its side): then the section grows with it
- * rather than clip the foot. */
+/* The layer: over the stage, the section's height. Four rows — down to the
+ * baseline's line, the baseline row, the phone's manifesto, the rest (the
+ * year at its foot). */
 [data-hero-copy] {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  align-items: start;
+  grid-template-rows: var(--space-hero-baseline) auto auto minmax(0, 1fr);
   column-gap: var(--spacing-gutter);
-  min-height: 100svh;
   padding-inline: var(--spacing-margin);
-  padding-top: calc(var(--space-edge-y) + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(var(--space-edge-y) + env(safe-area-inset-bottom, 0px));
-  color: var(--color-hero-small);
-  font-weight: var(--font-medium-weight);
-  font-size: var(--text-hero-small);
-  line-height: var(--leading-hero-small);
-  letter-spacing: var(--tracking-hero-small);
-  text-transform: uppercase;
-  text-shadow: var(--shadow-text-on-scene);
   pointer-events: none;
 }
 
-/* ── The scrim ── the layer's own first box, laid over the grid's rows
- * the words stand on (the top row here; more where they stack, below) and
- * out to the frame's top and sides, its fade running on below them. Behind
- * every word (the first thing the layer paints), over the scene; empty, so
- * it never sizes a row. Its fade eased as a scrim's should be (an ease in
- * and out: the eye finds no edge where it ends). */
-[data-hero-copy]::before {
-  content: "";
-  grid-column: 1 / -1;
-  grid-row: 1 / 2;
-  /* The whole height of its rows (the layer lays its words at their tops). */
-  align-self: stretch;
-  margin-top: calc((var(--space-edge-y) + env(safe-area-inset-top, 0px)) * -1);
-  margin-inline: calc(var(--spacing-margin) * -1);
-  margin-bottom: calc(var(--size-hero-scrim-fade) * -1);
-  background: linear-gradient(to bottom,
-      var(--color-hero-scrim) calc(100% - var(--size-hero-scrim-fade)),
-      color-mix(in srgb, var(--color-hero-scrim) 90%, transparent) calc(100% - var(--size-hero-scrim-fade) * 0.81),
-      color-mix(in srgb, var(--color-hero-scrim) 75%, transparent) calc(100% - var(--size-hero-scrim-fade) * 0.66),
-      color-mix(in srgb, var(--color-hero-scrim) 60%, transparent) calc(100% - var(--size-hero-scrim-fade) * 0.53),
-      color-mix(in srgb, var(--color-hero-scrim) 45%, transparent) calc(100% - var(--size-hero-scrim-fade) * 0.4),
-      color-mix(in srgb, var(--color-hero-scrim) 32%, transparent) calc(100% - var(--size-hero-scrim-fade) * 0.29),
-      color-mix(in srgb, var(--color-hero-scrim) 20%, transparent) calc(100% - var(--size-hero-scrim-fade) * 0.19),
-      color-mix(in srgb, var(--color-hero-scrim) 11%, transparent) calc(100% - var(--size-hero-scrim-fade) * 0.11),
-      color-mix(in srgb, var(--color-hero-scrim) 5%, transparent) calc(100% - var(--size-hero-scrim-fade) * 0.05),
-      transparent);
-}
-
-/* ── The statement ── */
-[data-hero-statement] {
-  grid-column: 1 / span 5;
-  grid-row: 1;
-}
-
-/* NEVER WRAPPED BY THE BROWSER: every break is a frame's (below). */
+/* ── The baseline row ── lifted by the headline's head, the three on one
+ * first baseline. */
 [data-hero-title],
-[data-hero-lede] {
-  color: var(--color-hero-statement);
-  font-size: var(--text-hero-statement);
-  line-height: var(--leading-hero-statement);
-  letter-spacing: var(--tracking-hero-statement);
-  text-transform: none;
+[data-hero-lede],
+[data-hero-contact] {
+  grid-row: 2;
+  align-self: baseline;
+  margin-top: calc(var(--space-hero-title-head) * -1);
+}
+
+/* ── The headline ── its box its text's: an authored line never wraps,
+ * and its mask is as wide as it. */
+[data-hero-title] {
+  grid-column: 1 / 7;
+  justify-self: start;
+  width: max-content;
+  color: var(--color-hero-title);
+  font-family: var(--font-title);
+  font-weight: var(--font-title-weight);
+  font-size: var(--text-hero-title);
+  line-height: var(--leading-hero-title);
+  letter-spacing: var(--tracking-hero-title);
   white-space: nowrap;
 }
 
+/* Its masks clip only above and below (the script's last letter reaches
+ * past its advance), and reach up past the line for the script's capital;
+ * a drop still starts clear above them (its travel is the line's 110%). */
+[data-hero-title] [data-reveal-mask] {
+  overflow: visible clip;
+  padding-top: var(--space-hero-title-reach);
+  margin-top: calc(var(--space-hero-title-reach) * -1);
+}
+
+/* The script word: on the title's baseline, a note larger, never setting
+ * the line's height (its line is none: the title's holds it); its letters
+ * join, so no tracking. */
+[data-hero-script] {
+  font-family: var(--font-script);
+  font-weight: var(--font-script-weight);
+  font-size: var(--text-hero-script);
+  line-height: 0;
+  letter-spacing: normal;
+}
+
+/* ── The manifesto ── the lede voice. */
 [data-hero-lede] {
-  margin-top: var(--space-hero-statement-gap);
+  color: var(--color-hero-lede);
+  font-size: var(--text-hero-lede);
+  line-height: var(--leading-hero-lede);
+  letter-spacing: var(--tracking-hero-lede);
+  font-variation-settings: var(--font-copy-variation);
+  font-variant-ligatures: var(--font-copy-ligatures);
 }
 
-/* A phrase's mask stands in the line, beside the next phrase on it: its
- * top on the line's (a mask that clips sits on its own foot otherwise, a
- * line box higher), as tall as the line. */
-[data-hero-title] [data-reveal-mask],
-[data-hero-lede] [data-reveal-mask] {
-  display: inline-block;
-  vertical-align: top;
+[data-hero-lede] {
+  grid-column: 7 / 11;
+  white-space: nowrap;
 }
 
-/* The frames' breaks: the 1920 frame's from 1280 up, the 390 frame's
- * under it. A break not shown is no break: its phrases share a line. */
-@media (min-width: 1280px) {
-  [data-hero-break="narrow"] {
-    display: none;
-  }
-}
-
-/* ── The lists ── on the top row: "Specialized" on two columns, "Social"
- * on one, as the frame sets them. */
-[data-hero-list] {
-  grid-row: 1;
-}
-
-[data-hero-list="specialized"] {
-  grid-column: 6 / span 2;
-}
-
-[data-hero-list="social"] {
-  grid-column: 8 / span 1;
-}
-
-[data-hero-list] ol {
-  display: flex;
-  flex-direction: column;
-  row-gap: var(--space-hero-list-gap);
-  margin-top: var(--space-hero-list-label);
-}
-
-/* An item: its numeral in a column of its own, its words after it. */
-[data-hero-list] li [data-reveal-line] {
-  display: grid;
-  grid-template-columns: var(--space-hero-numeral) max-content;
-}
-
-/* A link: the whole line, and under the hand the whole white. A hover's
- * tint, not a layout or a mount: a CSS transition is right. */
-[data-hero-link] {
-  position: relative;
+[data-hero-lede-lines] {
   display: block;
-  width: fit-content;
-  pointer-events: auto;
-  transition: color 0.18s var(--ease-out-soft);
 }
 
-/* THE PRESS AREA, wider than the words: halfway over the gaps to its
- * neighbours (so the list has no dead lines between its links), and a
- * thumb's reach either side. THE LIST'S ENDS REACH OUT, not in: the links
- * stand as close as the list's lines (12px apart on a phone), so the first
- * one's area grows a reach upward and the last one's downward — each a
- * thumb's 24px (WCAG 2.5.8) without taking its neighbour's. */
-[data-hero-link]::after {
+[data-hero-lede-lines="narrow"] {
+  display: none;
+}
+
+/* ── The contact ── the support voice in capitals, the whole white, as
+ * the top bar's links. */
+[data-hero-contact] {
+  position: relative;
+  grid-column: 11 / -1;
+  justify-self: start;
+  color: var(--color-hero-lede);
+  font-size: var(--text-hero-contact);
+  line-height: var(--leading-hero-contact);
+  letter-spacing: var(--tracking-hero-contact);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+/* IN BRACKETS, WITH NO HAIRLINE (2026-12-01, the user: the CTAs in square
+ * brackets, "don't add the underline"; ui/Brackets): the brackets say it
+ * is pressed, the frame break is its answer to the hand. Its press area
+ * wider than the word. */
+[data-hero-contact]::after {
   content: "";
   position: absolute;
-  top: calc(var(--space-hero-list-gap) / -2);
-  bottom: calc(var(--space-hero-list-gap) / -2);
-  left: calc(var(--space-press-reach) * -1);
-  right: calc(var(--space-press-reach) * -1);
+  inset: calc(var(--space-press-reach) * -1);
 }
 
-[data-hero-list] li:first-child [data-hero-link]::after {
-  top: calc(var(--space-press-reach) * -1);
-}
-
-[data-hero-list] li:last-child [data-hero-link]::after {
-  bottom: calc(var(--space-press-reach) * -1);
-}
-
-@media (hover: hover) {
-  [data-hero-link]:hover {
-    color: var(--color-hero-link-on);
-  }
-}
-
-[data-hero-link]:focus-visible {
-  color: var(--color-hero-link-on);
+[data-hero-contact]:focus-visible {
   outline: var(--size-rule) solid var(--color-focus);
   outline-offset: var(--size-focus-offset);
 }
 
-/* ── The place ── on the top row, two columns. */
-[data-hero-place] {
-  grid-column: 9 / span 2;
-  grid-row: 1;
-}
-
-[data-hero-clock] {
-  margin-top: var(--space-hero-clock-gap);
-}
-
-/* The time's box: a hairline round one line, as wide as the time (the
- * figures are tabular: the box never twitches as they turn). */
-[data-hero-time] {
-  display: block;
-  width: fit-content;
-  padding-inline: var(--space-hero-clock-pad);
-  border: var(--size-rule) solid currentColor;
-  line-height: calc(var(--size-hero-clock) - var(--size-rule) * 2);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── The foot ── on the frame's bottom edge. */
-[data-hero-mark] {
-  grid-column: 1 / span 2;
-  grid-row: 3;
+/* ── The year ── its baseline on the foot's edge. */
+[data-hero-year] {
+  grid-column: 1 / span 3;
+  grid-row: 4;
   align-self: end;
-  justify-self: start;
-  display: block;
-  width: var(--size-hero-mark);
+  margin-bottom: calc(var(--space-edge-foot) - var(--space-hero-foot-foot) + env(safe-area-inset-bottom, 0px));
+  color: var(--color-hero-foot);
+  font-size: var(--text-hero-foot);
+  line-height: var(--leading-hero-foot);
+  letter-spacing: var(--tracking-hero-foot);
+  text-transform: uppercase;
 }
 
-[data-hero-mark] svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 66 / 47;
-}
-
-[data-hero-byline] {
-  grid-column: 9 / -1;
-  grid-row: 3;
-  align-self: end;
-  justify-self: end;
-  text-align: right;
-}
-
-/* Tablet: the statement alone on the top row, in the phone frame's
- * breaks; the lists and the place in a row under it, a snippet's space
- * down, wide enough at the band's crowded end (768) for their longest
- * lines. */
-@media (max-width: 1279.98px) {
-  [data-hero-copy] {
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-  }
-
-  [data-hero-copy]::before {
-    grid-row: 1 / 3;
-  }
-
-  [data-hero-statement] {
-    grid-column: 1 / span 6;
-  }
-
-  [data-hero-break="wide"] {
-    display: none;
-  }
-
-  [data-hero-list],
-  [data-hero-place] {
-    grid-row: 2;
-    margin-top: var(--space-hero-snippet);
-  }
-
-  [data-hero-list="specialized"] {
-    grid-column: 1 / span 3;
-  }
-
-  [data-hero-list="social"] {
-    grid-column: 4 / span 2;
-  }
-
-  [data-hero-place] {
-    grid-column: 6 / span 3;
-  }
-
-  [data-hero-mark],
-  [data-hero-byline] {
-    grid-row: 4;
-  }
-}
-
-/* Phone: four columns, everything stacked at the left margin, a snippet's
- * space apart — the lists side by side, the place under them — and the
- * byline at the foot's left. The frame shows no mark. */
 @media (max-width: 767.98px) {
-  [data-hero-copy] {
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  }
-
-  [data-hero-copy]::before {
-    grid-row: 1 / 4;
-  }
-
-  [data-hero-statement] {
+  [data-hero-title] {
     grid-column: 1 / -1;
   }
 
-  [data-hero-list="specialized"] {
-    grid-column: 1 / span 2;
-  }
-
-  [data-hero-list="social"] {
-    grid-column: 3 / span 2;
-  }
-
-  [data-hero-place] {
-    grid-column: 1 / span 2;
+  [data-hero-lede] {
+    grid-column: 1 / -1;
     grid-row: 3;
+    align-self: start;
+    margin-top: calc(var(--space-hero-lede-drop) - var(--space-hero-title-foot) - var(--space-hero-lede-head));
   }
 
-  [data-hero-mark] {
+  [data-hero-lede-lines="wide"] {
     display: none;
   }
 
-  [data-hero-byline] {
-    grid-column: 1 / span 3;
-    grid-row: 5;
-    justify-self: start;
-    text-align: left;
+  [data-hero-lede-lines="narrow"] {
+    display: block;
   }
-}
 
-/* No scripting: the clock would hold its placeholder forever, a time that
- * is not the time. */
-@media (scripting: none) {
-  [data-hero-clock] {
+  [data-hero-contact] {
     display: none;
   }
 }

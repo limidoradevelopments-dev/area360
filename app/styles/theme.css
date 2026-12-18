@@ -1,71 +1,38 @@
 /* ─── Theme tokens ───
  *
  * Only what a utility needs. `inline` bakes the resolved value into the
- * generated utility, which means nothing references the VARIABLE itself at
- * runtime, and Tailwind v4 tree-shakes a theme variable no utility references.
- * Anything you want to read with var() from hand-written CSS or inline styles
- * must ALSO be declared in :root (tokens.css restates the two families). */
+ * utility, so the variable itself is not emitted at runtime: anything also
+ * read with var() is restated in tokens.css. */
 @theme inline {
-  /* Colours */
   --color-foreground: #000000;
-  /* THE DARK SYSTEM (2026-10-29, the user's Figma): the page's black — the
-   * preloader's and the scene's ground — and the one accent, a lamp's
-   * amber, for what is chosen. Everything on the black is white, told apart
-   * by opacity alone (tokens.css). */
-  --color-night: #111111;
+  /* The page's black and the one accent (tokens.css: the dark system). */
+  --color-night: #0A0A0A;
   --color-accent: #F2A500;
 
-  /* Typography — mapped to the variables next/font injects on <html>: the
-   * curtain's face, Cormorant Garamond (semibold, semibold italic; the
-   * titles' medium italic is tokens.css --font-title), and since
-   * 2026-10-29 the BODY's, Newsreader (regular). Rename a token when the
-   * family behind it changes; a utility named after a face it no longer
-   * renders is a class that lies. */
+  /* The faces next/font injects on <html> (layout.tsx) that a utility
+   * names; the voices name the rest (tokens.css). */
   --font-cormorant: var(--font-cormorant-garamond);
   --font-newsreader: var(--font-newsreader-text);
 }
 
-/* Grid & spacing — a SEPARATE, non-inline @theme block, on purpose.
+/* ─── THE SPACING SCALE (AGENTS.md, Scaling System §6) ───
  *
- * THE SPACING SCALE (2026-11-10, the user's system; AGENTS.md, Scaling
- * System §6). EVERY SPACE ON THE SITE IS ONE OF THESE FIFTEEN STEPS:
+ * Every space on the site is one of these fifteen steps:
  *
- *   MICRO, multiples of 4: icons, button padding, tight text grouping.
- *   MACRO, multiples of 8: structural layout, section gaps, the page's
- *   primary rhythm.
+ *   MICRO, multiples of 4: the hand and the letter (padding, a group's
+ *   gaps, the margin, the gutter). The reader's (rem): they hold.
+ *   MACRO, multiples of 8: the picture's structure (section gaps, the
+ *   page's rhythm). The air's (--print-space): they scale.
  *
- * A feature names its own token for a part (--space-<feature>-<part>) and
- * points it at a step; it never writes the number again.
+ * THE RHYTHM is the macro tier as it comes down on a phone, two steps
+ * (tokens.css): a structural space is a rhythm token. A feature names its
+ * own token for a part and points it at a step. Each step is also a
+ * utility.
  *
- * EACH TIER HAS ITS SCALE (tokens.css): MICRO IS THE READER'S (rem), sized
- * to the hand and the letter, which do not shrink with the screen; MACRO
- * IS THE AIR'S (--print-space), the structure of the picture, so it scales
- * with it, down to 0.72 (at 1152). Both read as their px on the artboard
- * (1600 wide, where the line is 16px: the user's 1920 frame at the scale
- * they approved).
- *
- * Each step is also a utility (the micro or macro name after any padding,
- * margin or gap prefix). STATIC so all fifteen are always emitted: read
- * through var() from a stylesheet or an inline style, a step the class
- * scanner never saw would otherwise resolve to nothing.
- *
- * THE RHYTHM (2026-11-10, the user: the phone must come down "with
- * rhythm"): the macro tier AS IT COMES DOWN ON A PHONE, two steps
- * (tokens.css). A structural space is a rhythm token, so it adapts by
- * itself; a macro token is the same step at every size (the print still
- * scales it).
- *
- * THE MARGIN AND THE GUTTER are steps too: every section's outer margin
- * (24, 16 on a phone: tokens.css --space-margin-step), never less than a
- * notch's safe area, and its column gutter (8 at every size: the scale's
- * next step from 4, the user, 2026-11-13; it went from 20 to 4 on
- * 2026-11-07). The promise's copy holds its line breaks whatever the
- * gutter (its measure is in its own ems). NOT INLINE, because the bands (tokens.css) override these. An
- * inline token is baked into the utility as a literal, so a later :root
- * override never reaches it — the padding silently stays at the desktop's
- * on a phone. Non-inline, the utility reads var() and the override lands.
- * Any theme token you intend to override in a media block belongs in this
- * block. */
+ * STATIC, so every step is emitted (a step read only through var() would
+ * otherwise resolve to nothing), and NOT INLINE, because the phone block
+ * overrides the rhythm, the margin and the gutter: an inline token is baked
+ * into its utility as a literal and the override never reaches it. */
 @theme static {
   --spacing-micro-4: 0.25rem;
   --spacing-micro-8: 0.5rem;
@@ -94,6 +61,8 @@
   --spacing-rhythm-160: var(--spacing-macro-160);
   --spacing-rhythm-256: var(--spacing-macro-256);
 
+  /* The page's margin (24; 16 on a phone), never less than a notch's safe
+   * area, and the column gutter (12; 8 on a phone). */
   --spacing-margin: max(var(--space-margin-step), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  --spacing-gutter: var(--spacing-micro-8);
+  --spacing-gutter: var(--space-gutter-step);
 }

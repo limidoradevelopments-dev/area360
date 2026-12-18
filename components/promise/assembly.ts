@@ -32,10 +32,12 @@ import { layCalligram, type CalligramIn, type PassageIn, type Slot } from "./cal
 import { buildAtlas, type GlyphAtlas } from "./glyphAtlas";
 import { linesOf, measureLetters, splitLetters, type LetterBox, type PassageLetters } from "./letters";
 import { MARK_AXIS, MARK_BODY, MARK_VIEW, markLines, roomAlong, type MarkPart } from "./markLines";
-import { approach } from "@/components/ui/easing";
+import { printPx } from "@/components/ui/scale";
+import { isSeen } from "@/components/ui/sight";
 
-import { ASSEMBLY, CALLIGRAM } from "./motion";
+import { ASSEMBLY, CALLIGRAM, FLIGHT } from "./motion";
 import { LETTERS_FRAG, LETTERS_VERT } from "./shaders/letters";
+import { clapAt, createFlight, POSE, releaseAt, THROW_FROM, THROW_SECONDS, type Flight } from "./wings";
 
 export interface AssemblyParts {
   readonly section: HTMLElement;
@@ -48,6 +50,9 @@ export interface AssemblyParts {
    *  for. */
   readonly mark: HTMLElement;
   readonly pin: HTMLElement;
+  /** The section that comes up over the held stage (the works): its top
+   *  is where the letters behind it are hidden. None, and nothing is. */
+  readonly next: HTMLElement | null;
 }
 
 export interface AssemblyOptions {
@@ -59,6 +64,9 @@ export interface AssemblyOptions {
  *  the passage above the forewings, right then left; the passage below the
  *  hindwings, then the antennae — the left first, so its last words,
  *  "bring it to life.", end on the right antenna's tip. */
+/* A letter's part, as the shader reads it (aAir.w: its paragraph + 4 × this). */
+const PART_CODE = { fore: 0, hind: 1, antenna: 2 } as const;
+
 const RUNS = {
   above: [
     { part: "fore", side: "right" },
@@ -72,7 +80,7 @@ const RUNS = {
   ],
 } as const;
 
-/* Floats a letter: aRest, aSlot, aUv, aCell, aAir, aBloom. */
+/* Floats a letter: aRest, aSlot, aUv, aCell, aAir, aBurst. */
 const STRIDE = 24;
 const ATTRIBUTES = STRIDE / 4;
 
@@ -121,6 +129,28 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
   let goneCount = 0;
   let airCount = 0;
 
+  /* THE FLIGHT, on its own clock (wings.ts): the scroll picks its gear,
+     the time between frames plays it. Laid straight to where the scroll
+     stands on its first frame (a page opened part-way down opens as it
+     was left), and moved on by the frames after. */
+  const flight = createFlight(options.calm);
+  let flightAt = Number.NaN;
+  /* THE WINGS' POSE, now and a shutter later: worked out once a frame,
+     into arrays made once. */
+  const pose = new Float32Array(POSE.size);
+  const ahead = new Float32Array(POSE.size);
+  /* THE SHAKE at the clap: when it began (ms), and whether the last frame
+     was past the clap — it plays only on the blast's way forward. */
+  let shakeAt = Number.NEGATIVE_INFINITY;
+  let pastClap: boolean | null = null;
+  let shakeX = 0;
+  let shakeY = 0;
+  /* The held stage's shake and its layer, as last written (only a change
+     is). */
+  let stageShaken = false;
+  let stageLayered = false;
+
+
   const program = makeProgram(gl);
   const vao = gl.createVertexArray();
   const buffer = gl.createBuffer();
@@ -141,44 +171,87 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
     }
     const e = engine;
     const scroll = window.scrollY - e.sectionTop;
-    followSpeed(scroll, now);
     entering();
-    updateSpans(e, scroll);
+    /* THE FLIGHT moved on by the time since the last frame (wings.ts caps
+       a long one: a frame after the loop has parked, or the tab was away,
+       is not a leap). */
+    const p = (scroll - e.pinStart) / e.height;
+    if (Number.isNaN(flightAt)) flight.settle(p);
+    else flight.step(p, (now - flightAt) / 1000, (e.worksTop - e.height - e.pinStart) / e.height);
+    flightAt = now;
+    updateSpans(e, scroll, flight.blast);
     showAir(goneCount > 0);
     if (goneCount === 0) {
       lastScroll = scroll;
       return;
     }
-    const moving = Math.abs(speed) > ASSEMBLY.speed.rest;
-    if (scroll !== lastScroll || airCount > 0 || moving || e.fresh) {
+    const flying = flight.moving;
+    const shaking = followShake(e, now);
+    if (scroll !== lastScroll || airCount > 0 || e.fresh || flying || shaking) {
       e.fresh = false;
       lastScroll = scroll;
-      render(e, scroll, now / 1000, held);
+      render(e, scroll, now / 1000, held, flight);
     }
-    /* A letter in the air flutters on the clock: drawn every frame while
-       any is (and the section is on the screen); and while the scroll's
-       speed dies away, the falling letters' streaks with it. Neither, and
-       the loop parks until the next scroll. */
-    if (airCount > 0 || moving) request();
+    layerStage(e, scroll);
+    /* A letter in the air moves on the clock: drawn every frame while any
+       is (and the section is on the screen); and while the wings beat, the
+       blast plays or the camera shakes. None of it, and the loop parks
+       until the next scroll — and the flight's clock with it. */
+    if (airCount > 0 || flying || shaking) request();
+    else flightAt = Number.NEGATIVE_INFINITY;
   }
 
-  /* THE SCROLL'S SPEED, px a second, followed (motion.ts ASSEMBLY.speed).
-     After a pause (the loop parked, the tab away) it starts again from
-     still: a jump made unseen is not a speed. */
-  let speed = 0;
-  let speedAt = Number.NaN;
-  let speedScroll = 0;
-  function followSpeed(scroll: number, now: number) {
-    const dt = (now - speedAt) / 1000;
-    if (!(dt > 0) || dt > 0.1) speed = 0;
-    else speed = approach(speed, (scroll - speedScroll) / dt, ASSEMBLY.speed.follow, dt);
-    speedAt = now;
-    speedScroll = scroll;
+  /* THE SHAKE (motion.ts FLIGHT.shake): begun as the blast plays forward
+     through the clap, dying on the clock; written into the canvas's
+     letters (a uniform) and onto the held stage in the same frame, so the
+     engraving and its letters jolt as one. Returns whether it is still
+     going. */
+  function followShake(e: Engine, now: number): boolean {
+    const past = flight.blast >= e.clap;
+    if (pastClap === false && past && !options.calm) shakeAt = now;
+    pastClap = past;
+    const { seconds, hz } = FLIGHT.shake;
+    const age = (now - shakeAt) / 1000;
+    const going = age >= 0 && age < seconds;
+    if (going) {
+      const fade = Math.exp(-age / (seconds / 4)) * (1 - age / seconds);
+      shakeX = e.shake * fade * Math.sin(Math.PI * 2 * hz[0] * age + 0.3);
+      shakeY = e.shake * fade * Math.sin(Math.PI * 2 * hz[1] * age + 1.1);
+    } else {
+      shakeX = 0;
+      shakeY = 0;
+    }
+    const held = parts.mark.parentElement;
+    if (held && (going || stageShaken)) {
+      if (going) held.style.translate = `${shakeX.toFixed(2)}px ${shakeY.toFixed(2)}px`;
+      else held.style.removeProperty("translate");
+      stageShaken = going;
+    }
+    return going;
+  }
+
+  /* THE HELD STAGE ON A LAYER OF ITS OWN while it may shake: from the
+     sheen (the moth landed and still, so the one raster it costs is never
+     seen) to its letting go. Without one, every frame of the shake painted
+     the engraving again — six SVG filters — 8 → 25 ms a frame at 1440 on
+     the AMD integrated GPU (measured, translate written every frame); with
+     one, 8.3. (The engraving was removed on 2026-11-29: the held block is
+     empty now, and the layer and the shake's translate cost next to
+     nothing.) */
+  function layerStage(e: Engine, scroll: number) {
+    const held = parts.mark.parentElement;
+    if (!held) return;
+    const layered = scroll >= e.pinStart + ASSEMBLY.sheen[0] * e.height && scroll < e.pinStart + e.pinLength;
+    if (layered === stageLayered) return;
+    stageLayered = layered;
+    if (layered) held.style.willChange = "translate";
+    else held.style.removeProperty("will-change");
   }
 
   /** Every letter's span shown or let go by the scroll; counts how many
-   *  are gone from their lines, and how many of those are in the air. */
-  function updateSpans(e: Engine, scroll: number) {
+   *  are gone from their lines, and how many of those are in the air
+   *  (`blast`: the blast's timeline, seconds). */
+  function updateSpans(e: Engine, scroll: number, blast: number) {
     let gone = 0;
     let inAir = 0;
     for (const passage of e.passages) {
@@ -186,9 +259,9 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
         const away = scroll > passage.leave[k] && !held[passage.paragraphIndex[k]];
         if (away) {
           gone += 1;
-          /* In the air between its line and the mark, and again in its
-             bloom: both flutter on the clock. */
-          if (scroll < passage.land[k] || (scroll > passage.bloom[k] && scroll < passage.bloom[k] + e.life)) inAir += 1;
+          /* In the air between its line and the mark, and again once
+             thrown: both move on the clock. */
+          if (scroll < passage.land[k] || (blast > passage.release[k] && blast < passage.release[k] + e.life)) inAir += 1;
         }
         if (away !== passage.gone[k]) {
           passage.gone[k] = away;
@@ -207,9 +280,15 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
     parts.air.style.visibility = shown ? "visible" : "hidden";
   }
 
-  function render(e: Engine, scroll: number, time: number, holding: readonly boolean[]) {
+  function render(e: Engine, scroll: number, time: number, holding: readonly boolean[], f: Flight) {
     const g = gl as WebGL2RenderingContext;
     const u = program.uniforms;
+    const H = e.height;
+    /* The wings now, and a shutter later, for their letters' streaks. */
+    const shutter = FLIGHT.burst.shutter;
+    f.pose(pose, 0, H);
+    f.pose(ahead, shutter, H);
+    const layer = Math.min(Math.max(scroll, e.layerFrom), e.layerTo);
     g.viewport(0, 0, canvas.width, canvas.height);
     g.clearColor(0, 0, 0, 0);
     g.clear(g.COLOR_BUFFER_BIT);
@@ -219,9 +298,9 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
     g.bindTexture(g.TEXTURE_2D, texture);
     g.uniform1i(u.uAtlas, 0);
     g.uniform1f(u.uScroll, scroll);
-    g.uniform1f(u.uLayer, Math.min(Math.max(scroll, e.layerFrom), e.layerTo));
+    g.uniform1f(u.uLayer, layer);
     g.uniform1f(u.uTime, time);
-    g.uniform2f(u.uView, e.width, e.height + e.below);
+    g.uniform2f(u.uView, e.width, e.height);
     g.uniform2f(u.uMark, e.markLeft, e.markTop);
     g.uniform1f(u.uPin, e.pinStart);
     g.uniform4f(u.uHeld, holding[0] ? 1 : 0, holding[1] ? 1 : 0, holding[2] ? 1 : 0, holding[3] ? 1 : 0);
@@ -232,20 +311,52 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
     g.uniform3f(u.uSheen, -0.3 + Math.min(Math.max(sheenAt, 0), 1) * 1.6, ASSEMBLY.sheenBand, sheenAt > 0 && sheenAt < 1 ? ASSEMBLY.sheenLift : 0);
     g.uniform2f(u.uMarkHalf, MARK_AXIS * e.markScale, (MARK_VIEW.width / 2) * e.markScale);
     g.uniform1f(u.uCalm, options.calm ? 1 : 0);
-    g.uniform1f(u.uSpeed, Math.abs(speed) > ASSEMBLY.speed.rest ? speed : 0);
-    const bloom = ASSEMBLY.bloom;
-    g.uniform4f(u.uOpen, bloom.opening * e.height, bloom.settling * e.height, bloom.drift, e.life);
-    g.uniform4f(u.uEmber, bloom.halfLife * e.height, bloom.catch, bloom.shutter, bloom.edge * e.height);
+    g.uniform1f(u.uBlast, f.blast);
+    g.uniform1f(u.uBlastRate, f.rate);
     g.uniform1f(u.uPinEnd, e.pinStart + e.pinLength);
+    g.uniform2f(u.uBody, MARK_AXIS * e.markScale, MARK_BODY * e.markScale);
+    g.uniform1i(u.uFlashIndex, e.count);
     const m = ASSEMBLY;
     g.uniform4f(u.uNear, m.near.grow, m.near.dim, 0, 0);
     g.uniform4f(u.uSwing, m.flutter.swing[0], m.flutter.swing[1], m.flutter.tilt, m.flutter.rise);
-    g.uniform4f(u.uFlap, m.flutter.perScreen, m.flutter.seconds[0], m.flutter.seconds[1], 0);
+    g.uniform4f(u.uFlutter, m.flutter.perScreen, m.flutter.seconds[0], m.flutter.seconds[1], 0);
     g.uniform4f(u.uTurn, m.flutter.turn, m.flutter.tip, m.flutter.yaw, m.swoop);
     g.uniform3f(u.uGlint, m.glint.at, m.glint.sharpness, m.glint.strength);
+
+    /* THE WINGS (wings.ts). */
+    const w = POSE.wings;
+    g.uniform4f(u.uWing, pose[w], pose[w + 1], pose[w + 2], pose[w + 3]);
+    g.uniform4f(u.uWingAhead, ahead[w], ahead[w + 1], ahead[w + 2], ahead[w + 3]);
+    g.uniform4f(u.uPose, pose[POSE.pitch], pose[POSE.bob], pose[POSE.lift], pose[POSE.charge]);
+    g.uniform4f(u.uPoseAhead, ahead[POSE.pitch], ahead[POSE.bob], 0, 0);
+    const { glint, shade } = FLIGHT.flap;
+    g.uniform4f(u.uWingLight, glint.at, glint.sharpness, glint.strength, shade);
+    g.uniform2f(u.uCharge, FLIGHT.draw.light, FLIGHT.draw.glow);
+    g.uniform2f(u.uShake, shakeX, shakeY);
+
+    /* THE THROW AND THE BURST, in seconds of the blast (the shader's
+       throwAngle is wings.ts's). */
+    const b = FLIGHT.burst;
+    g.uniform4f(u.uThrow, FLIGHT.draw.angle, FLIGHT.throw.up, THROW_FROM, THROW_SECONDS);
+    g.uniform2f(u.uThrowPose, -FLIGHT.draw.rise * H, FLIGHT.flap.lift);
+    g.uniform4f(u.uLens, b.focal * H, b.nearest, b.fadeNear, b.reach);
+    g.uniform4f(u.uBurst, b.settle, b.kickSettle, b.sink * H, b.life);
+    g.uniform4f(u.uToward, b.kick[0], b.kick[1], b.pace[0], b.pace[1]);
+    g.uniform4f(u.uStar, b.starKick[0], b.starKick[1], b.starPace[0], b.starPace[1]);
+    g.uniform4f(u.uStarLook, b.starSettle, b.starLife, b.flash, b.starGlow);
+    g.uniform2f(u.uTwinkle, b.twinkle[0], b.twinkle[1]);
+    g.uniform4f(u.uHeat, b.halfLife, b.ignite, b.glow, b.ember);
+    g.uniform4f(u.uTumble, b.spin, shutter, b.flare, 0);
+
+    /* THE WORKS over it, on the canvas: its top edge, solid; and the
+       flash. */
+    g.uniform4f(u.uWorks, e.worksTop - layer, FLIGHT.cover.edge, FLIGHT.cover.plane, FLIGHT.cover.soft);
+    g.uniform2f(u.uFlash, pose[POSE.flash], pose[POSE.flashRadius] * MARK_VIEW.width * e.markScale);
+
     g.enable(g.BLEND);
     g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-    g.drawArraysInstanced(g.TRIANGLES, 0, 6, e.count);
+    /* Every letter, and the flash. */
+    g.drawArraysInstanced(g.TRIANGLES, 0, 6, e.count + 1);
     g.bindVertexArray(null);
   }
 
@@ -284,12 +395,30 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
         pinStart: e.pinStart,
         pinLength: e.pinLength,
         letters: e.count,
+        /* The gears, px of the section's scroll; the clap, seconds into
+           the blast. */
+        wakes: e.pinStart + FLIGHT.gears.from * e.height,
+        quickens: e.pinStart + FLIGHT.gears.fast * e.height,
+        blasts: e.pinStart + FLIGHT.gears.blast * e.height,
+        clap: e.clap,
+        worksEnters: e.worksTop - e.height,
         scrollTo: (at: number) => {
           (document.scrollingElement ?? document.documentElement).scrollTop = e.sectionTop + at;
         },
+        /* Where the flight stands now. */
+        flight: () => ({ blast: flight.blast, moving: flight.moving }),
+        /* A frame drawn at once, at a scroll (px of the section's), a time
+           (s) and a moment of the blast (s): the frozen pane fires no
+           scroll and no frame. */
+        drawAt: (at: number, seconds: number, blast = 0) => {
+          updateSpans(e, at, blast);
+          showAir(goneCount > 0);
+          devFlight.seek((at - e.pinStart) / e.height, blast);
+          render(e, at, seconds, NONE_HELD, devFlight);
+        },
       };
     }
-    measuredSize = `${section.offsetWidth}x${section.offsetHeight}x${parts.air.clientHeight}`;
+    measuredSize = sizeOf();
     sizeCanvas(engine);
     sendLetters(engine);
     if (program.ready()) warm(engine);
@@ -303,10 +432,25 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
      first frame a line broke, ~50–100 ms of the page held (measured, a
      production build at 1440). Drawn now — every letter still on its
      line, so nothing is drawn but the call — while the section is still
-     well below the screen. */
+     well below the screen. AND THE FLIGHT'S PATHS, the beating wings and
+     the burst (streaked, read along their streaks), drawn once each before
+     it, so their first frames on the screen are not their first anywhere
+     (unwarmed, the beat's first frames held ~50–90 ms); the last draw
+     leaves the canvas empty, and the next frame draws what is due. */
   function warm(e: Engine) {
-    render(e, e.firstLeave - 1, 0, NONE_HELD);
+    const H = e.height;
+    const beating = e.pinStart + ((FLIGHT.gears.fast + FLIGHT.gears.blast) / 2) * H;
+    devFlight.seek((beating - e.pinStart) / H, 0);
+    render(e, beating, 0.4, NONE_HELD, devFlight);
+    devFlight.seek(FLIGHT.gears.blast, e.clap + 0.3);
+    render(e, beating, 0.4, NONE_HELD, devFlight);
+    devFlight.seek(0, 0);
+    render(e, e.firstLeave - 1, 0, NONE_HELD, devFlight);
   }
+
+  /* A flight for drawing a moment on demand: the warm-up's, and the
+     development handle's. */
+  const devFlight = createFlight(false);
 
   function scheduleBuild(ms: number) {
     window.clearTimeout(rebuildTimer);
@@ -316,7 +460,7 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
   function sizeCanvas(e: Engine) {
     const ratio = Math.min(window.devicePixelRatio || 1, ASSEMBLY.maxPixelRatio);
     const width = Math.max(1, Math.round(e.width * ratio));
-    const height = Math.max(1, Math.round((e.height + e.below) * ratio));
+    const height = Math.max(1, Math.round(e.height * ratio));
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
   }
@@ -344,8 +488,8 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
     } else request();
   };
   const near = new IntersectionObserver(
-    ([entry]) => {
-      visible = Boolean(entry?.isIntersecting);
+    (entries) => {
+      visible = isSeen(entries);
       if (visible) request();
       else {
         cancelAnimationFrame(frame);
@@ -356,8 +500,9 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
   );
   /* Laid again when the section or the screen changes size (not on the
      first word, which is the size it was measured at). */
+  const sizeOf = () => `${section.offsetWidth}x${section.offsetHeight}x${parts.air.clientHeight}x${parts.next?.offsetTop ?? 0}`;
   const resize = new ResizeObserver(() => {
-    const size = `${section.offsetWidth}x${section.offsetHeight}x${parts.air.clientHeight}`;
+    const size = sizeOf();
     if (size === measuredSize) return;
     measuredSize = size;
     if (engine) scheduleBuild(150);
@@ -405,6 +550,9 @@ export function startAssembly(parts: AssemblyParts, options: AssemblyOptions): (
       passage.restore();
     }
     parts.air.style.removeProperty("visibility");
+    const heldBlock = parts.mark.parentElement;
+    heldBlock?.style.removeProperty("translate");
+    heldBlock?.style.removeProperty("will-change");
     if (process.env.NODE_ENV !== "production") delete handle().__kaviPromise;
     program.dispose();
     gl.deleteVertexArray(vao);
@@ -430,7 +578,6 @@ interface Measured {
   readonly sectionTop: number;
   readonly width: number;
   readonly height: number;
-  readonly below: number;
   /** The air layer's left within the section, and where its top can be. */
   readonly layerLeft: number;
   readonly layerFrom: number;
@@ -440,6 +587,10 @@ interface Measured {
   readonly markWidth: number;
   readonly pinStart: number;
   readonly pinLength: number;
+  /** The next section's top, section px (far below where there is none). */
+  readonly worksTop: number;
+  /** The shake's reach, px (a share of the print). */
+  readonly shake: number;
 }
 
 function measure(parts: AssemblyParts, letters: { above: PassageLetters; below: PassageLetters }): Measured | null {
@@ -473,9 +624,6 @@ function measure(parts: AssemblyParts, letters: { above: PassageLetters; below: 
     sectionTop: sectionRect.top + window.scrollY,
     width: air.clientWidth,
     height,
-    /* The canvas overflows the layer's foot (promise.css): the layer's own
-       box, and so when it is let go, are as they were. */
-    below: Math.max(0, parts.canvas.clientHeight - height),
     layerLeft: airRect.left - sectionRect.left,
     layerFrom,
     layerTo: section.offsetHeight - padBottom - height,
@@ -484,6 +632,8 @@ function measure(parts: AssemblyParts, letters: { above: PassageLetters; below: 
     markWidth: markRect.width,
     pinStart: stage.offsetTop + (Number.parseFloat(getComputedStyle(stage).paddingTop) || 0) - heldTop,
     pinLength: pin.offsetHeight,
+    worksTop: parts.next ? parts.next.getBoundingClientRect().top - sectionRect.top : Number.MAX_SAFE_INTEGER / 4,
+    shake: FLIGHT.shake.print * printPx(),
   };
 }
 
@@ -495,8 +645,9 @@ interface PassageState {
    *  section's scroll. */
   readonly leave: Float64Array;
   readonly land: Float64Array;
-  /** When each lets go of the mark again (the bloom), px of scroll. */
-  readonly bloom: Float64Array;
+  /** When each lets go of the mark again (the throw), seconds into the
+   *  blast. */
+  readonly release: Float64Array;
   /** Each letter's paragraph, counted through both passages. */
   readonly paragraphIndex: readonly number[];
   /** Whether each is gone from its line now (its span transparent). */
@@ -510,9 +661,6 @@ interface Engine {
   readonly sectionTop: number;
   readonly width: number;
   readonly height: number;
-  /** How far the canvas reaches below the air layer's foot, px: into the
-   *  works, where the bloom's letters go out of focus and out. */
-  readonly below: number;
   readonly layerFrom: number;
   readonly layerTo: number;
   readonly markLeft: number;
@@ -520,8 +668,13 @@ interface Engine {
   readonly markScale: number;
   readonly pinStart: number;
   readonly pinLength: number;
-  /** How long a letter lives in its bloom, px of scroll. */
+  /** How long a letter lives once thrown, seconds. */
   readonly life: number;
+  /** The clap: the wings passing flat in the throw, seconds into the
+   *  blast. */
+  readonly clap: number;
+  readonly worksTop: number;
+  readonly shake: number;
   /** The first letter to leave and the last to land, px of scroll. */
   readonly firstLeave: number;
   readonly lastLand: number;
@@ -555,9 +708,9 @@ function assemble(m: Measured, atlas: GlyphAtlas): Engine {
     room: rooms,
   });
 
-  /* THE BODY, the bloom's middle: on the axis, between the forewings'
+  /* THE BODY, the throw's middle: on the axis, between the forewings'
      roots and the hindwings' tops; and the farthest any letter lies from
-     it, so the wave takes the same time on every screen. */
+     it, so the release takes the same time on every screen. */
   const bodyX = MARK_AXIS * markScale;
   const bodyY = MARK_BODY * markScale;
   let farthest = 1;
@@ -566,7 +719,8 @@ function assemble(m: Measured, atlas: GlyphAtlas): Engine {
   }
 
   const count = m.letters.above.spans.length + m.letters.below.spans.length;
-  const data = new Float32Array(count * STRIDE);
+  /* One more instance than letters: the flash (all zeros here). */
+  const data = new Float32Array((count + 1) * STRIDE);
   const screen = m.height;
   const markW = MARK_VIEW.width * markScale;
   const markH = MARK_VIEW.height * markScale;
@@ -591,7 +745,7 @@ function assemble(m: Measured, atlas: GlyphAtlas): Engine {
     });
     const leave = new Float64Array(boxes.length);
     const land = new Float64Array(boxes.length);
-    const bloom = new Float64Array(boxes.length);
+    const release = new Float64Array(boxes.length);
     boxes.forEach((box, k) => {
       const char = passage.chars[k];
       const glyph = atlas.glyphs.get(char);
@@ -643,35 +797,37 @@ function assemble(m: Measured, atlas: GlyphAtlas): Engine {
       data[o + 16] = cloudX;
       data[o + 17] = cloudY;
       data[o + 18] = nearness;
-      data[o + 19] = paragraphBase + passage.paragraph[k];
-      /* aBloom: when it lets go again — from the body outward, by its
-         distance from it, give or take its own jitter, never before it has
-         landed — how far it opens (out from the body by a share of that
-         distance and a push of its own, and across by its own share), and
-         its depth in the opening shell, from away (-1) to toward (1). */
-      const b = ASSEMBLY.bloom;
+      data[o + 19] = paragraphBase + passage.paragraph[k] + 4 * PART_CODE[runs[slot.run].part];
+      /* aBurst: when it lets go, seconds into the blast — from the body
+         outward as the throw passes it, by its distance from the body,
+         give or take its own jitter — how far it is thrown in the plane (out from the body by a share of that distance and a push of
+         its own, and across by its own share), and its depth: toward the
+         eye (0 to 1) for most, away (0 to -1) for the rest, the share its
+         strength. */
+      const b = FLIGHT.burst;
       const dx = slot.x - bodyX;
       const dy = slot.y - bodyY;
       const reach = Math.hypot(dx, dy);
-      const [w0, w1] = b.wave;
-      const jitter = (seeded(index * 5 + 3) * 2 - 1) * b.jitter;
-      const releases = Math.max(m.pinStart + screen * (w0 + (w1 - w0) * (reach / farthest) + jitter), lands + 0.05 * screen);
+      const jitter = (seeded(index * 5 + 3) * 2 - 1) * FLIGHT.jitter;
+      const releases = releaseAt(reach / farthest) + jitter;
       const outX = reach > 1e-3 ? dx / reach : 0;
       const outY = reach > 1e-3 ? dy / reach : 1;
       const push = b.open * reach + b.push * screen;
       const sideways = (seeded(index * 7 + 5) * 2 - 1) * b.across * push;
-      bloom[k] = releases;
+      const toward = seeded(index * 11 + 9);
+      release[k] = releases;
       data[o + 20] = releases;
       data[o + 21] = outX * push - outY * sideways;
       data[o + 22] = outY * push + outX * sideways;
-      data[o + 23] = seeded(index * 11 + 9) * 2 - 1;
+      data[o + 23] =
+        toward < b.toward ? 0.02 + (0.98 * toward) / b.toward : -(0.02 + (0.98 * (toward - b.toward)) / (1 - b.toward));
       index += 1;
     });
     passages.push({
       letters: passage,
       leave,
       land,
-      bloom,
+      release,
       paragraphIndex: passage.paragraph.map((p) => paragraphBase + p),
       gone: new Array(boxes.length).fill(false),
     });
@@ -685,7 +841,6 @@ function assemble(m: Measured, atlas: GlyphAtlas): Engine {
     sectionTop: m.sectionTop,
     width: m.width,
     height: m.height,
-    below: m.below,
     layerFrom: m.layerFrom,
     layerTo: m.layerTo,
     markLeft: m.markLeft,
@@ -693,7 +848,10 @@ function assemble(m: Measured, atlas: GlyphAtlas): Engine {
     markScale,
     pinStart: m.pinStart,
     pinLength: m.pinLength,
-    life: ASSEMBLY.bloom.life * m.height,
+    life: FLIGHT.burst.life,
+    clap: clapAt(),
+    worksTop: m.worksTop,
+    shake: m.shake,
     firstLeave,
     lastLand,
     fresh: true,
@@ -721,16 +879,36 @@ const UNIFORMS = [
   "uScreen",
   "uSheen",
   "uMarkHalf",
+  "uBody",
   "uCalm",
+  "uBlast",
+  "uPinEnd",
+  "uFlashIndex",
   "uNear",
   "uSwing",
-  "uFlap",
+  "uFlutter",
   "uTurn",
   "uGlint",
-  "uSpeed",
-  "uOpen",
-  "uEmber",
-  "uPinEnd",
+  "uWing",
+  "uWingAhead",
+  "uPose",
+  "uPoseAhead",
+  "uWingLight",
+  "uCharge",
+  "uShake",
+  "uThrow",
+  "uThrowPose",
+  "uLens",
+  "uBurst",
+  "uToward",
+  "uStar",
+  "uStarLook",
+  "uTwinkle",
+  "uHeat",
+  "uTumble",
+  "uWorks",
+  "uFlash",
+  "uBlastRate",
   "uAtlas",
 ] as const;
 

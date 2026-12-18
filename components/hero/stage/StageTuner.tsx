@@ -24,8 +24,8 @@ export default function StageTuner({ engine }: { engine: StageEngine }) {
   const values = useControls(
     {
       "Camera · stage/motion": folder({
-        swayX: { value: d.swayX, min: 0, max: 0.35, step: 0.005, label: "lean x m (photo ≤ 0.12)" },
-        swayY: { value: d.swayY, min: 0, max: 0.15, step: 0.005, label: "lean y m (photo ≤ 0.06)" },
+        swayX: { value: d.swayX, min: 0, max: 0.9, step: 0.01, label: "walk round stone m (edge holds ≤ 0.43)" },
+        swayY: { value: d.swayY, min: 0, max: 0.6, step: 0.01, label: "rise up m (down ×0.4)" },
         swayRate: { value: d.swayRate, min: 1, max: 12, step: 0.1, label: "spring ω" },
         followMix: { value: d.followMix, min: 0, max: 1, step: 0.05, label: "toward your damp (1 = it)" },
       }),
@@ -84,9 +84,11 @@ export default function StageTuner({ engine }: { engine: StageEngine }) {
         paperWhite: { value: d.paperWhite, min: 0.6, max: 1, step: 0.005, label: "paper white" },
         paperGamma: { value: d.paperGamma, min: 0.8, max: 1.8, step: 0.01, label: "paper gamma" },
         regrade: { value: d.regrade, min: 0, max: 1, step: 0.01, label: "user's regrade" },
+        evening: { value: d.evening, min: 0, max: 1.5, step: 0.01, label: "evening" },
         diffusion: { value: d.diffusion, min: 0, max: 0.3, step: 0.005 },
         halation: { value: d.halation, min: 0, max: 0.6, step: 0.01, label: "halation (photo)" },
         stoneWrap: { value: d.stoneWrap, min: 0, max: 3, step: 0.05, label: "air over stone ×" },
+        stoneEase: { value: d.stoneEase, min: 0, max: 3, step: 0.05, label: "stone worn ×" },
         softBlack: { value: d.softBlack, min: 0, max: 0.2, step: 0.005, label: "soft blacks" },
         clarity: { value: d.clarity, min: 0, max: 0.6, step: 0.01, label: "clarity" },
         spread: { value: d.spread, min: 0, max: 0.95, step: 0.01, label: "glow reach" },

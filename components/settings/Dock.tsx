@@ -5,11 +5,9 @@ import { useGSAP } from "@gsap/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { RefObject } from "react";
 
-import { cx } from "@/components/ui/cx";
 import { renderQuality, useRenderQuality, type QualityChoice } from "@/components/ui/renderQuality";
 import { usePrefersReducedMotion } from "@/components/ui/usePrefersReducedMotion";
 
-import { SettingsGlyph } from "./DockMarks";
 import QualityOptions from "./QualityOptions";
 import SoundToggle from "./SoundToggle";
 import { SETTINGS_BUTTON } from "./content";
@@ -21,25 +19,22 @@ gsap.registerPlugin(useGSAP);
 /**
  * ─── Dock ───
  *
- * The dock itself (SettingsDock is the light shell that decides when it
- * is there): mounted only while the scene is live, so every mount is the
- * dock's entrance and every unmount leaves nothing open behind it.
- *
- * ITS OWN CHUNK: GSAP and Framer Motion are this file's alone on the
- * first screen, and the dock is never seen before the scene's opening
- * shot — so neither is in the page's first script, which the engine's own
- * import waits behind (SettingsDock).
+ * The dock itself, at the foot of the hero's frame on the foot's baseline
+ * (settings.css): the sound at column 9, the settings at the right margin
+ * with their panel above.
+ * SettingsDock is the light shell that decides when it is there: mounted
+ * only while the scene is live, so every mount is the dock's entrance and
+ * every unmount leaves nothing open behind it. ITS OWN CHUNK: GSAP and
+ * Framer Motion are this file's alone, out of the first screen's script.
  *
  * A DISCLOSURE, not a modal: the button says whether its panel is open and
  * which it controls; Escape or a press anywhere else closes it, focus back
  * on the button; the panel is inert while closed.
  *
- * A CHOICE RELOADS THE PAGE (2026-10-29, the user: "so they notice
- * something happen"; motion.ts RELOAD): the cross travels to it, the page
- * goes to the night and reloads, and the scene comes up at its new
- * quality. Only when the choice is kept on this device — where storage is
- * refused the reload would lose it, so there the scene takes it live
- * instead, as it always can.
+ * A CHOICE RELOADS THE PAGE (motion.ts RELOAD): the cross travels to it,
+ * the page goes to the night and reloads at the new quality — only when
+ * the choice is kept on this device; where storage is refused the scene
+ * takes it live instead.
  */
 export interface DockProps extends SettingsDockProps {
   /** When the scene went live (performance.now(), ms), or null if it is
@@ -59,9 +54,9 @@ export default function Dock({ className, respectReducedMotion = false, liveSinc
   const id = useId();
   const panelId = `${id}-panel`;
 
-  /* The button's one entrance, with its wave, on its cue after the scene
-     went live — less however long this chunk took to arrive, so a slow
-     network makes it no later in the choreography. */
+  /* The dock's one entrance, on its cue after the scene went live — less
+     however long this chunk took to arrive, so a slow network makes it no
+     later in the choreography. */
   useGSAP(
     () => {
       const m = DOCK_MOTION;
@@ -102,7 +97,7 @@ export default function Dock({ className, respectReducedMotion = false, liveSinc
           scale: 1,
           filter: "blur(0px)",
           duration: reduced ? DOCK_REDUCED.seconds : o.seconds,
-          ease: DOCK_MOTION.ease,
+          ease: o.ease,
           overwrite: true,
           clearProps: "filter",
         };
@@ -170,23 +165,23 @@ export default function Dock({ className, respectReducedMotion = false, liveSinc
   useEffect(() => () => window.clearTimeout(leaving.current), []);
 
   return (
-    <div ref={scope} data-settings-dock className={cx("fixed z-50 flex flex-col items-end", className)}>
-      <div id={panelId} data-settings-panel inert={!open}>
-        <QualityOptions name={`${id}-quality`} choice={choice} level={level} onChoose={choose} />
-      </div>
-      <div data-settings-launcher className="flex items-center">
+    <div ref={scope} data-settings-dock className={className}>
+      <div data-settings-launcher data-settings-place="sound">
         <SoundToggle reduced={reduced} />
+      </div>
+      <div data-settings-launcher data-settings-place="settings">
+        <div id={panelId} data-settings-panel inert={!open}>
+          <QualityOptions name={`${id}-quality`} choice={choice} level={level} onChoose={choose} />
+        </div>
         <button
           ref={button}
           type="button"
           data-settings-button
-          aria-label={open ? SETTINGS_BUTTON.close : SETTINGS_BUTTON.open}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((was) => !was)}
-          className="grid cursor-pointer place-items-center"
         >
-          <SettingsGlyph />
+          {SETTINGS_BUTTON.label}
         </button>
       </div>
       <div ref={veil} data-settings-veil aria-hidden />

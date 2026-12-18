@@ -28,7 +28,11 @@ export interface SplitLines {
 
 export function splitLines(paragraph: HTMLElement): SplitLines {
   const own = Array.from(paragraph.childNodes);
-  const words = (paragraph.textContent ?? "").split(/\s+/).filter(Boolean);
+  /* Split only where the browser may break: JS's \s is also the NO-BREAK
+     SPACE, and split there a figure and its unit ("201 ms", works/content)
+     parted at a line's end while the lines rose and came together once they
+     were given back — the paragraph's lines jumping as it landed. */
+  const words = (paragraph.textContent ?? "").split(/[ \t\n\r\f]+/).filter(Boolean);
 
   /* Each word in a span of its own, the spaces between as they were: the
      same wrapping as the text, and a box per word to read its line from. */

@@ -1,8 +1,8 @@
 /**
  * ─── Easing primitives ───
  *
- * Two things the rest of the system needs and neither GSAP nor CSS provides in
- * a usable form.
+ * What the rest of the system needs and neither GSAP nor CSS provides in
+ * a usable form: a cubic-bezier that can be called, and the followers.
  *
  *
  * A CUBIC-BEZIER THAT CAN BE CALLED
@@ -118,4 +118,33 @@ export function approach(
   deltaSeconds: number,
 ): number {
   return current + (target - current) * (1 - Math.exp(-rate * deltaSeconds));
+}
+
+/** A value and its speed, for `follow`. */
+export interface Follower {
+  value: number;
+  speed: number;
+}
+
+/**
+ * A critically damped spring toward `target`, stepped in its closed form:
+ * exact at any frame length (the target held through the frame), never
+ * overshooting from rest.
+ *
+ * WHERE `approach` IS NOT ENOUGH: an exponential approach's speed jumps the
+ * instant its target starts to move (its response to a step is fastest at
+ * once) — no step in place, but a step in speed, which a picture scrubbed
+ * by the scroll shows as a jolt each time a wheel starts or a finger lands.
+ * A spring keeps its speed between frames, so it gathers and lands: C¹
+ * (as a game camera's critically damped smoothing is, for that reason).
+ *
+ * `omega` in rad/s. Following a steady ramp it trails by 2 / omega s, so
+ * `2 × rate` stands behind as far as `approach` at `rate` does.
+ */
+export function follow(state: Follower, target: number, omega: number, deltaSeconds: number): void {
+  const gap = state.value - target;
+  const lead = (state.speed + omega * gap) * deltaSeconds;
+  const decay = Math.exp(-omega * deltaSeconds);
+  state.value = target + (gap + lead) * decay;
+  state.speed = (state.speed - omega * lead) * decay;
 }

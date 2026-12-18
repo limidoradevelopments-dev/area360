@@ -5,12 +5,10 @@ import type { QualityChoice, QualityLevel } from "@/components/ui/renderQuality"
  */
 
 export const SETTINGS_BUTTON = {
-  open: "Open settings",
-  close: "Close settings",
+  label: "Settings",
 } as const;
 
-/* The sound toggle's name; whether it is on, the button itself says
-   (pressed or not). */
+/* Whether the sound is on, the button itself says (pressed or not). */
 export const SOUND_BUTTON = {
   label: "Sound",
 } as const;

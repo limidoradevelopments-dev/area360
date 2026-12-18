@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cx } from "@/components/ui/cx";
 import { approach, clamp01, cubicBezier } from "@/components/ui/easing";
 import { loadProgress } from "@/components/ui/loadProgress";
+import { arrivedByRoute } from "@/components/ui/turning";
 import { REVEAL_EASE_CSS, WIPE_EASE_CSS } from "@/components/ui/motion";
 import { printPx } from "@/components/ui/scale";
 import { useStageReveal } from "@/components/ui/StageReveal";
@@ -14,6 +15,7 @@ import PreloaderMark from "./PreloaderMark";
 import PreloaderWords from "./PreloaderWords";
 import { PRELOADER_SLOTS, formatCount } from "./content";
 import { COUNT, ENTRANCE, EXIT, PACE, REDUCED, RHYTHM } from "./motion";
+import { holdTop, openingTarget } from "./opening";
 import { Surfacing, readPlaces, surfaceSeconds } from "./surfacing";
 
 /**
@@ -22,7 +24,7 @@ import { Surfacing, readPlaces, surfaceSeconds } from "./surfacing";
  * The curtain in front of the page while the hero's scene loads, built on
  * the user's frame (2026-10-23): a hairline axis, the half mark to its
  * left, the words to its right, the count at the top — Cormorant Garamond,
- * #585858 on #111111. The words surface and sink like reflections on still
+ * #585858 on #0A0A0A. The words surface and sink like reflections on still
  * water, on Far Cry 3's own rhythm (motion.ts, THE IDEA; surfacing.ts).
  *
  * THE COUNT IS REAL. The hero reports its scene's progress (its shores'
@@ -35,7 +37,19 @@ import { Surfacing, readPlaces, surfaceSeconds } from "./surfacing";
  * THE HAND-OFF. Everything leaves into the axis, the axis closes to its
  * centre, and as it begins to close the page is told the curtain is lifting
  * (StageReveal): the scene, held ready until then, starts its arrival and
- * comes up out of the same #111111 as this ground fades over it.
+ * comes up out of the same #0A0A0A as this ground fades over it.
+ *
+ * IT STANDS ON EVERY LOAD, OVER THE PAGE'S TOP (opening.ts): a reload, or a
+ * link to a section, never opens the page part-way down under it (where
+ * the scene, unseen, would never load); a link's section is where it
+ * lifts onto.
+ *
+ * A LOAD, NOT A PAGE TURN (ui/turning.ts, 2026-12-17): the page that came
+ * back from another without a reload is not loaded — the site is already
+ * open — so the curtain does not stand: it is drawn already gone, and the
+ * page is told at once. The scene then comes up out of the night on its own
+ * opening shot as soon as it is ready (its programs, made once on this
+ * device, come from the browser's cache), under the turn's veil lifting.
  *
  * EVERYTHING MOVES ON THE COMPOSITOR (motion.ts): Web Animations on
  * transform and opacity, laid once. The main thread only writes the count,
@@ -58,19 +72,42 @@ const groundEase = `cubic-bezier(${EXIT.ground.ease.join(", ")})`;
 export default function Preloader({ className, respectReducedMotion = false }: PreloaderProps) {
   const scope = useRef<HTMLDivElement>(null);
   const { reveal } = useStageReveal();
+  /* Read once, as it is first drawn (false on the server, and on a load
+     as it hydrates: the document's first page is not on the screen yet). */
+  const [turned] = useState(() => typeof window !== "undefined" && arrivedByRoute());
 
   useEffect(() => {
     const root = scope.current;
     if (!root) return;
+    if (turned) {
+      reveal();
+      return;
+    }
     const done = () => root.setAttribute("data-preloader-done", "");
+    /* The section a link named, which the curtain lifts onto (opening.ts). */
+    const onto = openingTarget();
+    const arrive = () => onto?.scrollIntoView({ block: "start", behavior: "instant" });
 
     /* Frame captures and frozen-clock harnesses ask for the page with no
        curtain (its frames would never tick). */
     if (new URLSearchParams(window.location.search).has("nopreload")) {
       done();
+      arrive();
       reveal();
       return;
     }
+
+    /* THE PAGE STANDS AT ITS TOP WHILE THE CURTAIN DOES (opening.ts): the
+       scene the curtain waits on measures itself only where it is seen.
+       As the curtain lifts, the page goes to the section a link named —
+       under the ground, which is still whole then (EXIT) — and the page is
+       told. */
+    const release = holdTop();
+    const lift = () => {
+      release();
+      arrive();
+      reveal();
+    };
 
     /* Read once: a preference that flips mid-curtain must not restart it. */
     const calm = respectReducedMotion && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -140,7 +177,7 @@ export default function Preloader({ className, respectReducedMotion = false }: P
         const out = [{ opacity: 1 }, { opacity: 0 }];
         for (const el of [figure, mark, axis]) move(el, out, REDUCED.fadeSeconds, 0, "linear");
         move(root, out, REDUCED.fadeSeconds, REDUCED.fadeSeconds, "linear");
-        later(REDUCED.fadeSeconds, reveal);
+        later(REDUCED.fadeSeconds, lift);
         later(2 * REDUCED.fadeSeconds, finish);
         return;
       }
@@ -148,7 +185,7 @@ export default function Preloader({ className, respectReducedMotion = false }: P
       move(mark, [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], EXIT.mark.seconds, EXIT.mark.at, WIPE_EASE_CSS);
       move(axis, [{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }], EXIT.axis.seconds, EXIT.axis.at, WIPE_EASE_CSS);
       move(root, [{ opacity: 1 }, { opacity: 0 }], EXIT.ground.seconds, EXIT.ground.at, groundEase);
-      later(EXIT.revealAt, reveal);
+      later(EXIT.revealAt, lift);
       later(EXIT.ground.at + EXIT.ground.seconds, finish);
     };
 
@@ -197,19 +234,20 @@ export default function Preloader({ className, respectReducedMotion = false }: P
     ticking = window.setTimeout(tick, 1000 / COUNT.hz);
 
     return () => {
+      release();
       window.clearTimeout(ticking);
       for (const id of timers) window.clearTimeout(id);
       for (const a of own) a.cancel();
       surfacing.dispose();
     };
-  }, [respectReducedMotion, reveal]);
+  }, [respectReducedMotion, reveal, turned]);
 
   /* KEPT OUT OF SEARCH SNIPPETS (data-nosnippet, Google's own attribute):
      its words are the curtain's drawing — every word stacked many times
      over — not the page's text, and a crawler reads the document before
      the curtain has lifted. */
   return (
-    <div ref={scope} data-preloader data-nosnippet className={cx(className)}>
+    <div ref={scope} data-preloader data-preloader-done={turned ? "" : undefined} data-nosnippet className={cx(className)}>
       <PreloaderCount />
       <div data-preloader-anchor aria-hidden="true">
         <span data-preloader-axis />

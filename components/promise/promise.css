@@ -2,8 +2,10 @@
  *
  * The section after the hero (the user's 1920 frame, its grid overlay and
  * their 390 phone frame, 2026-10-30): two passages of copy on the page's
- * black, one above the space the mark will take and one below it, every
- * paragraph between two rows of amber dots.
+ * black, one above the space the mark will take and one below it. (Every
+ * paragraph stood between two rows of amber dots, and the mark between
+ * two rows marking its corners, until 2026-11-28: the user, "remove all
+ * the yellow dotted things around the promise paragraphs and the logo".)
  *
  * READ OFF THE FRAMES, every size the frame's px ÷ 16 (AGENTS.md):
  *
@@ -11,13 +13,10 @@
  *   on two columns: 7–8, and 2–3 on a phone (the grid overlay). It wraps,
  *   it is not authored line by line; its measure is the frame's, held in
  *   its own ems (THE MEASURE, below), so it breaks as the user's frame
- *   does at every width, its end dots where the copy ends.
+ *   does at every width.
  *
- *   THE DOTS. Dots, 16px, a paragraph, 16px, dots (the user's rule): a
- *   row of dots above and below every paragraph, one row shared between
- *   two. A row marks four lines of the grid: the two margins, a pair of
- *   dots each, and the block's two edges, one dot each, at every size.
- *   Every pair stands inward from its line.
+ *   THE PARAGRAPHS a rhythm step apart (32px: the 34 the dots and their
+ *   beats took between two paragraphs, on the nearest step).
  *
  *   THE COPY. The hero's copy's voice exactly (tokens.css: the copy):
  *   Newsreader 15px on a 20px line, −1%, the soft white; 12 on 16 on a
@@ -27,19 +26,18 @@
  *   stars — the user's one four-pointed star (37 × 55) at its own size,
  *   and again at 0.3 (upper right), 0.125 (below) and 0.156 (left) —
  *   placed as the frame places them, read off it to ~1px, the cluster
- *   (55 × 55) centred on the block. Each glows. 128px from the dots above
- *   to the cluster and from the cluster to the dots below (the user's).
+ *   (55 × 55) centred on the block. Each glows. 128px from the passage
+ *   above to the cluster and from the cluster to the passage below.
  *
  *   THE STAGE. After the passage below (the user's order, 2026-10-31), the
  *   mark engraved in the black (their stage drawing, 2026-11-02: 749 × 560
- *   at 1920), centred, 80px clear of the dots above it (48 on a phone, the
- *   whole width there), between two rows of dots that mark its four
- *   corners at the grid's outer edges — then held at the screen's middle
- *   while the passages' letters land on it, and fall from it as the next
- *   section rises over it (THE AIR, below; assembly.ts).
+ *   at 1920), centred, 80px clear of the passage above it (48 on a phone,
+ *   the whole width there) — then held at the screen's middle
+ *   while the passages' letters land on it, beat its wings and are thrown
+ *   from it, as the next section rises over it (THE AIR, below;
+ *   assembly.ts).
  *
- *   THE EDGES. The first row of dots 16px under the section's top, as both
- *   frames place it.
+ *   THE EDGES. The first paragraph 16px under the section's top.
  *
  * THE PICTURE IS THE PRINT, THE COPY THE READER (tokens.css): the stars,
  * the mark and the structure scale with the screen; the words hold. One
@@ -47,12 +45,11 @@
 :root {
   --promise-unit: var(--print);
 
-  /* ── The beat ── a row of dots to the paragraph beside it, either way,
-   * and the section's edge to its first and last row. */
+  /* ── The beat ── the section's edge to its first and last row. */
   --space-promise-beat: var(--spacing-micro-16);
 
   /* ── The block ── the grid lines the copy stands between (lines, not
-   * columns: 7 to 9 is columns 7 and 8). Its corner dots stand on them. */
+   * columns: 7 to 9 is columns 7 and 8). */
   --grid-promise-block-start: 7;
   --grid-promise-block-end: 9;
   /* THE MEASURE: THE FRAME'S, IN THE COPY'S OWN EMS. The page is one
@@ -70,8 +67,13 @@
    * AND ITS LETTERS AT ONE OPTICAL SIZE, the copy voice's (tokens.css
    * --font-copy-variation): Newsreader draws a smaller size wider, so at
    * 15px the same ems held a word less a line than at 1920's 18 (measured
-   * 2026-11-13: 1280 to 1728 broke one way, 1920 and 2560 the frame's). */
-  --size-promise-measure-ems: 15.7;
+   * 2026-11-13: 1280 to 1728 broke one way, 1920 and 2560 the frame's).
+   *
+   * AT THE BODY'S 350, UNTRACKED (2026-12-17: the lighter cut set
+   * narrower, then the copy's −1% opened to 0, wider): the frame's breaks
+   * hold from 15.7 to 16.04 ems at 1920, so the middle (15.7 was the
+   * window's middle at 400 and −1%). */
+  --size-promise-measure-ems: 15.87;
   --size-promise-measure-end: calc(100% - var(--text-promise) * var(--size-promise-measure-ems));
 
   /* ── The copy ── the site's reading voice, as the hero's. */
@@ -80,25 +82,8 @@
   --tracking-promise: var(--tracking-copy);
   --color-promise-text: var(--color-copy);
 
-  /* ── The dots ──
-   * DATUMS, LIKE THE HAIRLINE: they never scale (a 2.6px dot at a 1920
-   * window is drawn soft). 2px, a pair's dots the scale's 4px apart; the
-   * accent at the drawn cross's own 80% (settings.css), the frame's amber. */
-  --size-promise-dot: 2px;
-  --space-promise-dot-pitch: calc(var(--size-promise-dot) + var(--space-datum));
-  /* centre to centre */
-  --color-promise-dot: color-mix(in srgb, var(--color-accent) 80%, transparent);
-  /* A dot's twin, one pitch inward: to the right of a line on the left, to
-   * the left of a line on the right. A pair is a dot and its twin. */
-  --shadow-promise-twin-after: var(--space-promise-dot-pitch) 0 0 var(--color-promise-dot);
-  --shadow-promise-twin-before: calc(var(--space-promise-dot-pitch) * -1) 0 0 var(--color-promise-dot);
-  /* The block's edges: a single dot each. A pair here would be the twin
-   * above (the phone frame drew pairs; the user kept singles). */
-  --shadow-promise-corner-start: none;
-  --shadow-promise-corner-end: none;
-
   /* ── The stars ── between the passages. */
-  /* The dots above to the cluster, the cluster to the dots below. */
+  /* The passage above to the cluster, the cluster to the passage below. */
   --space-promise-stars-pad: var(--spacing-rhythm-128);
   /* One pixel of the frame: the cluster is laid out in it (55 × 55, each
    * star's place and size), so it scales as the rest of the frame does. */
@@ -110,7 +95,7 @@
   --size-promise-mark: calc(var(--promise-unit) * 46.8125);
   /* 749px wide */
   --size-promise-mark-aspect: 749 / 560;
-  /* The dots to the mark. */
+  /* The passage above to the mark. */
   --space-promise-stage: var(--spacing-rhythm-80);
   /* THE MARK IS HELD AT THE SCREEN'S MIDDLE while its letters land, so it
    * must fit the screen's height: never taller than 72% of it (svh, a size
@@ -123,46 +108,26 @@
     var(--size-promise-mark-tallest) * 749 / 560
   );
   --size-promise-mark-height: calc(var(--size-promise-mark-width) * 560 / 749);
-  /* What is held: the mark between its two rows of corner dots, each a
-   * beat from it (the passages' rule). */
-  --size-promise-held: calc(var(--size-promise-mark-height) + (var(--space-promise-beat) + var(--size-promise-dot)) * 2);
-  /* HOW LONG IT IS HELD: 1.5 screens of scroll (motion.ts ASSEMBLY: the
-   * forewings, the hindwings, the antennae, the sheen, a breath, and the
-   * bloom's letting go); then it goes on up with the page, as every
-   * section does, the next following it (the user, 2026-11-02: no section
-   * laid over another here). A share of the screen's height, so the pace
-   * is every screen's. */
-  --size-promise-pin: 150svh;
+  /* What is held: the mark. */
+  --size-promise-held: var(--size-promise-mark-height);
+  /* HOW LONG IT IS HELD: 2.7 screens of scroll (motion.ts ASSEMBLY lays
+   * its moments in it: the forewings, the hindwings, the antennae, the
+   * sheen; the wings beating, gathering and throwing; the burst; and the
+   * screen the works takes to come up over it — works.css draws it up over
+   * the promise's last screen, 2026-11-27, the user: "this work section
+   * comes top on it"); then it is let go, unseen under the works. A share
+   * of the screen's height, so the pace is every screen's. */
+  --size-promise-pin: 270svh;
 
   --color-promise-ground: var(--color-night);
-
-  /* ── The veil ── the section's ground coming in from its top: the dark
-   * rising over the hero's scene, which stays pinned behind the page as
-   * it scrolls on and goes dark itself (hero.css, hero/motion.ts
-   * DESCENT_FADE). A SHARE OF THE SCREEN'S HEIGHT (svh), the one size here
-   * not of the unit: it is measured against the screen-tall scene it
-   * covers, which the print knows nothing about. Half a screen: the
-   * dark arrives as a band rising with the section, not as its edge. */
-  --size-promise-veil: 50svh;
-
-  /* ── Below the air ── how far the letters' canvas reaches past the
-   * section's end into the works: a share of the screen (svh), as the air
-   * layer is. At 45% they sank past the works' title and over the first
-   * row's top before they are gone. 90% (2026-11-07, the user: in front
-   * of the works' pictures, going slowly): they fall the length of the
-   * first row before they are gone. */
-  --size-promise-air-below: 90svh;
 }
 
-/* Phone: the user's 390 frame. The block on columns 2–3, its edges a
- * single dot each as on the desktop (the user, 2026-10-30: the frame's
- * pairs there were not meant); the stage the whole width (the mark's box
- * is wider than a phone: it takes 100%), closer to the dots. The beat
- * stays 16px (the user's rule, every size). */
+/* PHONE: the user's 390 frame (2026-11-26). The passage above on the
+ * first two columns, from the margin; the passage below on the last two,
+ * set to the right margin; the stars centred on the page. The stage the
+ * whole width (the mark's box is wider than a phone: it takes 100%). */
 @media (max-width: 767.98px) {
   :root {
-    --grid-promise-block-start: 2;
-    --grid-promise-block-end: 4;
     /* THE PHONE IS A POSTER TOO (tokens.css), growing more slowly than its
      * columns: the measure is the 390 frame's, in the copy's own ems (its
      * block there: 171px of 12px copy, as the frame drew it), and its
@@ -170,8 +135,10 @@
      * every phone breaks as the frame does. Under 390 the block reaches past
      * its two columns into the empty fourth (~31px at 320), as a tablet's
      * does: wrapped in them, its breaks moved with the gutter (2026-11-13,
-     * when the gutter went to 8). */
-    --size-promise-measure-ems: 14.25;
+     * when the gutter went to 8). At the body's 350 untracked (2026-12-17)
+     * the 390 frame's breaks hold from 14.32 to 14.5 ems (14.25 was the
+     * middle at 400 and −1%): the middle. */
+    --size-promise-measure-ems: 14.41;
   }
 }
 
@@ -180,10 +147,13 @@
  * SCREEN TALL (svh, never dvh: the phone's URL bar would move it): where
  * the screen is taller than the content, the stage takes what is left.
  *
- * ITS GROUND COMES IN OVER THE VEIL: clear at its top edge, whole half a
- * screen down, on an eased ramp (a straight one shows a band where it
- * stops). Behind the clear part is the hero's pinned frame: the same
- * black once its scene has gone, so at rest it is one ground. */
+ * ITS GROUND COMES IN OVER THE VEIL (tokens.css --gradient-veil): clear
+ * at its top edge, whole half a screen down, on an eased ramp — the dark
+ * rising over the hero's scene, which stays pinned behind the page as it
+ * scrolls on and goes dark itself (hero.css, hero/motion.ts DESCENT_FADE).
+ * Behind the clear part is the hero's pinned frame: the same black once
+ * its scene has gone, so at rest it is one ground. The works comes up over
+ * this section's held stage the same way (works.css). */
 [data-promise] {
   position: relative;
   display: grid;
@@ -194,14 +164,7 @@
   min-height: 100svh;
   padding-inline: var(--spacing-margin);
   padding-block: var(--space-promise-beat);
-  background: linear-gradient(
-    to bottom,
-    transparent 0,
-    color-mix(in srgb, var(--color-promise-ground) 16%, transparent) calc(var(--size-promise-veil) * 0.25),
-    color-mix(in srgb, var(--color-promise-ground) 50%, transparent) calc(var(--size-promise-veil) * 0.5),
-    color-mix(in srgb, var(--color-promise-ground) 84%, transparent) calc(var(--size-promise-veil) * 0.75),
-    var(--color-promise-ground) var(--size-promise-veil)
-  );
+  background: var(--gradient-veil);
   color: var(--color-promise-text);
 }
 
@@ -210,7 +173,7 @@
  * behind it (hero.css [data-hero-scene][data-dark]), the veil has nothing
  * left to cover — and a gradient is DITHERED: drawn over flat black it
  * reads as ±1 level of noise in rows, a cheap paint, where the frame
- * above it is pure #111111. Over the moving, grained scene that noise is
+ * above it is pure #0A0A0A. Over the moving, grained scene that noise is
  * never seen; so the veil is there only while the scene is. Scrolled back
  * up, the scene's light returns and the veil with it. */
 :root:has([data-hero-scene][data-dark]) [data-promise] {
@@ -234,14 +197,19 @@
  * landed on the mark is drawn where the mark is held, and the two then go
  * on up together on the compositor. The page's whole width (out over the
  * margins), over the copy, never taking the pointer. Unseen until a
- * letter has left its line. */
+ * letter has left its line.
+ *
+ * OVER THE WORKS TOO (its z-index above the works' own: works.css), which
+ * comes up over the held stage while the letters are flying: a letter
+ * thrown toward the eye flies on in front of it, and every other is hidden
+ * behind it by the shader, by the works' own veil (shaders/letters.ts). */
 [data-promise-air] {
   grid-row: 1 / -1;
   grid-column: 1 / -1;
   align-self: start;
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   height: 100svh;
   margin-top: -100svh;
   margin-inline: calc(var(--spacing-margin) * -1);
@@ -249,26 +217,24 @@
   visibility: hidden;
 }
 
-/* THE CANVAS REACHES BELOW THE LAYER, INTO THE WORKS (2026-11-07, the
- * user: the bloom's letters "fall into this works section and blurred
- * disappear"): the layer's own box — a screen, and so when it is let go —
- * is as it was; only its canvas hangs past its foot, over the works' top,
- * where the letters go out of focus and out (assembly.ts, the shader's
- * `sinking`). Painted over the works (the layer's z-index; the works
- * stack nothing above it), never taking the pointer. */
+/* The canvas: the layer, a screen. (From 2026-11-07 to 11-27 it hung
+ * 90svh past the layer's foot, for the bloom's letters falling into the
+ * works; thrown, they now leave by the screen's edges and the lens.) */
 [data-promise-canvas] {
   display: block;
   width: 100%;
-  height: calc(100% + var(--size-promise-air-below));
+  height: 100%;
 }
 
 /* ── A passage ── the page's columns (a subgrid: one grid, not a copy of
- * it), its rows of dots and paragraphs a beat apart. */
+ * it), its paragraphs a rhythm step apart. */
 [data-promise-passage] {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
-  row-gap: var(--space-promise-beat);
+  /* Paragraph to paragraph: the 34px the dots and their beats took, on
+     the nearest step (the dots removed, 2026-11-28). */
+  row-gap: var(--spacing-rhythm-32);
 }
 
 [data-promise-passage="above"] {
@@ -277,50 +243,6 @@
 
 [data-promise-passage="below"] {
   grid-row: 3;
-}
-
-/* ── A row of dots ── a dot tall, on the same columns. Every dot names its
- * row, so the four share it. */
-[data-promise-rule] {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-template-rows: var(--size-promise-dot);
-}
-
-[data-promise-dot] {
-  grid-row: 1;
-  width: var(--size-promise-dot);
-  height: var(--size-promise-dot);
-  border-radius: 50%;
-  background: var(--color-promise-dot);
-}
-
-/* The margins: a pair each, on the margin's line, standing inward. */
-[data-promise-dot="margin-start"] {
-  grid-column: 1;
-  justify-self: start;
-  box-shadow: var(--shadow-promise-twin-after);
-}
-
-[data-promise-dot="margin-end"] {
-  grid-column: -2;
-  justify-self: end;
-  box-shadow: var(--shadow-promise-twin-before);
-}
-
-/* The block's edges: on its first column's start and its last's end. */
-[data-promise-dot="block-start"] {
-  grid-column: var(--grid-promise-block-start) / span 1;
-  justify-self: start;
-  box-shadow: var(--shadow-promise-corner-start);
-}
-
-[data-promise-dot="block-end"] {
-  grid-column: var(--grid-promise-block-start) / var(--grid-promise-block-end);
-  justify-self: end;
-  margin-right: var(--size-promise-measure-end);
-  box-shadow: var(--shadow-promise-corner-end);
 }
 
 /* ── A paragraph ── in the block, in the copy's voice, wrapped as the
@@ -606,12 +528,35 @@
   }
 }
 
-/* ── The stage ── the page's columns; 80px under the passage's last dots,
- * a row of dots marking its two top corners at the grid's outer edges, a
- * beat, the mark centred, a beat, a row marking its two bottom corners
- * (the user, 2026-11-02: the passages' corners, round the stage). The
- * three HELD TOGETHER AT THE SCREEN'S MIDDLE (sticky) for the pin's room
- * while the letters land and fall (assembly.ts).
+/* ── A phone's passages ── the one above from the margin, the one below
+ * to the right margin (its measure held from the left: under 390 it
+ * reaches into the empty second column), the stars across the page. */
+@media (max-width: 767.98px) {
+  [data-promise-passage="above"] {
+    --grid-promise-block-start: 1;
+    --grid-promise-block-end: 3;
+  }
+
+  [data-promise-passage="below"] {
+    --grid-promise-block-start: 3;
+    --grid-promise-block-end: 5;
+  }
+
+  [data-promise-passage="below"] [data-promise-text] {
+    margin-right: 0;
+    margin-left: var(--size-promise-measure-end);
+    text-align: right;
+  }
+
+  [data-promise-stars] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── The stage ── the page's columns; 80px under the passage above, the
+ * mark centred, HELD AT THE SCREEN'S MIDDLE (sticky) for the pin's room
+ * while the letters land, the moth flies and the blast plays
+ * (assembly.ts).
  *
  * LET GO WITH THE AIR, AT THE SAME SCROLL. The air layer (a screen tall,
  * held at the top) goes on up when the section's last row ends a screen
@@ -619,9 +564,8 @@
  * stage's content ends at its foot — so the stage's content stops short
  * of the section's end by the screen's half less the block's: its bottom
  * padding. Apart by a pixel, the landed letters would slide off the
- * engraving. By then the letters have let go of it (the bloom): the
- * engraving goes on up empty, and they fall in the air layer, gone by its
- * foot — the section's end, where the next begins. */
+ * mark's box. By then the moth has thrown its letters (the blast) and the
+ * works has come up over the stage, a solid sheet: it is let go unseen. */
 [data-promise-stage] {
   grid-row: 4;
   grid-column: 1 / -1;
@@ -648,26 +592,32 @@
   aspect-ratio: var(--size-promise-mark-aspect);
 }
 
-/* The engraving, as the user drew it (public/promise/mark.svg). */
-[data-promise-mark-art] {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 [data-promise-pin] {
   grid-column: 1 / -1;
   height: var(--size-promise-pin);
 }
 
 /* NOTHING TO HOLD IT FOR: no scripting, or no WebGL2 (assembly.ts) — the
- * passages stay, the engraving stands, and the page goes straight on. */
+ * passages stay and the page goes straight on. The mark's box is empty
+ * (no engraving since 2026-11-29: the letters alone write the mark), so
+ * with no letters to land in it the box and the half screen under it
+ * fold away, the stage's top step left as the passage's closing air. */
+[data-promise][data-promise-assembly="none"] [data-promise-stage] {
+  padding-bottom: 0;
+}
+
+[data-promise][data-promise-assembly="none"] [data-promise-held],
 [data-promise][data-promise-assembly="none"] [data-promise-pin] {
-  height: 0;
+  display: none;
 }
 
 @media (scripting: none) {
+  [data-promise-stage] {
+    padding-bottom: 0;
+  }
+
+  [data-promise-held],
   [data-promise-pin] {
-    height: 0;
+    display: none;
   }
 }

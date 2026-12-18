@@ -21,7 +21,7 @@
  * screen's pixels when let go.
  */
 
-import { CARD_ENTRANCE, REVEAL_EASE_CSS } from "./motion";
+import { CARD_ENTRANCE } from "./motion";
 import { readerPx } from "./scale";
 
 export interface CardCue {
@@ -53,7 +53,7 @@ export function floatCards(cues: readonly CardCue[], calm: CardFade | null): () 
     const animation = el.animate([from, to], {
       duration: (calm ? calm.fadeSeconds : CARD_ENTRANCE.seconds) * 1000,
       delay: at * 1000,
-      easing: calm ? "linear" : REVEAL_EASE_CSS,
+      easing: calm ? "linear" : CARD_ENTRANCE.easing,
       fill: "both",
     });
     animation.addEventListener(
